@@ -50,6 +50,11 @@ html[data-dsh-ccd-style="true"][data-platform="darwin"] [data-ccd-navigation-his
   z-index: 15;
 }
 
+/* Match the nested host controls to the fixed expanded titlebar positions. */
+html[data-dsh-ccd-style="true"][data-platform="darwin"] [data-shell-leading] :has(> [data-ccd-navigation-history]) {
+  gap: var(--ccd-icon-button-gap);
+}
+
 /* In shell.leading, stay in the flex flow to make room before New Session. */
 html[data-dsh-ccd-style="true"][data-platform="darwin"] [data-shell-leading] [data-ccd-navigation-history] {
   position: static;

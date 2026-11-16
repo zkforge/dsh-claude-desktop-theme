@@ -89,7 +89,8 @@ test('session cards follow data, overlay chat beside tools, reorder and clean up
       assert.equal(await page.evaluate(`document.querySelector('.ccd-info-tooltip')===null`), true);
       const toggle = `.ccd-session-info-toggle`;
       assert.equal(await page.evaluate(`document.querySelector('${toggle}').getAttribute('aria-pressed')`), 'true');
-      const geometry = await page.evaluate(`(()=>{const b=document.querySelector('${toggle}'),t=document.querySelector('[title="终端"]');
+      assert.equal(await page.evaluate(`document.querySelector('${toggle}').hasAttribute('title')`), false);
+      const geometry = await page.evaluate(`(()=>{const b=document.querySelector('${toggle}'),t=document.querySelector('[data-ccd-header-view="terminal"]');
         const s=getComputedStyle(b),r=b.getBoundingClientRect(),other=t.getBoundingClientRect(),divider=getComputedStyle(b,'::after');
         return {width:r.width,otherWidth:other.width,height:r.height,otherHeight:other.height,bg:s.backgroundColor,divider:divider.width,gap:other.left-r.right};})()`);
       assert.equal(geometry.width, geometry.otherWidth);

@@ -189,7 +189,7 @@ export function mountSchedulePage(document: Document, report: (error: unknown) =
         if (input) input.placeholder = appliedPlaceholder;
         for (const id of ['search', 'filter'] as const) {
           const button = toolbar.querySelector<HTMLButtonElement>(`[data-ccd-schedule-tool="${id}"]`)!;
-          button.setAttribute('aria-label', current[id]); button.title = current[id];
+          button.setAttribute('aria-label', current[id]);
         }
         templates.setAttribute('aria-label', current.templateRegion);
         current.suggestions.forEach((template, index) => {

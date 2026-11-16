@@ -9,6 +9,38 @@ html[data-dsh-ccd-style="true"] ._6Qf49G_sidebarCol {
 }
 
 
+html[data-dsh-ccd-style="true"] [data-ccd-sidebar-hover]:not([data-sidebar-drawer], [data-sidebar-collapsed]) {
+  grid-template-columns: var(--ccd-sidebar-hover-columns) !important;
+  transition: none;
+}
+
+html[data-dsh-ccd-style="true"] [data-ccd-sidebar-hover]:not([data-sidebar-drawer], [data-sidebar-collapsed]) ._6Qf49G_sidebarCol {
+  position: absolute;
+  inset: var(--dsh-windows-titlebar-height, 0px) auto 0 0;
+  width: var(--ccd-sidebar-hover-width);
+  box-sizing: border-box;
+  z-index: 71;
+}
+
+html[data-dsh-ccd-style="true"] [data-ccd-sidebar-hover] ._6Qf49G_sidebarCol {
+  box-shadow: var(--ccd-dialog-shadow);
+}
+
+/* Native macOS drag regions can intercept clicks through an overlapping drawer. */
+html[data-dsh-ccd-style="true"][data-platform="darwin"] [data-ccd-sidebar-hover] ._6Qf49G_sidebarCol,
+html[data-dsh-ccd-style="true"][data-platform="darwin"] [data-ccd-sidebar-hover] ._6Qf49G_centerCol [data-window-drag] {
+  -webkit-app-region: no-drag;
+}
+
+html[data-dsh-ccd-style="true"] [data-ccd-sidebar-hover] [data-sidebar-mask] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+html[data-dsh-ccd-style="true"] [data-ccd-sidebar-hover] [data-sidebar-mask] + ._6Qf49G_sidebarCol {
+  transition: none;
+}
+
 /*
  * Sidebar: compact navigation column.
  *
@@ -71,6 +103,11 @@ html[data-dsh-ccd-style="true"][data-platform="darwin"] ._3WPZCG_root ._3WPZCG_t
   -webkit-app-region: no-drag;
 }
 
+html[data-dsh-ccd-style="true"][data-platform="darwin"]
+  ._3WPZCG_root:not(._3WPZCG_collapsed) > ._3WPZCG_topStrip > ._3WPZCG_toggle {
+  transform: none;
+}
+
 /* Claude's title-bar controls are 24px seats with compact glyphs. */
 html[data-dsh-ccd-style="true"][data-platform="darwin"] ._3WPZCG_root ._3WPZCG_toggle svg {
   width: 13px;
@@ -109,7 +146,7 @@ html[data-dsh-ccd-style="true"][data-platform="darwin"] [data-shell-leading] but
   color: var(--ccd-text-secondary);
 }
 
-html[data-dsh-ccd-style="true"][data-platform="darwin"] [data-shell-leading] button svg {
+html[data-dsh-ccd-style="true"][data-platform="darwin"] [data-shell-leading] button:not([data-ccd-history-direction]) svg {
   flex: none;
   width: 13px;
   height: 13px;
@@ -1353,7 +1390,7 @@ html[data-dsh-ccd-style="true"] [data-ccd-status-order] {
   min-width: 0;
   max-width: 100%;
   margin-block: 0;
-  padding-inline-start: 8px;
+  padding-inline-start: calc(8px - var(--dsh-sidebar-paint-inset, 0px));
 }
 html[data-dsh-ccd-style="true"] [data-ccd-status-order] .jJkEga_title {
   min-width: 0;

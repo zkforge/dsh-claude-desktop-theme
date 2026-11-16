@@ -1094,7 +1094,8 @@ html[data-dsh-ccd-style="true"] .bocITq_workspace::before {
 
 /* The worktree toggle sits beside the folder chip in the same geometry; once
    on it reads as a pressed accent chip, as in the reference. */
-html[data-dsh-ccd-style="true"] [data-ccd-worktree-chip] {
+html[data-dsh-ccd-style="true"] [data-ccd-worktree-chip],
+html[data-dsh-ccd-style="true"] [data-forge-worktree] label {
   display: inline-flex;
   flex: none;
   align-items: center;
@@ -1118,7 +1119,8 @@ html[data-dsh-ccd-style="true"] [data-ccd-worktree-chip][hidden] {
   display: none;
 }
 
-html[data-dsh-ccd-style="true"] [data-ccd-worktree-chip]::before {
+html[data-dsh-ccd-style="true"] [data-ccd-worktree-chip]::before,
+html[data-dsh-ccd-style="true"] [data-forge-worktree] label::before {
   content: "";
   flex: none;
   width: 16px;
@@ -1127,20 +1129,24 @@ html[data-dsh-ccd-style="true"] [data-ccd-worktree-chip]::before {
   mask: var(--ccd-icon-branch) center / 14px 14px no-repeat;
 }
 
-html[data-dsh-ccd-style="true"] [data-ccd-worktree-chip]:hover:not([aria-disabled="true"]) {
+html[data-dsh-ccd-style="true"] [data-ccd-worktree-chip]:hover:not([aria-disabled="true"]),
+html[data-dsh-ccd-style="true"] [data-forge-worktree] label:hover:not([data-disabled]) {
   background: var(--ccd-hover);
 }
 
-html[data-dsh-ccd-style="true"] [data-ccd-worktree-chip][aria-pressed="true"] {
+html[data-dsh-ccd-style="true"] [data-ccd-worktree-chip][aria-pressed="true"],
+html[data-dsh-ccd-style="true"] [data-forge-worktree] label:has(input:checked) {
   background: color-mix(in srgb, var(--ccd-view-menu-accent) 14%, transparent);
   color: var(--ccd-view-menu-accent);
 }
 
-html[data-dsh-ccd-style="true"] [data-ccd-worktree-chip][aria-pressed="true"]:hover {
+html[data-dsh-ccd-style="true"] [data-ccd-worktree-chip][aria-pressed="true"]:hover,
+html[data-dsh-ccd-style="true"] [data-forge-worktree] label:has(input:checked):hover {
   background: color-mix(in srgb, var(--ccd-view-menu-accent) 20%, transparent);
 }
 
-html[data-dsh-ccd-style="true"] [data-ccd-worktree-chip][aria-disabled="true"] {
+html[data-dsh-ccd-style="true"] [data-ccd-worktree-chip][aria-disabled="true"],
+html[data-dsh-ccd-style="true"] [data-forge-worktree] label[data-disabled] {
   opacity: .5;
   cursor: default;
 }

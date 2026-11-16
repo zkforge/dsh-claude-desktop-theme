@@ -255,12 +255,15 @@ html[data-dsh-ccd-style="true"] .ST7X_W_headerActions {
   margin-right: auto;
 }
 
+html[data-dsh-ccd-style="true"] .ST7X_W_header {
+  --ccd-header-control-size: var(--ccd-header-action-size);
+}
+
 html[data-dsh-ccd-style="true"] .ST7X_W_headerUtilities {
   order: 3;
   margin-left: 0;
   /* One uniform gap, so every visible space in the cluster is equal. */
   gap: var(--ccd-header-action-gap);
-  --ccd-header-control-size: var(--ccd-header-action-size);
 }
 
 /*
@@ -316,10 +319,22 @@ html[data-dsh-ccd-style="true"] .ST7X_W_tabs .ST7X_W_viewsMore {
   box-sizing: border-box;
   min-width: 0;
   min-height: 0;
-  width: 22px;
-  height: 28px;
+  width: var(--ccd-header-control-size);
+  height: var(--ccd-header-control-size);
   margin: 0;
   padding: 0;
+  border-radius: var(--ccd-radius-row);
+}
+
+html[data-dsh-ccd-style="true"] .ST7X_W_viewsMore svg {
+  width: var(--ccd-header-icon-size);
+  height: var(--ccd-header-icon-size);
+}
+
+/* The host puts the View menu's tooltip in a body portal. */
+html[data-dsh-ccd-style="true"]:has(.ST7X_W_viewsMore:is(:hover, :focus-visible)) body > [role="tooltip"][data-portal],
+html[data-dsh-ccd-style="true"] .ST7X_W_headerUtilities [role="tooltip"] {
+  display: none;
 }
 
 html[data-dsh-ccd-style="true"] .ST7X_W_tabs .ST7X_W_tab {
@@ -405,12 +420,8 @@ html[data-dsh-ccd-style="true"] .ST7X_W_headerActions ._2tNPVa_trigger {
  * seat's children — the seat itself has no box to size. (The corner seat is
  * retired and holds nothing: see the rule above.)
  *
- * `[role="tooltip"]` is named out because a seat's children are not always
- * controls. `ui-primitives`' `Tooltip` clones its anchor and renders its bubble
- * as a *sibling* of it, inside the same React fragment — which lands both nodes
- * in the seat. Sizing that bubble to the control box clipped it to one glyph
- * and a half the moment it appeared; the bubble keeps its own geometry on
- * every hover.
+ * Native tooltips render beside their anchors in the same seat. Size only
+ * the controls so suppressing those tooltips does not affect the row.
  */
 html[data-dsh-ccd-style="true"] .ST7X_W_headerUtilities > [data-slot] > *:not([role="tooltip"]) {
   box-sizing: border-box;
@@ -506,13 +517,10 @@ html[data-dsh-ccd-style="true"] .ST7X_W_headerUtilities [data-ccd-open-mode="dir
    border. */
 @container ccd-conversation (max-width: 520px) {
   html[data-dsh-ccd-style="true"] .ST7X_W_header {
+    --ccd-header-control-size: var(--ccd-header-action-compact);
     padding-right: min(
       var(--ccd-header-trailing-inset),
       calc(var(--ccd-composer-trailing-edge) - var(--ccd-header-action-compact) / 2));
-  }
-
-  html[data-dsh-ccd-style="true"] .ST7X_W_headerUtilities {
-    --ccd-header-control-size: var(--ccd-header-action-compact);
   }
 }
 

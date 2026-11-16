@@ -22,7 +22,7 @@ const { values } = parseArgs({ options: {
 } });
 assert.equal(process.platform, 'darwin', 'This runner currently verifies the real macOS Desktop only');
 assert.ok(values.tarball, 'Usage: npm run test:host -- --tarball <packed .tgz> [--app <DSH.app>]');
-const steps = ['native-baseline', 'shell', 'sidebar-visual', 'composer', 'permission', 'model-menu', 'navigation', 'disable-enable', 'restart', 'runtime-errors'];
+const steps = ['native-baseline', 'shell', 'sidebar-hover', 'sidebar-visual', 'composer', 'permission', 'model-menu', 'navigation', 'disable-enable', 'restart', 'runtime-errors'];
 assert.ok(!values['fail-after'] || steps.includes(values['fail-after']), 'Unknown --fail-after step');
 const app = resolve(values.app);
 const source = resolve(values.tarball);
@@ -198,6 +198,42 @@ try {
     await waitFor(() => page.evaluate('document.documentElement.dataset.dshCcdStyle === "true" && !!document.querySelector(".ccd-model-controls")'), 'plugin activates in real Desktop');
     assert.equal(await page.evaluate('document.documentElement.dataset.platform'), 'darwin');
   });
+  await step('sidebar-hover', async () => {
+    const readHeader = () => page.evaluate(`(() => {
+      const toggle = document.querySelector('[data-sidebar-opener]') ?? document.querySelector('[data-sidebar-toggle]');
+      return [toggle, ...document.querySelectorAll('[data-ccd-navigation-history] button')].map(node => {
+        const rect = node.getBoundingClientRect();
+        return { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 };
+      });
+    })()`);
+    const readArrows = () => page.evaluate(`[...document.querySelectorAll('[data-ccd-navigation-history] svg')]
+      .map(svg => svg.getBoundingClientRect().width)`);
+    const expanded = await readHeader();
+    const arrowWidths = await readArrows();
+    await click('[data-sidebar-toggle]');
+    await waitFor(() => page.evaluate('!!document.querySelector("[data-sidebar-opener]")'), 'native sidebar collapses');
+    const collapsed = await readHeader();
+    assert.deepEqual(collapsed, expanded, 'arrows and sidebar toggle keep their positions');
+    assert.deepEqual(await readArrows(), arrowWidths, 'the history glyphs keep their size');
+    const contentLeft = () => page.evaluate('document.querySelector("[class$=_centerCol]").getBoundingClientRect().left');
+    await pause(350);
+    const before = await contentLeft();
+    await page.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 500, y: 100 });
+    await page.send('Input.dispatchMouseEvent', { type: 'mouseMoved', ...collapsed[0] });
+    await waitFor(() => page.evaluate('!!document.querySelector("[data-ccd-sidebar-hover]:not([data-sidebar-collapsed])")'), 'hover opens the real sidebar');
+    assert.equal(await contentLeft(), before, 'hover drawer overlays the main column');
+    for (const offset of [14, 25, 60, 120]) {
+      await page.send('Input.dispatchMouseEvent', {
+        type: 'mouseMoved', x: collapsed[0].x, y: collapsed[0].y + offset,
+      });
+      assert.equal(await page.evaluate('!!document.querySelector("[data-ccd-sidebar-hover]")'), true,
+        'moving from the titlebar button into the sidebar keeps the drawer open');
+    }
+    await page.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 500, y: 100 });
+    await waitFor(() => page.evaluate('!!document.querySelector("[data-sidebar-opener]")'), 'leaving the drawer closes it');
+    await click('[data-sidebar-opener]');
+    await waitFor(() => page.evaluate('!document.querySelector("[data-sidebar-opener]")'), 'click opens a persistent sidebar');
+  });
   await step('sidebar-visual', async () => {
     await waitFor(() => page.evaluate('!!document.querySelector(".ccd-sidebar-search-row") && !!document.querySelector("[data-ccd-nav=plugins]")'), 'sidebar navigation is themed');
     const geometry = await page.evaluate(`(() => {
@@ -290,6 +326,45 @@ try {
   await step('navigation', async () => {
     await click('button[aria-label="自定义"],button[aria-label="Customize"]');
     await waitFor(() => page.evaluate('!!document.querySelector("[data-plugin-panel][data-ccd-plugin-page]")'), 'real plugin manager');
+    const openDrawer = async () => {
+      const point = await page.evaluate(`(() => {
+        const rect = document.querySelector('[data-sidebar-opener]').getBoundingClientRect();
+        return { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 };
+      })()`);
+      await page.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 500, y: 120 });
+      await page.send('Input.dispatchMouseEvent', { type: 'mouseMoved', ...point });
+      await waitFor(() => page.evaluate('!!document.querySelector("[data-ccd-sidebar-hover]:not([data-sidebar-collapsed])")'), 'Customize hover drawer');
+    };
+    await click('[data-sidebar-toggle]');
+    await waitFor(() => page.evaluate('!!document.querySelector("[data-sidebar-opener]")'), 'sidebar collapses on Customize');
+    await openDrawer();
+    const hit = await page.evaluate(`(() => {
+      const row = document.querySelector('.ccd-sidebar-search-row');
+      const box = row.getBoundingClientRect();
+      const target = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
+      const header = document.querySelector('[data-ccd-plugin-part="manager-pageHead"]');
+      return {
+        rowHit: row.contains(target),
+        headerRegion: getComputedStyle(header).webkitAppRegion,
+        drawerRegion: getComputedStyle(row.closest('[class$="_sidebarCol"]')).webkitAppRegion,
+      };
+    })()`);
+    assert.equal(hit.rowHit, true, 'Search receives pointer hit testing over Customize');
+    assert.equal(hit.drawerRegion, 'no-drag', 'the hover drawer takes pointer input');
+    assert.equal(hit.headerRegion, 'no-drag', 'the underlying Customize header does not reclaim clicks');
+    await click('.ccd-sidebar-search-row');
+    await waitFor(() => page.evaluate('!!document.querySelector(".ccd-search-palette-list")'), 'Search opens from the Customize hover drawer');
+    await key('Escape', 'Escape', 27);
+    await waitFor(() => page.evaluate('!document.querySelector(".ccd-search-palette-list")'), 'Search closes on Escape');
+    if (await page.evaluate('!!document.querySelector("[data-sidebar-opener]")')) await openDrawer();
+    await click('[data-ccd-nav="newSession"]');
+    await waitFor(() => page.evaluate('!!document.querySelector("[data-phase=hero]")'), 'New opens a session from the Customize hover drawer');
+    if (await page.evaluate('!!document.querySelector("[data-ccd-sidebar-hover]")')) {
+      await page.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 500, y: 120 });
+      await waitFor(() => page.evaluate('!!document.querySelector("[data-sidebar-opener]")'), 'hover drawer closes on exit');
+    }
+    await click('[data-sidebar-opener]');
+    await waitFor(() => page.evaluate('!document.querySelector("[data-sidebar-opener]")'), 'restore sidebar for panel navigation');
     await click('button[aria-label="定时任务"],button[aria-label="Scheduled tasks"]');
     await waitFor(() => page.evaluate('!!document.querySelector("[data-testid=task-manager-page]")'), 'real task manager');
     await click('button[aria-label="主题"],button[aria-label="Theme"]');

@@ -23,10 +23,17 @@ export function mountAccountBalance(
   const anchor = sidebar ? null : menu.querySelector('button[role="menuitem"]');
   if (!sidebar && !anchor) return () => {};
   const zh = (document.documentElement.lang || document.defaultView?.navigator?.language || '').toLowerCase().startsWith('zh');
-  const row = document.createElement('button');
-  row.type = 'button';
-  if (!sidebar) row.setAttribute('role', 'menuitem');
-  else row.setAttribute('data-ccd-balance-card', '');
+  const link = sidebar ? document.createElement('a') : null;
+  const row = link ?? document.createElement('button');
+  if (link) {
+    link.href = 'https://platform.deepseek.com/';
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.setAttribute('data-ccd-balance-card', '');
+  } else {
+    row.setAttribute('type', 'button');
+    row.setAttribute('role', 'menuitem');
+  }
   row.setAttribute('data-ccd-account-balance', '');
   row.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20A10 10 0 0 1 15.8 3.75M21.8 11A10 10 0 0 1 19 20"/><circle cx="12" cy="13" r="2.2"/><path d="m13.56 11.44 5.19-5.19"/></svg>';
   const label = document.createElement('span');
@@ -35,17 +42,20 @@ export function mountAccountBalance(
   amount.setAttribute('data-ccd-balance-amount', '');
   amount.setAttribute('aria-live', 'polite');
   amount.textContent = cache.text ?? '—';
-  row.ariaDescription = cache.description ?? (zh ? 'DeepSeek 官方 API 余额（人民币），点击刷新' : 'DeepSeek API balance (CNY), click to refresh');
+  row.ariaDescription = (sidebar ? undefined : cache.description) ?? (sidebar ? (zh ? '在浏览器打开 DeepSeek 开放平台' : 'Open DeepSeek API Platform in browser')
+    : (zh ? 'DeepSeek 官方 API 余额（人民币），点击刷新' : 'DeepSeek API balance (CNY), click to refresh'));
   row.append(label, amount);
   const details = document.createElement('span');
   details.setAttribute('data-ccd-balance-details', '');
+  const granted = document.createElement('span');
+  granted.setAttribute('data-ccd-balance-granted', '');
   const storage = (() => { try { return document.defaultView?.localStorage; } catch { return undefined; } })();
-  // The price period sits below the label; the balance breakdown and spend
-  // stay in the hover hint.
   const updateDetails = () => {
     if (!sidebar) return;
     details.replaceChildren();
     const view = cache.balance;
+    granted.hidden = !view;
+    granted.textContent = view ? (zh ? '赠金余额' : 'Granted balance') + ` ¥${view.balance.granted}` : '';
     const label = periodLabel(Date.now(), zh);
     details.hidden = !label;
     if (label) {
@@ -63,12 +73,12 @@ export function mountAccountBalance(
     row.setAttribute('data-balance-state', view ? 'ready' : 'unavailable');
   };
   if (sidebar) {
-    row.append(details);
+    row.append(details, granted);
     menu.append(row);
     updateDetails();
   } else anchor!.after(row);
-  const hint = mountAccountBalanceHint(menu, row, zh);
-  hint.update(cache.balance, cache.description ?? (zh ? '正在查询余额…' : 'Checking balance…'), Date.now());
+  const hint = sidebar ? null : mountAccountBalanceHint(menu, row, zh);
+  hint?.update(cache.balance, cache.description ?? (zh ? '正在查询余额…' : 'Checking balance…'), Date.now());
   let disposed = false;
   let timer: ReturnType<typeof setTimeout> | undefined;
   let clock: ReturnType<typeof setTimeout> | undefined;
@@ -77,7 +87,7 @@ export function mountAccountBalance(
     clearTimeout(clock);
     if (disposed || document.hidden) return;
     updateDetails();
-    hint.update(cache.balance, cache.description ?? '', Date.now());
+    hint?.update(cache.balance, cache.description ?? '', Date.now());
     clock = setTimeout(tick, 60_000 - Date.now() % 60_000);
   };
   let deadline: ReturnType<typeof setTimeout> | undefined;
@@ -122,7 +132,7 @@ export function mountAccountBalance(
         cache.balance = view;
         amount.textContent = `¥${balance.total}`;
         const runway = view.days === null ? '' : zh ? `，约可用 ${view.days} 天` : `, about ${view.days} days left`;
-        row.ariaDescription = zh
+        if (!sidebar) row.ariaDescription = zh
           ? `DeepSeek 官方 API · 人民币\n总余额 ¥${balance.total}\n今日消耗 ¥${view.today}${runway}\n充值余额 ¥${balance.toppedUp}\n赠金余额 ¥${balance.granted}\n点击刷新`
           : `DeepSeek API · CNY\nTotal ¥${balance.total}\nSpent today ¥${view.today}${runway}\nTop-up ¥${balance.toppedUp}\nGranted ¥${balance.granted}\nClick to refresh`;
       } else {
@@ -133,17 +143,18 @@ export function mountAccountBalance(
           'no-cny': zh ? '无人民币余额' : 'No CNY balance',
         };
         amount.textContent = messages[data.state] ?? (zh ? '查询失败' : 'Unavailable');
-        row.ariaDescription = data.state === 'unconfigured'
+        if (!sidebar) row.ariaDescription = data.state === 'unconfigured'
           ? (zh ? '请在设置 → 模型中配置 DeepSeek 官方 API Key' : 'Configure the official DeepSeek API key in Settings → Models')
           : (zh ? 'DeepSeek 官方 API 余额 · 点击重试' : 'DeepSeek API balance · Click to retry');
       }
     } catch (error) {
       if (!disposed) {
         delete cache.balance;
-        amount.textContent = zh ? '查询失败 · 重试' : 'Unavailable · Retry';
+        amount.textContent = sidebar ? (zh ? '查询失败' : 'Unavailable')
+          : (zh ? '查询失败 · 重试' : 'Unavailable · Retry');
         const reason = read.signal.aborted ? (zh ? '查询超时' : 'Request timed out')
           : error instanceof Error ? error.message : (zh ? '连接失败' : 'Connection failed');
-        row.ariaDescription = `${zh ? 'DeepSeek 官方 API 余额' : 'DeepSeek API balance'}\n${reason}\n${zh ? '点击重试' : 'Click to retry'}`;
+        if (!sidebar) row.ariaDescription = `${zh ? 'DeepSeek 官方 API 余额' : 'DeepSeek API balance'}\n${reason}\n${zh ? '点击重试' : 'Click to retry'}`;
       }
     } finally {
       clearTimeout(deadline);
@@ -151,15 +162,18 @@ export function mountAccountBalance(
       if (controller === read) controller = undefined;
       if (!disposed) {
         cache.text = amount.textContent ?? '';
-        cache.description = row.ariaDescription ?? '';
+        if (!sidebar) cache.description = row.ariaDescription ?? '';
         updateDetails();
-        hint.update(cache.balance, cache.description, Date.now());
+        hint?.update(cache.balance, cache.description ?? '', Date.now());
         row.removeAttribute('aria-busy');
         if (!document.hidden) timer = setTimeout(() => { void refresh(); }, 60_000);
       }
     }
   };
-  row.addEventListener('click', event => { event.stopPropagation(); void refresh(); });
+  row.addEventListener('click', event => {
+    event.stopPropagation();
+    if (!sidebar) void refresh();
+  });
   const visibility = () => {
     clearTimeout(timer);
     if (document.hidden) controller?.abort();
@@ -176,7 +190,7 @@ export function mountAccountBalance(
     clearTimeout(deadline);
     controller?.abort();
     document.removeEventListener('visibilitychange', visibility);
-    hint.dispose();
+    hint?.dispose();
     row.remove();
   };
 }

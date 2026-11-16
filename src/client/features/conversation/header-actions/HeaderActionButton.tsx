@@ -2,7 +2,7 @@ import type { ReactElement } from 'react';
 
 /** Props the registration layer derives; the component never sees `ctx`. */
 export interface HeaderActionProps {
-  /** Localised accessible name, also used as the native tooltip. */
+  /** Localised accessible name. */
   readonly label: string;
   /** Which right-panel view this button opens; selects the glyph in CSS. */
   readonly kind: 'terminal' | 'browser' | 'files';
@@ -32,7 +32,6 @@ export function HeaderActionButton({ label, kind, open }: HeaderActionProps): Re
       className="ccd-header-action"
       data-ccd-header-view={kind}
       aria-label={label}
-      title={label}
       onClick={open}
     />
   );

@@ -9,7 +9,7 @@ html[data-dsh-ccd-style="true"] [data-forge-worktree] {
   height: var(--ccd-control-row-height);
   color: var(--ccd-text-secondary);
 }
-html[data-dsh-ccd-style="true"] [data-forge-worktree] :is(button, label) {
+html[data-dsh-ccd-style="true"] [data-forge-worktree] button {
   box-sizing: border-box;
   height: var(--ccd-control-row-height);
   border-radius: var(--ccd-chip-radius);
@@ -27,12 +27,46 @@ html[data-dsh-ccd-style="true"] [data-forge-worktree] button > span {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-html[data-dsh-ccd-style="true"] [data-forge-worktree] label { flex: none; }
-html[data-dsh-ccd-style="true"] [data-forge-worktree] :is(button:not(:disabled), label:not([data-disabled])):hover {
+html[data-dsh-ccd-style="true"] [data-forge-worktree] button:not(:disabled):hover {
   background: var(--ccd-hover);
 }
-html[data-dsh-ccd-style="true"] [data-forge-worktree] input { accent-color: var(--ccd-accent); }
-html[data-dsh-ccd-style="true"] [data-forge-worktree] [data-disabled] { color: var(--ccd-text-muted); }
+/* Keep the native checkbox as the label's hit target and keyboard control. */
+html[data-dsh-ccd-style="true"] [data-forge-worktree] label {
+  position: relative;
+  order: -1;
+}
+/* Match the fallback's short visible labels and keep the native checkbox name. */
+html[data-dsh-ccd-style="true"]:is(:lang(zh), :lang(en)) [data-forge-worktree] label {
+  font-size: 0;
+  gap: 0;
+}
+html[data-dsh-ccd-style="true"]:is(:lang(zh), :lang(en)) [data-forge-worktree] label::after {
+  margin-inline-start: 4px;
+  font-size: var(--ccd-font-size-muted);
+}
+html[data-dsh-ccd-style="true"]:lang(zh) [data-forge-worktree] label::after {
+  content: "工作树" / "";
+}
+html[data-dsh-ccd-style="true"]:lang(en) [data-forge-worktree] label::after {
+  content: "Worktree" / "";
+}
+html[data-dsh-ccd-style="true"] [data-forge-worktree] input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+html[data-dsh-ccd-style="true"] [data-forge-worktree] label:has(input:focus-visible) {
+  outline: 2px solid var(--ccd-text-secondary);
+  outline-offset: -2px;
+}
+html[data-dsh-ccd-style="true"] [data-forge-worktree] label + [role="tooltip"],
+html[data-dsh-ccd-style="true"] [data-forge-current-branch] {
+  display: none;
+}
 
 html[data-dsh-ccd-style="true"] :is([data-forge-creation], [data-forge-missing]) > section {
   --dsw-specific-menu: var(--ccd-card);
@@ -58,8 +92,8 @@ html[data-dsh-ccd-style="true"] :is([data-forge-panel], [data-forge-changes]) {
 }
 html[data-dsh-ccd-style="true"] :is([data-forge-checkout], [data-forge-session-hover]) { color: var(--ccd-text); }
 html[data-dsh-ccd-style="true"] [data-forge-header] {
-  width: 26px;
-  height: 26px;
+  width: var(--ccd-header-control-size, 26px);
+  height: var(--ccd-header-control-size, 26px);
   border-radius: var(--ccd-chip-radius);
   color: var(--ccd-text-secondary);
 }

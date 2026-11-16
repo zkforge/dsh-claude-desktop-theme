@@ -34,6 +34,7 @@ import { mountAgentPresetMenu, mountPermissionMenu } from './compat/permission-m
 import { mountWorkspaceControls } from './compat/workspace-controls.ts';
 import { mountScrollPills } from './compat/scroll-pill.ts';
 import { mountOpenTargetMode } from './compat/open-target.ts';
+import { mountSidebarHover } from './compat/sidebar-hover.ts';
 import { mountSidebarSearch } from './compat/sidebar-search.ts';
 import { mountSidebarMoreMenu } from './compat/sidebar-more-menu.ts';
 import { headerMenuActions } from './compat/header-menu-actions.ts';
@@ -232,6 +233,7 @@ export function apply(ctx: Context): void {
            host's menu, and the empty-group rule is the one view setting the
            plugin owns; both follow the sidebar switch that draws the trigger. */
         if (next.features.sidebar) {
+          scope.add(mountSidebarHover(document, () => ctx.layout.toggleSidebar()));
           const view = mountViewOptions(ctx, environment, scope);
           /* Search is a navigation row that opens the plugin's palette; the
              host's ⌘K reaches the same palette through its hidden field. */

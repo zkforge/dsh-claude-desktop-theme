@@ -40,8 +40,8 @@ test('status grouping follows native pin changes and keeps native drag events', 
   const css = (await Promise.all(['src/client/theme/tokens.css','src/client/features/sidebar/sidebar.css']
     .map(path => readFile(join(root,path),'utf8')))).join('\n');
   const nativeCss = `body{margin:0;background:var(--ccd-sidebar);font-family:var(--ccd-font-ui);color:var(--ccd-text)}
-    ._7514NG_flatList{width:250px;padding:10px;box-sizing:border-box}
-    .jJkEga_sessionRow{display:flex;align-items:center;gap:6px;min-height:28px;font-size:13px;border-radius:6px}
+    ._7514NG_flatList{--dsh-sidebar-paint-inset:3px;width:250px;padding:10px;box-sizing:border-box}
+    .jJkEga_sessionRow{border-inline:var(--dsh-sidebar-paint-inset) solid transparent;display:flex;align-items:center;gap:6px;min-height:28px;font-size:13px;border-radius:6px}
     .jJkEga_title{flex:1}.jJkEga_rowActions button{border:0;background:transparent;color:inherit}
     .jJkEga_sessionRow:hover{background:var(--ccd-hover)}
     .jJkEga_slot{display:inline-flex;width:16px;flex:none}`;
@@ -63,6 +63,11 @@ test('status grouping follows native pin changes and keeps native drag events', 
           .map(row=>[row.dataset.rowKey,row.dataset.ccdStatusGroup])`);
         assert.deepEqual(await read(), [['session:a','pinned'],['session:b','pinned'],['session:c','ended']]);
         assert.equal(await page.evaluate(`document.querySelector('.ccd-status-children button').textContent`), '检查布局');
+        const edges = await page.evaluate(`[
+          window.row('c').querySelector('span:nth-child(2)').getBoundingClientRect().left,
+          window.heading('ended').getBoundingClientRect().left + parseFloat(getComputedStyle(window.heading('ended')).paddingInlineStart),
+        ]`);
+        assert.equal(edges[0], edges[1], 'the host paint inset does not offset session titles');
         await page.evaluate(`
           for(const type of ['dragstart','dragover','drop'])window.row('a').dispatchEvent(new DragEvent(type,{bubbles:true,cancelable:true}));
           window.row('a').parentElement.before(window.row('b').parentElement);

@@ -133,7 +133,7 @@ function page() {
 <button class="ccd-header-action" data-ccd-header-view="terminal" aria-label="终端"></button>
 <button class="ccd-header-action" data-ccd-header-view="browser" aria-label="浏览器"></button>
 <button class="ccd-header-action" data-ccd-header-view="files" aria-label="文件"></button>
-<span class="fixtureMenu"><button class="fixtureButton fixtureSm Da3aKq_moreButton" aria-label="更多操作">${GLYPH}</button></span>
+<span class="fixtureMenu"><button class="fixtureButton fixtureSm Da3aKq_moreButton" aria-label="更多操作">${GLYPH}</button><span role="tooltip">更多操作</span></span>
 </div></div>
 </div>
 <div class="ST7X_W_headerCorner" data-conversation-header-corner></div>
@@ -391,9 +391,14 @@ test('native View tabs align before utilities on a single header row', {
           const team = document.querySelector('.ST7X_W_headerActions').getBoundingClientRect();
           const more = document.querySelector('.ST7X_W_viewsMore');
           const moreBox = more.getBoundingClientRect();
+          const tool = document.querySelector('[data-ccd-header-view="terminal"]').getBoundingClientRect();
+          const tooltip = document.querySelector('.fixtureMenu [role="tooltip"]');
           return { top: tabs.top, bottom: tabs.bottom, left: tabs.left, right: tabs.right,
             titleTop: title.top, titleBottom: title.bottom, teamRight: team.right, utilitiesLeft: utilities.left,
             budget, moreDisplay: getComputedStyle(more).display,
+            moreMatchesTool: moreBox.width === tool.width && moreBox.height === tool.height,
+            moreGlyphWidth: more.querySelector('svg').getBoundingClientRect().width,
+            tooltipDisplay: getComputedStyle(tooltip).display,
             moreHit: document.elementFromPoint(moreBox.left + moreBox.width / 2, moreBox.top + moreBox.height / 2)?.closest('button') === more,
             titleHit: document.elementFromPoint(title.left + title.width / 2, title.top + title.height / 2)?.closest('.ST7X_W_crumbs') !== null,
             tabHit: document.elementFromPoint(tabs.right - 13, tabs.top + 14)?.closest('[role=tab]') !== null,
@@ -406,11 +411,27 @@ test('native View tabs align before utilities on a single header row', {
         assert(tabs.right <= tabs.utilitiesLeft + .5, `${width}px: tabs clear the utilities`);
         assert.notEqual(tabs.moreDisplay, 'none', 'overflow views keep their native launcher');
         assert(tabs.moreHit, 'the launcher remains clickable');
+        assert(tabs.moreMatchesTool, `${width}px: the View overflow button matches its neighbouring tools`);
+        assert.equal(tabs.moreGlyphWidth, 16);
+        assert.equal(tabs.tooltipDisplay, 'none', 'the redundant utility tooltip is hidden');
         if (width === 380) assert(tabs.budget < 288, 'the host sees the narrow row');
         if (width === 900) assert(tabs.budget >= 408, 'the host can seat at least three views');
         assert(tabs.titleHit, 'the view row does not intercept title clicks');
         assert(tabs.tabHit, 'the visible native tabs remain clickable');
         if (width === 900) {
+          const portalAndPoint = await devtools.evaluate(`(() => {
+            const tooltip = document.createElement('span');
+            tooltip.dataset.portal = 'true';
+            tooltip.setAttribute('role', 'tooltip');
+            tooltip.textContent = '更多会话视图';
+            document.body.append(tooltip);
+            const button = document.querySelector('.ST7X_W_viewsMore').getBoundingClientRect();
+            return { x: button.x + button.width / 2, y: button.y + button.height / 2 };
+          })()`);
+          await devtools.send('Input.dispatchMouseEvent', { type: 'mouseMoved', ...portalAndPoint });
+          assert.equal(await devtools.evaluate(`getComputedStyle(document.querySelector('body > [role="tooltip"][data-portal]')).display`), 'none');
+          await devtools.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 15, y: 200 });
+          assert.notEqual(await devtools.evaluate(`getComputedStyle(document.querySelector('body > [role="tooltip"][data-portal]')).display`), 'none');
           const dynamic = await devtools.evaluate(`(() => {
             const list = document.querySelector('[role=tablist]');
             const statistics = list.lastElementChild.cloneNode(true);

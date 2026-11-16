@@ -130,7 +130,8 @@ export function mountWorktreeChip(document: Document, port: WorktreePickerPort,
     button.setAttribute('aria-pressed', String(session !== undefined && port.selected(session)));
     button.setAttribute('aria-disabled', String(reason !== 'ready'));
     button.setAttribute('aria-busy', String(current === 'loading'));
-    button.title = reasons[reason];
+    if (reason !== 'ready') button.setAttribute('aria-description', reasons[reason]);
+    else button.removeAttribute('aria-description');
   };
 
   /** Keep the chip right after the folder chip's own row item. */

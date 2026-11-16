@@ -74,36 +74,37 @@ async function key(page, key, code, windowsVirtualKeyCode) {
   await page.send('Input.dispatchKeyEvent', { type: 'keyUp', key, code, windowsVirtualKeyCode });
 }
 
-test('sidebar balance shows total and period, refreshes with keyboard, and fits both themes at 200px', options, async () => {
+test('sidebar balance links to the API platform and shows grants and period in both themes at 200px', options, async () => {
   await fixture(async page => {
     await page.evaluate(`window.stopBalance=window.mountBalance(document.querySelector('#fixture'),{},'sidebar')`);
     await until(page, `document.querySelector('${card} [data-ccd-balance-amount]')?.textContent==='¥12.30'`, 'sidebar card reaches ready state');
-    assert.equal(await page.evaluate(`document.querySelector('${card}').tagName`), 'BUTTON');
+    assert.equal(await page.evaluate(`document.querySelector('${card}').tagName`), 'A');
+    assert.equal(await page.evaluate(`document.querySelector('${card}').href`), 'https://platform.deepseek.com/');
+    assert.equal(await page.evaluate(`document.querySelector('${card}').target`), '_blank');
     assert.match(await page.evaluate(`document.querySelector('${card}').textContent`), /API balance/);
-    const details = await page.evaluate(`document.querySelector('${card} [data-ccd-balance-details]').textContent`);
-    assert.doesNotMatch(details, /Granted|2\.30|10\.00|Today/, 'breakdown and spend live in the hover hint');
+    assert.equal(await page.evaluate(`document.querySelector('${card} [data-ccd-balance-granted]').textContent`), 'Granted balance ¥2.30');
     assert.equal(await page.evaluate(`document.querySelector('${card} [data-ccd-balance-details]').getBoundingClientRect().height>0`), true, 'period line is visible without hover');
-    assert.match(await page.evaluate(`document.querySelector('[data-ccd-balance-hint]').textContent`), /Spent today¥0\.00.*Top-up balance¥10\.00Granted balance¥2\.30/);
+    assert.equal(await page.evaluate(`document.querySelector('[data-ccd-balance-hint]')`), null);
 
     await key(page, 'Tab', 'Tab', 9);
     assert.equal(await page.evaluate(`document.activeElement===document.querySelector('${card}')`), true, 'card participates in keyboard tab order');
     const focus = await page.evaluate(`(()=>{const el=document.activeElement,s=getComputedStyle(el);return {visible:el.matches(':focus-visible'),outlined:s.outlineStyle!=='none'&&parseFloat(s.outlineWidth)>0};})()`);
     assert.deepEqual(focus, { visible: true, outlined: true }, 'keyboard focus has a visible outline');
-    await page.evaluate(`window.response={state:'ready',balance:{total:'14.50',toppedUp:'12.20',granted:'2.30'}}`);
+    await page.evaluate(`document.querySelector('${card}').addEventListener('click',event=>{event.preventDefault();window.opened=event.currentTarget.href},{once:true})`);
     await key(page, 'Enter', 'Enter', 13);
-    await until(page, `document.querySelector('[data-ccd-balance-amount]').textContent==='¥14.50'`, 'Enter refreshes balance');
-    assert.equal(await page.evaluate('window.requests.length'), 2);
-
-    await page.evaluate(`window.response=${JSON.stringify(ready)};document.querySelector('${card}').click();document.activeElement.blur()`);
-    await until(page, `document.querySelector('[data-ccd-balance-amount]').textContent==='¥12.30'`, 'demo balance restored');
+    assert.equal(await page.evaluate('window.opened'), 'https://platform.deepseek.com/');
+    assert.equal(await page.evaluate('window.requests.length'), 1);
+    await page.evaluate('document.activeElement.blur()');
     const backgrounds = [];
     for (const theme of ['light', 'dark']) {
       await page.evaluate(`document.body.toggleAttribute('data-ds-dark-theme',${theme === 'dark'});document.querySelector('#fixture').style.width='200px'`);
       const layout = await page.evaluate(`(()=>{
         const el=document.querySelector('${card}'),r=el.getBoundingClientRect(),details=el.querySelector('[data-ccd-balance-details]');
         const label=el.querySelector(':scope > span'),period=details.querySelector('.ccd-balance-period');
+        const grant=el.querySelector('[data-ccd-balance-granted]').getBoundingClientRect(),total=el.querySelector('[data-ccd-balance-amount]').getBoundingClientRect();
         return {width:r.width,overflow:el.scrollWidth>el.clientWidth,detailsVisible:details.getBoundingClientRect().height>0,
           periodAtLeft:Math.abs(period.getBoundingClientRect().left-label.getBoundingClientRect().left)<1,
+          grantUnderTotal:grant.top>=total.bottom&&grant.right===total.right&&period.getBoundingClientRect().right<=grant.left,
           amountSize:getComputedStyle(el.querySelector('[data-ccd-balance-amount]')).fontSize,
           outside:Array.from(el.querySelectorAll('*')).some(child=>{const c=child.getBoundingClientRect();return c.width>0&&(c.left<r.left-1||c.right>r.right+1)}),
           background:getComputedStyle(document.body).backgroundColor};
@@ -113,6 +114,7 @@ test('sidebar balance shows total and period, refreshes with keyboard, and fits 
       assert.equal(layout.outside, false, `${theme}: children remain inside card`);
       assert.equal(layout.detailsVisible, true, `${theme}: period line remains visible`);
       assert.equal(layout.periodAtLeft, true, `${theme}: period aligns with the balance label`);
+      assert.equal(layout.grantUnderTotal, true, `${theme}: granted balance aligns under the total`);
       assert.equal(layout.amountSize, '16px', `${theme}: total has the larger type size`);
       backgrounds.push(layout.background);
       if (process.env.CCD_BALANCE_PREVIEW === '1') {
@@ -123,12 +125,12 @@ test('sidebar balance shows total and period, refreshes with keyboard, and fits 
       }
     }
     assert.notEqual(backgrounds[0], backgrounds[1], 'real light and dark theme tokens differ');
-    await page.evaluate(`window.fail=true;document.querySelector('${card}').click()`);
-    await until(page, `/Unavailable/.test(document.querySelector('[data-ccd-balance-amount]').textContent)`, 'network failure offers retry');
+    await page.evaluate(`window.fail=true;document.dispatchEvent(new Event('visibilitychange'))`);
+    await until(page, `/Unavailable/.test(document.querySelector('[data-ccd-balance-amount]').textContent)`, 'network failure displays a status');
     assert.equal(await page.evaluate(`document.querySelector('${card}').hasAttribute('aria-busy')`), false);
     assert.doesNotMatch(await page.evaluate(`document.querySelector('${card}').innerText`), /10\.00|2\.30/, 'failure hides stale breakdown');
     for (const state of ['unconfigured', 'unauthorized', 'no-cny', 'offline']) {
-      await page.evaluate(`window.fail=${state === 'offline'};window.response={state:${JSON.stringify(state)}};document.querySelector('${card}').click()`);
+      await page.evaluate(`window.fail=${state === 'offline'};window.response={state:${JSON.stringify(state)}};document.dispatchEvent(new Event('visibilitychange'))`);
       await until(page, `!document.querySelector('${card}').hasAttribute('aria-busy')`, 'failure state settles');
       const layout = await page.evaluate(`(()=>{
         const el=document.querySelector('${card}'),label=el.querySelector(':scope > span'),amount=el.querySelector('[data-ccd-balance-amount]');
@@ -155,8 +157,8 @@ test('closed account menu owns a sidebar balance slot through collapse, trigger 
     assert.equal(await page.evaluate('window.requests.length'), 1);
     assert.equal(await page.evaluate(`document.querySelector('[role="menu"]')===null`), true);
     assert.equal(await page.evaluate(`document.querySelector('[data-ccd-balance-slot]').nextElementSibling.matches('._3WPZCG_footArea')`), true, 'balance slot precedes host foot area');
-    await page.evaluate(`window.response={state:'ready',balance:{total:'13.30',toppedUp:'11.00',granted:'2.30'}};document.querySelector('${card}').click()`);
-    await until(page, `document.querySelector('[data-ccd-balance-amount]').textContent==='¥13.30'`, 'click refreshes closed-menu balance');
+    await page.evaluate(`window.response={state:'ready',balance:{total:'13.30',toppedUp:'11.00',granted:'2.30'}};document.dispatchEvent(new Event('visibilitychange'))`);
+    await until(page, `document.querySelector('[data-ccd-balance-amount]').textContent==='¥13.30'`, 'returning to the window refreshes sidebar balance');
     await page.evaluate(`document.querySelector('._3WPZCG_root').classList.add('_3WPZCG_collapsed');document.querySelector('.ZogL4G_trigger').setAttribute('data-collapsed','true')`);
     await until(page, `!document.querySelector('[data-ccd-balance-slot]')||document.querySelector('[data-ccd-balance-slot]').getBoundingClientRect().height===0`, 'collapsed rail hides balance slot');
     await page.evaluate(`document.querySelector('._3WPZCG_root').classList.remove('_3WPZCG_collapsed');document.querySelector('.ZogL4G_trigger').setAttribute('data-collapsed','false')`);

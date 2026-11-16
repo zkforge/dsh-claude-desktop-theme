@@ -50,7 +50,7 @@ export async function sessionInfoDemo() {
 
 export async function mountSessionInfoDemo(page, demo) {
   await page.evaluate(`document.documentElement.lang='zh-CN';document.documentElement.setAttribute('data-dsh-ccd-style','true');
-    document.body.innerHTML='<div class="ST7X_W_root"><div class="ST7X_W_header"><div class="ST7X_W_headerUtilities"><span data-slot="conversation.session.header.utilities" id="header-control"></span><span data-slot="conversation.session.header.utilities"><button class="ccd-header-action" title="终端"></button></span></div></div><div id="chat" data-conversation-content data-content-phase="active" data-conversation-session="demo"><div data-conversation-scroll></div></div></div><div id="overlay"></div>';
+    document.body.innerHTML='<div class="ST7X_W_root"><div class="ST7X_W_header"><div class="ST7X_W_headerUtilities"><span data-slot="conversation.session.header.utilities" id="header-control"></span><span data-slot="conversation.session.header.utilities"><button class="ccd-header-action" data-ccd-header-view="terminal" aria-label="终端"></button></span></div></div><div id="chat" data-conversation-content data-content-phase="active" data-conversation-session="demo"><div data-conversation-scroll></div></div></div><div id="overlay"></div>';
     const style=document.createElement('style');style.textContent=${JSON.stringify(demo.styles)}+
       'body{margin:0;background:var(--ccd-canvas)}.ST7X_W_root{height:100vh}.ST7X_W_header{box-sizing:border-box;width:1100px;height:40px;display:flex;justify-content:flex-end;padding-right:12px}#chat{position:relative;display:flex;flex-direction:column;width:1100px;height:780px}[data-conversation-scroll]{height:100%;box-sizing:border-box}';
     document.head.append(style);`);

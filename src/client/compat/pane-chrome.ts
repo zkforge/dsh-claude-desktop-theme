@@ -111,7 +111,6 @@ export function mountPaneChrome(node: HTMLElement): PaneChrome | null {
     element.type = 'button';
     element.setAttribute(attribute, '');
     element.setAttribute('aria-label', label);
-    element.title = label;
     element.innerHTML = paneIcon(icon);
     element.addEventListener('pointerdown', event => event.stopPropagation());
     element.addEventListener('click', () => action(element));
@@ -226,7 +225,6 @@ export function mountPaneChrome(node: HTMLElement): PaneChrome | null {
         const rendered = node.querySelector('[data-document-markdown]') !== null;
         const title = rendered ? 'Source' : 'Preview';
         if (toggle.getAttribute('aria-label') === title) continue;
-        toggle.title = title;
         toggle.setAttribute('aria-label', title);
         toggle.innerHTML = rendered
           ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m8 6-6 6 6 6m8-12 6 6-6 6M14 3l-4 18"/></svg>'
@@ -309,7 +307,6 @@ export function mountPaneChrome(node: HTMLElement): PaneChrome | null {
     const closeLabel = `${labels.chrome.closeTab} ${tab.title}`;
     if (held.remove.getAttribute('aria-label') !== closeLabel) {
       held.remove.setAttribute('aria-label', closeLabel);
-      held.remove.title = closeLabel;
     }
     if (held.select.getAttribute('aria-selected') !== String(tab.selected)) {
       held.select.setAttribute('aria-selected', String(tab.selected));

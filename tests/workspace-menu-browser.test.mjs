@@ -104,7 +104,7 @@ test('Claude worktree chip beside the folder gates base selection; chip pointerd
       await page.evaluate(`releaseChip(); releaseChip = mountChip(document, choices, () => 'w1', error => errors.push(String(error)))`);
       await page.evaluate('new Promise(resolve => setTimeout(resolve, 30))');
       assert.equal(await page.evaluate(`document.querySelector('[data-ccd-worktree-chip]').getAttribute('aria-disabled')`), 'true');
-      assert.match(await page.evaluate(`document.querySelector('[data-ccd-worktree-chip]').title`), /需重启 DSH/);
+      assert.match(await page.evaluate(`document.querySelector('[data-ccd-worktree-chip]').getAttribute('aria-description')`), /需重启 DSH/);
       await page.evaluate(`missing = false; worktreeState = 'not-repo'; releaseChip(); releaseChip = mountChip(document, choices, () => 'w1', error => errors.push(String(error)))`);
       await page.evaluate('new Promise(resolve => setTimeout(resolve, 30))');
       assert.equal(await page.evaluate(`document.querySelector('[data-ccd-worktree-chip]').offsetParent`), null);

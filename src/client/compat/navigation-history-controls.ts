@@ -26,7 +26,7 @@ export function mountNavigationHistory(document: Document, port: NavigationHisto
     buttons.forEach((button, index) => {
       const label = chinese ? (index === 0 ? '后退' : '前进') : (index === 0 ? 'Back' : 'Forward');
       if (button.getAttribute('aria-label') !== label) {
-        button.setAttribute('aria-label', label); button.title = label;
+        button.setAttribute('aria-label', label);
       }
       button.disabled = !history.canGo(index === 0 ? -1 : 1);
     });
