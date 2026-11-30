@@ -1252,3 +1252,27 @@ html[data-dsh-ccd-style="true"] [data-changed-files] [data-ccd-changes-title] {
 html[data-dsh-ccd-style="true"] body[data-ds-dark-theme] :is(.IzP3Va_bubble, [data-message-bubble]) {
   background: var(--ccd-card);
 }
+
+/* Expanded context details use the same card geometry as process details. */
+html[data-dsh-ccd-style="true"] [data-context-injection-body] {
+  box-sizing: border-box;
+  width: auto;
+  min-width: 0;
+  max-height: min(320px, 50vh);
+  margin: 6px 0 2px;
+  padding: 8px 10px;
+  border: 1px solid var(--ccd-border);
+  border-radius: 9px;
+  background: var(--ccd-card);
+  color: var(--ccd-text-secondary);
+  font: 400 12px/18px var(--ccd-font-code);
+  overflow: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+}
+
+html[data-dsh-ccd-style="true"] [data-context-injection-body] pre {
+  font: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

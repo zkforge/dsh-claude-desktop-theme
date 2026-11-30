@@ -53,6 +53,7 @@ test('settings switch restores native process controls, folds and scrolling with
             <div data-step-process-body="true" hidden={!step}>
               <p id="transition">Let me check the configuration.</p>
               <details id="tool"><summary>Read config.ts</summary>Tool output</details>
+              <details id="injection"><summary>上下文注入</summary><div data-context-injection-body><pre>Workspace instructions</pre></div></details>
             </div>
           </div>
           <p id="answer">Final answer stays visible.</p>
@@ -73,12 +74,19 @@ test('settings switch restores native process controls, folds and scrolling with
         document.documentElement.setAttribute('data-dsh-ccd-style','true');
         document.body.innerHTML='<textarea id="composer"></textarea><main id="chat"></main><div id="settings"></div>';
         const native=document.createElement('style');
-        native.textContent='[data-step-process-body]{max-height:80px;overflow:auto}';document.head.append(native);
+        native.textContent=':root{--ccd-border:#ddd;--ccd-card:#fff;--ccd-text-secondary:#666;--ccd-font-code:monospace}[data-step-process-body]{max-height:80px;overflow:auto}';document.head.append(native);
         window.settle=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
       `);
       await page.evaluate(bundle.outputFiles[0].text);
       await page.evaluate('settle()');
       await page.evaluate("document.querySelector('#composer').focus();start();settle()");
+      const contextStyle = await page.evaluate(`(() => {
+        const node = document.querySelector('[data-context-injection-body]');
+        const card = getComputedStyle(node);
+        return [card.borderTopWidth, card.borderRadius, card.maxHeight, card.overflowY,
+          getComputedStyle(node.querySelector('pre')).whiteSpace];
+      })()`);
+      assert.deepEqual(contextStyle, ['1px', '9px', '320px', 'auto', 'pre-wrap']);
       const state = () => page.evaluate(`(() => {
         const turn=document.querySelector('[data-turn-process="1"]');
         const body=document.querySelector('[data-step-process-body]');
