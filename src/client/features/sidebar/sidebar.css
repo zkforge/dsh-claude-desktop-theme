@@ -26,6 +26,11 @@ html[data-dsh-ccd-style="true"] [data-ccd-sidebar-hover] ._6Qf49G_sidebarCol {
   box-shadow: var(--ccd-dialog-shadow);
 }
 
+html[data-dsh-ccd-style="true"] [data-ccd-sidebar-leaving] ._6Qf49G_sidebarCol {
+  pointer-events: none;
+  interactivity: inert;
+}
+
 /* Native macOS drag regions can intercept clicks through an overlapping drawer. */
 html[data-dsh-ccd-style="true"][data-platform="darwin"] [data-ccd-sidebar-hover] ._6Qf49G_sidebarCol,
 html[data-dsh-ccd-style="true"][data-platform="darwin"] [data-ccd-sidebar-hover] ._6Qf49G_centerCol [data-window-drag] {

@@ -12,6 +12,7 @@ export function mountSidebarHover(document: Document, toggleSidebar: () => void)
   let trigger: Element | undefined;
   let timer: ReturnType<typeof setTimeout> | undefined;
   let collapsedTrack = '0px';
+  let motion: Animation | undefined;
 
   const cancel = () => {
     clearTimeout(timer);
@@ -19,6 +20,9 @@ export function mountSidebarHover(document: Document, toggleSidebar: () => void)
   };
   const clear = () => {
     observer.disconnect();
+    motion?.cancel();
+    motion = undefined;
+    frame?.removeAttribute('data-ccd-sidebar-leaving');
     frame?.removeAttribute(preview);
     frame?.style.removeProperty('--ccd-sidebar-hover-columns');
     frame?.style.removeProperty('--ccd-sidebar-hover-width');
@@ -45,6 +49,16 @@ export function mountSidebarHover(document: Document, toggleSidebar: () => void)
     if (frame.style.getPropertyValue('--ccd-sidebar-hover-width') !== track) {
       frame.style.setProperty('--ccd-sidebar-hover-width', track);
     }
+    if (!motion && document.documentElement.hasAttribute('data-ccd-interface-motion')) {
+      const column = frame.querySelector<HTMLElement>(host.sidebarColumn);
+      if (column) {
+        motion = column.animate([{ translate: '-12px', opacity: .15 }, { translate: '0px', opacity: 1 }],
+          { duration: 175, easing: 'cubic-bezier(.2,.75,.25,1)', fill: 'both' });
+        motion.onfinish = () => {
+          if (frame?.hasAttribute('data-ccd-sidebar-leaving')) close();
+        };
+      }
+    }
   };
   const observer = new MutationObserver(sync);
   const onOver = (event: PointerEvent) => {
@@ -67,8 +81,22 @@ export function mountSidebarHover(document: Document, toggleSidebar: () => void)
   const onMove = (event: PointerEvent) => {
     if (event.pointerType !== 'mouse' || !frame || frame.hasAttribute(collapsed)) return;
     const bounds = frame.querySelector(host.sidebarColumn)?.getBoundingClientRect();
-    if (bounds && (event.clientX < bounds.left || event.clientX >= bounds.right
-      || event.clientY < bounds.top || event.clientY >= bounds.bottom)) close();
+    if (!bounds) return;
+    // Hit testing uses the resting edge even while the painted column moves.
+    const left = frame.getBoundingClientRect().left;
+    const outside = event.clientX < left || event.clientX >= left + bounds.width
+      || event.clientY < bounds.top || event.clientY >= bounds.bottom;
+    if (!motion) {
+      if (outside) close();
+    } else if (outside && !frame.hasAttribute('data-ccd-sidebar-leaving')) {
+      frame.setAttribute('data-ccd-sidebar-leaving', '');
+      motion.updatePlaybackRate(-1.5);
+      motion.play();
+    } else if (!outside && frame.hasAttribute('data-ccd-sidebar-leaving')) {
+      frame.removeAttribute('data-ccd-sidebar-leaving');
+      motion.updatePlaybackRate(1);
+      motion.play();
+    }
   };
   const onOut = (event: PointerEvent) => {
     if (event.pointerType !== 'mouse') return;

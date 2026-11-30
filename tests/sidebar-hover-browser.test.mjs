@@ -74,6 +74,25 @@ test('sidebar hover overlays the content, closes on exit, and can be pinned', {
       await page.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: 100, y: 25, button: 'left', clickCount: 1 });
       await move(430, 200);
       assert.deepEqual(await state(), [false, false, 280, 280]);
+      await page.evaluate(`document.documentElement.setAttribute('data-ccd-interface-motion', '');
+        document.querySelector('[data-sidebar-toggle]').click()`);
+      await move(100, 25);
+      await waitForHover();
+      const leaving = () => page.evaluate(`document.querySelector('main > div').hasAttribute('data-ccd-sidebar-leaving')`);
+      assert.equal(await page.evaluate("document.querySelector('aside').getAnimations().length"), 1);
+      await page.evaluate(`for (const x of [430, 250]) {
+        document.dispatchEvent(new PointerEvent('pointermove', { pointerType: 'mouse', clientX: x, clientY: 200 }));
+      }`);
+      assert.equal(await leaving(), false, 'quick reentry reverses the existing animation');
+      await waitForHover();
+      assert.deepEqual(await state(), [false, true, 0, 280]);
+      await page.evaluate(`document.dispatchEvent(new PointerEvent('pointermove', {
+        pointerType: 'mouse', clientX: 430, clientY: 200,
+      }))`);
+      assert.equal(await leaving(), true);
+      assert.equal(await page.evaluate("getComputedStyle(document.querySelector('aside')).pointerEvents"), 'none');
+      await waitForHover();
+      assert.deepEqual(await state(), [true, false, 0, 0]);
       await page.evaluate('window.dispose()');
     });
   } finally {

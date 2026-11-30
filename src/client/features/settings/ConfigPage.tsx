@@ -339,6 +339,14 @@ export function ConfigPage(props: ConfigPageProps): ReactElement {
       {/* View settings share the Host transport with the sidebar's menu. */}
       <section className="ccd-settings-section">
         <h4 className="ccd-settings-title">{translate('section.view')}</h4>
+        <ChoiceRow id="ccd-settings-interface-motion" label={translate('field.interfaceMotion')}
+          value={served.view.interfaceMotion}
+          options={[
+            { value: 'system', label: translate('motion.system') },
+            { value: 'on', label: translate('motion.on') },
+            { value: 'off', label: translate('motion.off') },
+          ]}
+          onChange={value => void write([setOperation(['view', 'interfaceMotion'], value)])} />
         <SwitchRow
           id="ccd-settings-expand-conversation-process"
           label={translate('field.expandConversationProcess')}

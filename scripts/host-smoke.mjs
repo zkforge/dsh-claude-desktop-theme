@@ -197,6 +197,11 @@ try {
   await step('shell', async () => {
     await waitFor(() => page.evaluate('document.documentElement.dataset.dshCcdStyle === "true" && !!document.querySelector(".ccd-model-controls")'), 'plugin activates in real Desktop');
     assert.equal(await page.evaluate('document.documentElement.dataset.platform'), 'darwin');
+    for (const [value, expected] of [['reduce', false], ['no-preference', true]]) {
+      await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value }] });
+      await waitFor(() => page.evaluate(`document.documentElement.hasAttribute('data-ccd-interface-motion') === ${expected}`),
+        `default interface motion follows ${value}`);
+    }
   });
   await step('sidebar-hover', async () => {
     const readHeader = () => page.evaluate(`(() => {
@@ -369,6 +374,12 @@ try {
     await waitFor(() => page.evaluate('!!document.querySelector("[data-testid=task-manager-page]")'), 'real task manager');
     await click('button[aria-label="主题"],button[aria-label="Theme"]');
     await waitFor(() => page.evaluate('!!document.querySelector("#ccd-settings-enabled")'), 'plugin settings');
+    for (const [index, expected] of [[2, false], [1, true], [0, true]]) {
+      await click('#ccd-settings-interface-motion');
+      await click(`#ccd-settings-interface-motion-menu li:nth-child(${index + 1}) [role="option"]`);
+      await waitFor(() => page.evaluate(`document.documentElement.hasAttribute('data-ccd-interface-motion') === ${expected}`),
+        'the motion setting applies immediately');
+    }
   });
   await step('disable-enable', async () => {
     await click('#ccd-settings-enabled');

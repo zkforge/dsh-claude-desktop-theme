@@ -475,9 +475,9 @@ assert.equal(settingsScopes, 1);
 // Re-enabling through the settings transport activates without a reload.
 configForms.published({ ...disabled, enabled: true });
 assert.equal(attributes.get('data-dsh-ccd-style'), 'true');
-// Settings plus twelve shared theme sheets, including the queue, schedule,
+// Settings plus thirteen shared theme sheets, including the queue, schedule,
 // navigation, plugin catalog, management and Forge worktree surfaces.
-assert.equal(styles.size, 13); // settings + twelve shared theme sheets
+assert.equal(styles.size, 14); // settings + thirteen shared theme sheets
 assert.equal(paletteLayers, 1);
 // Exercise the actual bundled model-seat registration and its cleanup scope.
 configForms.published({ ...disabled, enabled: true, features: { ...disabled.features, conversation: true } });
@@ -487,7 +487,7 @@ assert.equal(headerViews.size, 3);
 assert.equal(cornerSeats.size, 1);
 assert.equal(headerScopes, 1);
 assert.equal(paneScopes, 0, 'conversation controls do not activate the disabled right sidebar');
-assert.equal(styles.size, 18); // shared sheets + model controls, effort, conversation and two header sheets
+assert.equal(styles.size, 19); // shared sheets + model controls, effort, conversation and two header sheets
 /* The whale has its own switch, so the conversation feature alone mounts none. */
 assert.equal(blankPetSeats.size, 0);
 assert.equal(petScopes, 0);
@@ -534,7 +534,7 @@ configForms.published({
 assert.equal(blankPetSeats.size, 1);
 assert.equal(petScopes, 1);
 // Conversation sheets plus the new-session and pet sheets.
-assert.equal(styles.size, 21);
+assert.equal(styles.size, 22);
 const petFace = [...blankPetSeats][0].inject();
 // The pet is decoration: the seat injects its visual variant and the measured
 // corner, but no session, reaction state, timer or copy.
@@ -551,7 +551,7 @@ assert.equal(blankRow.getAttribute('data-ccd-blank-session'), '', 'the blank Ses
 assert.equal(chatRow.getAttribute('data-ccd-blank-session'), null, 'a real Session row stays in the list');
 /* The sidebar feature mounts its column, account-menu and navigation artwork
    sheets, plus the view-options card's and the search palette's. */
-assert.equal(styles.size, 18);
+assert.equal(styles.size, 19);
 assert.equal(viewOptionsSeats.size, 1, 'the sidebar draws the view-options card');
 assert.deepEqual(
   Object.keys([...viewOptionsSeats][0].inject()).sort(),
@@ -571,7 +571,7 @@ for (const sidebar of [false, true]) {
     configForms.published({ ...disabled, enabled: true,
       features: { ...disabled.features, sidebar, 'right-panel': right } });
     assert.equal(paneScopes, right ? 1 : 0, 'pane layout follows only the right-sidebar switch');
-    assert.equal(styles.size, 13 + (sidebar ? 5 : 0) + (right ? 2 : 0),
+    assert.equal(styles.size, 14 + (sidebar ? 5 : 0) + (right ? 2 : 0),
       'left and right styles are mounted and removed independently');
   }
 }

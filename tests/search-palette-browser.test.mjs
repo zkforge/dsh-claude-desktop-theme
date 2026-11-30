@@ -57,7 +57,7 @@ test('the search palette opens as a modal card and drives the host from the keyb
     bundle: true, write: false, format: 'iife', jsx: 'automatic',
   });
   const styles = (await Promise.all([
-    'src/client/theme/tokens.css', 'src/client/features/search-palette/search-palette.css',
+    'src/client/theme/tokens.css', 'src/client/theme/motion.css', 'src/client/features/search-palette/search-palette.css',
   ].map(path => readFile(join(root, path), 'utf8')))).join('\n');
   const profile = await mkdtemp(join(tmpdir(), 'ccd-search-palette-test-'));
   try {
@@ -179,6 +179,21 @@ test('the search palette opens as a modal card and drives the host from the keyb
       await page.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: 20, y: 640, button: 'left', clickCount: 1 });
       await pause();
       assert.equal((await read()).open, false, 'a click on the backdrop closes the card');
+      await page.evaluate("document.documentElement.setAttribute('data-ccd-interface-motion', '')");
+      await openPalette();
+      await type('菜单');
+      await page.evaluate("window.palette.close()");
+      assert.deepEqual(await page.evaluate(`(() => {
+        const dialog = document.querySelector('.ccd-search-palette');
+        return [dialog.open, dialog.matches(':modal'), getComputedStyle(dialog).pointerEvents, Boolean(dialog.querySelector('input'))];
+      })()`), [false, false, 'none', true], 'exit retains pixels while immediately releasing modality and input');
+      await openPalette();
+      assert.equal((await read()).query, '', 'reopening resets the search field');
+      assert.equal((await read()).focused, true);
+      await page.evaluate('window.palette.close()');
+      await pause(170);
+      assert.equal((await read()).query, null, 'exit releases the retained content');
+
     });
   } finally {
     await rm(profile, { recursive: true, force: true, maxRetries: 6, retryDelay: 150 });

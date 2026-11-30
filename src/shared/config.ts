@@ -29,7 +29,10 @@ export type ViewField = typeof VIEW_FIELDS[number];
 
 export type AppearanceConfig = Readonly<Record<AppearanceField, string>>;
 export type FontsConfig = Readonly<Record<FontField, string>>;
-export type ViewConfig = Readonly<Record<ViewField, boolean>>;
+export const INTERFACE_MOTION = ['system', 'on', 'off'] as const;
+export type ViewConfig = Readonly<Record<ViewField, boolean>> & {
+  readonly interfaceMotion: typeof INTERFACE_MOTION[number];
+};
 
 export interface PersonalizationConfig {
   readonly heroBackground: 'ripples' | 'space' | 'whale';
@@ -91,7 +94,7 @@ export interface StyleOptions {
   readonly features?: Partial<FeatureFlags>;
   readonly appearance?: Partial<Record<AppearanceField, unknown>>;
   readonly fonts?: Partial<Record<FontField, unknown>>;
-  readonly view?: Partial<Record<ViewField, unknown>>;
+  readonly view?: Partial<Record<keyof ViewConfig, unknown>>;
   readonly personalization?: Partial<Record<keyof PersonalizationConfig, unknown>>;
 }
 
@@ -129,6 +132,7 @@ export const DEFAULT_FONTS: FontsConfig = Object.freeze({
  * fresh install.
  */
 export const DEFAULT_VIEW: ViewConfig = Object.freeze({
+  interfaceMotion: 'system',
   showEmptyGroups: false,
   groupByStatus: true,
   showHeaderSubagents: false,
@@ -235,13 +239,17 @@ export function resolveConfig(input: StyleOptions = {}): StyleConfig {
       view[field] = value;
     }
   }
+  const interfaceMotion = input.view?.interfaceMotion ?? DEFAULT_VIEW.interfaceMotion;
+  if (interfaceMotion !== 'system' && interfaceMotion !== 'on' && interfaceMotion !== 'off') {
+    throw new TypeError('view.interfaceMotion is invalid');
+  }
   return Object.freeze({
     enabled: input.enabled ?? false,
     debug: input.debug ?? false,
     features: Object.freeze(features),
     appearance: resolveSection('appearance', APPEARANCE_FIELDS, DEFAULT_APPEARANCE, normalizeColour, input.appearance, true),
     fonts: resolveSection('fonts', FONT_FIELDS, DEFAULT_FONTS, normalizeFontName, input.fonts, true),
-    view: Object.freeze(view),
+    view: Object.freeze({ ...view, interfaceMotion }),
     personalization: personalization(input.personalization, true),
   });
 }
@@ -282,7 +290,11 @@ export function adoptConfig(value: unknown): StyleConfig {
     features,
     appearance: pickFields(APPEARANCE_FIELDS, section(input.appearance), normalizeColour),
     fonts: pickFields(FONT_FIELDS, section(input.fonts), normalizeFontName),
-    view,
+    view: {
+      ...view,
+      interfaceMotion: rawView?.interfaceMotion === 'on' || rawView?.interfaceMotion === 'off'
+        ? rawView.interfaceMotion : DEFAULT_VIEW.interfaceMotion,
+    },
     personalization: personalization(section(input.personalization)),
   });
 }

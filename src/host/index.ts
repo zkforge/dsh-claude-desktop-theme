@@ -1,7 +1,7 @@
 import z from '@deepseek-ai/schemastery';
 import type { Context } from '@deepseek-ai/cordis';
 import {
-  DEFAULT_APPEARANCE, DEFAULT_FEATURES, DEFAULT_FONTS, DEFAULT_VIEW, DEFAULT_PERSONALIZATION, FONT_NAME_MAX_LENGTH,
+  DEFAULT_APPEARANCE, DEFAULT_FEATURES, DEFAULT_FONTS, DEFAULT_VIEW, DEFAULT_PERSONALIZATION, FONT_NAME_MAX_LENGTH, INTERFACE_MOTION,
 } from '../shared/config.ts';
 import { mountStatistics } from './stats/service.ts';
 import { mountContextBreakdown } from './context/service.ts';
@@ -82,6 +82,8 @@ export const Config = z.object({
     greetingName: z.string().default('').pattern(/^.{0,64}$/u).description('问候语中的称呼（可留空）'),
   }).default({ ...DEFAULT_PERSONALIZATION }).description('个性化').volatile(),
   view: z.object({
+    interfaceMotion: z.union([...INTERFACE_MOTION]).default(DEFAULT_VIEW.interfaceMotion)
+      .description('界面交互动效（跟随系统、开启、关闭）'),
     expandConversationProcess: z.boolean().default(DEFAULT_VIEW.expandConversationProcess)
       .description('过程默认展开；关闭后跟随 DSH 的工作步骤展示与收起时机（默认开启）'),
     showApiBalance: z.boolean().default(DEFAULT_VIEW.showApiBalance)

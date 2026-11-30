@@ -13,6 +13,7 @@ import navigationHistoryCss from './navigation-history.css';
 import pluginsCss from './plugins.css';
 import managementCss from './management.css';
 import forgeCss from './forge.css';
+import motionCss from './motion.css';
 
 /**
  * Plugin-scoped presentation base: the root activation marker, the design
@@ -40,6 +41,23 @@ export function mountTheme(environment: FeatureEnvironment, scope: CleanupScope)
   scope.add(environment.dom.mountStyles(pluginsCss));
   scope.add(environment.dom.mountStyles(managementCss));
   scope.add(environment.dom.mountStyles(forgeCss));
+  scope.add(environment.dom.mountStyles(motionCss));
+  const preference = environment.config.view.interfaceMotion;
+  const reduced = document.defaultView?.matchMedia('(prefers-reduced-motion: reduce)');
+  const root = document.documentElement;
+  const syncMotion = () => {
+    if (preference === 'on' || (preference === 'system' && !reduced?.matches)) {
+      root.setAttribute('data-ccd-interface-motion', '');
+    } else {
+      root.removeAttribute('data-ccd-interface-motion');
+    }
+  };
+  syncMotion();
+  if (preference === 'system') reduced?.addEventListener('change', syncMotion);
+  scope.add(() => {
+    reduced?.removeEventListener('change', syncMotion);
+    root.removeAttribute('data-ccd-interface-motion');
+  });
   const tokens = resolveThemeTokens(environment.config);
   if (Object.keys(tokens).length > 0) {
     scope.add(environment.host.theme.overrideTokens(THEME_OVERRIDE_SOURCE, tokens));
