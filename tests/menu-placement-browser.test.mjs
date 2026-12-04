@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdtemp, rm, readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -107,4 +107,38 @@ test('the picker card renders above its chip, and stays there as the host rewrit
   } finally {
     await rm(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
   }
+});
+
+// rc.5 uses CSS anchors and position-try fallbacks instead of inline coordinates.
+test('permission menu keeps its native CSS anchor above the hero control', {
+  skip: chrome ? false : 'Chrome unavailable', timeout: 20000,
+}, async () => {
+  const css = await readFile(new URL('./fixtures/rc25/menu.css', import.meta.url), 'utf8');
+  const bundle = await build({stdin: {resolveDir: root, contents: `
+    import {mountComposerMenuPlacement} from './src/client/compat/composer-menus.ts';
+    window.mount = () => window.release = mountComposerMenuPlacement(document, error => {throw error});
+  `}, bundle: true, write: false, format: 'iife'});
+  const profile = await mkdtemp(join(tmpdir(), 'ccd-css-anchor-'));
+  try {
+    await withPage({url: 'about:blank', width: 1646, height: 1000, scale: 1.75, profile}, async page => {
+      await page.evaluate(`document.head.innerHTML='<style>'+${JSON.stringify(css)}+'</style>';
+        document.body.innerHTML='<span class="root" style="position:fixed;left:760px;top:960px;anchor-name:--permission"><button class="wXeviG_trigger" style="height:24px">接受编辑</button></span><div class="list portal" role="menu" data-ccd-permission-menu data-anchor-side="top" style="position-anchor:--permission;width:202px;height:240.4px">权限</div>';
+        ${bundle.outputFiles[0].text}`);
+      const boxes = () => page.evaluate(`(()=>{const m=document.querySelector('[role=menu]').getBoundingClientRect(),a=document.querySelector('button').getBoundingClientRect();return {left:Math.round(m.left),bottom:Math.round(m.bottom),anchorLeft:Math.round(a.left),anchorTop:Math.round(a.top)}})()`);
+      const native = await boxes();
+      assert.equal(native.left, native.anchorLeft);
+      assert.equal(native.bottom, native.anchorTop - 4);
+      await page.evaluate('window.mount()');
+      await page.evaluate('new Promise(r=>setTimeout(r,80))');
+      const themed = await boxes();
+      assert.equal(themed.left, themed.anchorLeft, 'permission menu stays horizontally anchored');
+      assert.equal(themed.bottom, themed.anchorTop - 4, 'permission menu stays above its control');
+      assert.equal(await page.evaluate(`document.querySelector('[role=menu]').style.top`), '', 'CSS anchor placement is not overridden');
+      await page.evaluate(`document.querySelector('.root').style.top='820px';document.querySelector('[role=menu]').style.height='280.4px'`);
+      const moved = await boxes();
+      assert.equal(moved.left, moved.anchorLeft, 'native anchor follows layout changes');
+      assert.equal(moved.bottom, moved.anchorTop - 4, 'growing menu remains above the moved control');
+      await page.evaluate('window.release()');
+    });
+  } finally {await rm(profile, {recursive:true, force:true, maxRetries:5, retryDelay:100})}
 });
