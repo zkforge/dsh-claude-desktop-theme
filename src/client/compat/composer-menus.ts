@@ -180,7 +180,12 @@ export function mountComposerMenuPlacement(document: Document, report: (error: u
       for (const menu of document.querySelectorAll<HTMLElement>(host.menu)) {
         // A side card the plugin nests in a card places itself beside that card.
         if (menu.parentElement?.closest(host.menu) != null) continue;
-        if (getComputedStyle(menu).position !== 'fixed') continue;
+        const style = getComputedStyle(menu);
+        if (style.position !== 'fixed') continue;
+        // rc.5 owns placement through CSS anchors and position-try fallbacks.
+        // An inline, rounded top can make its available box fractionally too
+        // short at fractional zoom, sending the card to the window-edge fallback.
+        if (style.positionAnchor?.startsWith('--')) continue;
         visited.add(menu);
         place(menu, anchorRect, window.innerHeight);
       }
