@@ -30,12 +30,6 @@
 
 源码安装见[安装指南](https://github.com/zkforge/dsh-claude-desktop-theme/blob/main/install.md)。
 
-## 使用
-
-在「设置 → Claude 主题 → 模块 → 主页背景动效」选择「宠物畅游」，像素宇航员会缓缓跟随鼠标，点击空白处会划过流星。也可切回默认的字符水波纹、在支持的宿主上使用像素鲸鱼或关闭动效。「聊天页背景动效」可独立开启字符水波纹或宠物畅游。
-
-会话中输入 `/clear` 可以清空当前对话上下文，继续使用同一个会话：会话 ID、名称、项目、模型、项目指令与技能目录保留，旧消息和工具结果不再发送给模型。原始日志仍在，「查看历史记录」可展开旧内容，查看不会恢复模型上下文。命令不调用模型、不生成摘要；请在回复结束且没有排队消息时执行。安装后需完整退出并重新打开 DSH，加载宿主命令。
-
 ## 界面预览
 
 以下展示 macOS 浅色与深色主题的完整窗口。首页使用 Claude 像素宠物与问候样式，开启水波纹和统计卡片；会话页展示终端、浏览器与文件栏，信息卡片单独展示环境、上下文分解与会话用量。两种宠物的点击回应与 Effort 拉到底的动效见下一节。
@@ -65,22 +59,18 @@
 <td width="25%" align="center">
 <img src="https://raw.githubusercontent.com/zkforge/dsh-claude-desktop-theme/main/assets/pet/pet-spout.gif" width="150" alt="喷一口水：身体轻晃、闭眼，从头顶喷出水柱，水滴向两侧散开落下"><br/>
 <b>喷一口水</b><br/>
-身体轻晃、闭眼，从头顶喷出水柱，水滴向两侧散开落下
 </td>
 <td width="25%" align="center">
 <img src="https://raw.githubusercontent.com/zkforge/dsh-claude-desktop-theme/main/assets/pet/pet-hop.gif" width="150" alt="轻弹眨眼：蓄力、向上轻跳、落地回弹并眨眼"><br/>
 <b>轻弹眨眼</b><br/>
-蓄力、向上轻跳、落地回弹并眨眼
 </td>
 <td width="25%" align="center">
 <img src="https://raw.githubusercontent.com/zkforge/dsh-claude-desktop-theme/main/assets/pet/pet-wag.gif" width="150" alt="摆尾回应：身体左右轻晃，尾巴与胸鳍摆动并眨眼"><br/>
 <b>摆尾回应</b><br/>
-身体左右轻晃，尾巴与胸鳍摆动并眨眼
 </td>
 <td width="25%" align="center">
 <img src="https://raw.githubusercontent.com/zkforge/dsh-claude-desktop-theme/main/assets/pet/pet-claude.gif" width="150" alt="Claude 像素宠物：取出笔记本电脑、敲键盘，再收起电脑恢复站姿"><br/>
 <b>Claude 像素宠物</b><br/>
-取出笔记本电脑、敲键盘，再恢复站姿
 </td>
 </tr>
 </table>
