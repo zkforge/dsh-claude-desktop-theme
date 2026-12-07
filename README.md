@@ -117,9 +117,15 @@
 > [!NOTE]
 > 自定义背景色只作用于浅色模式，深色模式使用内置深色调色板。默认界面西文、中文与代码字体分别为 Anthropic Sans Web、Anthropic Serif Web 与 SF Mono，未安装时沿字体栈回退；仓库的 `assets/fonts/` 提供本机安装用字体与 OFL 许可，字体不包含在 npm 包中。
 
-## 环境要求
+## Star History
 
-DSH Desktop 版本声明范围为 `>=0.2.1-rc.3 <0.3.0-0`，允许后续 `0.2.x` 正式版与预发布版（含 `0.2.2-rc.2`）安装；放宽版本声明不代表已完成所有版本的实机验证。macOS（Apple 芯片）已通过 `0.2.2-rc.2` 实机冒烟测试，开发 SDK 保持 rc3 基线。Windows 10 及以上（64 位）的安装入口保留，新版 Windows 构建尚未实机验证。源码构建另需 Node.js ≥ 22.18.0。升级后请完整退出并重新打开 DSH，以加载宿主接口与会话投影。
+<a href="https://www.star-history.com/?repos=zkforge%2Fdsh-claude-desktop-theme&type=date&legend=top-left">
+ <picture>
+   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=zkforge/dsh-claude-desktop-theme&type=date&theme=dark&legend=top-left" />
+   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=zkforge/dsh-claude-desktop-theme&type=date&legend=top-left" />
+   <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=zkforge/dsh-claude-desktop-theme&type=date&legend=top-left" />
+ </picture>
+</a>
 
 ## 反馈与许可
 
