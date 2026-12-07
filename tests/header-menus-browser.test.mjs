@@ -9,8 +9,7 @@ import { findChrome, withPage } from '../scripts/lib/headless-chrome.mjs';
 import { aliasHostClasses, PINNED_BUILD, WINDOWS_BUILD } from '../src/client/compat/host-builds.ts';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-let chrome;
-try { chrome = findChrome(); } catch { /* Browser coverage is optional without Chrome. */ }
+findChrome();
 const css = (await Promise.all([
   'src/client/theme/tokens.css',
   'src/client/features/conversation/conversation.css',
@@ -36,7 +35,7 @@ main{margin-left:114px;min-height:300px;background:#fff}
 button{font:inherit}`;
 const menu = '[data-ccd-header-menu="session"]';
 
-test('macOS sidebar collapse preserves the session title and its actions', { skip: !chrome, timeout: 30000 }, async () => {
+test('macOS sidebar collapse preserves the session title and its actions', { timeout: 30000 }, async () => {
   const bundle = await build({
     stdin: { contents: `import { mountHeaderMenus } from './src/client/compat/header-menus.ts'; window.mount = mountHeaderMenus;`, resolveDir: root },
     bundle: true, write: false, format: 'iife', platform: 'browser', target: 'es2022',
@@ -97,7 +96,7 @@ test('macOS sidebar collapse preserves the session title and its actions', { ski
   } finally { await rm(profile, { recursive: true, force: true, maxRetries: 6, retryDelay: 150 }); }
 });
 
-test('header reference menus: geometry, real actions, keyboard, boundaries and cleanup on both builds', { skip: !chrome, timeout: 60000 }, async () => {
+test('header reference menus: geometry, real actions, keyboard, boundaries and cleanup on both builds', { timeout: 60000 }, async () => {
   const bundle = await build({
     stdin: { contents: `import { mountHeaderMenus } from './src/client/compat/header-menus.ts'; window.mount = mountHeaderMenus;`, resolveDir: root },
     bundle: true, write: false, format: 'iife', platform: 'browser', target: 'es2022',

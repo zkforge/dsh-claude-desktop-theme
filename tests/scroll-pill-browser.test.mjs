@@ -7,9 +7,9 @@ import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
 import { findChrome, withPage } from '../scripts/lib/headless-chrome.mjs';
 const root=fileURLToPath(new URL('../',import.meta.url));
-let chrome;try{chrome=findChrome();}catch{}
+findChrome();
 test('scroll activity supports inserted and horizontal surfaces without overlays',{
-  skip:chrome?false:'Chrome unavailable',timeout:30000,
+  timeout:30000,
 },async()=>{
   const bundle=await build({stdin:{resolveDir:root,loader:'ts',contents:`
     import {mountScrollPills} from './src/client/compat/scroll-pill.ts';

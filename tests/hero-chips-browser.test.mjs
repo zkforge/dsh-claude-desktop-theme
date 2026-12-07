@@ -29,8 +29,7 @@ import { aliasHostClasses, PINNED_BUILD } from '../src/client/compat/host-builds
  */
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-let chrome;
-try { chrome = findChrome(); } catch { /* Same optional browser coverage as the other sheets. */ }
+findChrome();
 
 /**
  * The host's own declarations for the modules this row is made of. Each line is
@@ -177,7 +176,7 @@ const lay = (devtools, state) => devtools.evaluate(`(() => {
 })()`);
 
 test('hero controls keep natural widths and a distinct permission gap', {
-  skip: chrome ? false : 'Chrome unavailable; set CHROME to run browser coverage', timeout: 20000,
+  timeout: 20000,
 }, async () => {
   const bundle = await build({
     stdin: {
@@ -260,7 +259,7 @@ test('hero controls keep natural widths and a distinct permission gap', {
 });
 
 test('a short directory name uses only its own content width', {
-  skip: chrome ? false : 'Chrome unavailable; set CHROME to run browser coverage', timeout: 20000,
+  timeout: 20000,
 }, async () => {
   const bundle = await build({
     stdin: {
@@ -291,7 +290,7 @@ test('a short directory name uses only its own content width', {
 });
 
 test('narrow hero columns stack workspace chips below the control row without overlapping model or ring', {
-  skip: chrome ? false : 'Chrome unavailable; set CHROME to run browser coverage', timeout: 20000,
+  timeout: 20000,
 }, async () => {
   const bundle = await build({
     stdin: {

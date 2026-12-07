@@ -5,11 +5,10 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { Devtools, findChrome, withPage } from '../scripts/lib/headless-chrome.mjs';
 
-let chrome;
-try { chrome = findChrome(); } catch { /* Same browser prerequisite as the other browser regressions. */ }
+findChrome();
 
 test('DevTools bounds a stalled evaluation and rejects pending calls when the target disconnects', {
-  skip: chrome ? false : 'Chrome unavailable', timeout: 20000,
+  timeout: 20000,
 }, async () => {
   const profile = await mkdtemp(join(tmpdir(), 'ccd-devtools-'));
   try {

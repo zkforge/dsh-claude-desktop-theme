@@ -8,13 +8,11 @@ import { build } from 'esbuild';
 import { findChrome, withPage } from '../scripts/lib/headless-chrome.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-let chrome;
-try { chrome = findChrome(); } catch { /* Browser coverage requires a local Chrome. */ }
+findChrome();
 
 // Exercise the actual React component, CSS clipping and hit testing. Source
 // assertions cannot establish that a submenu outside a popover is clickable.
 test('view-options flyouts support pointer crossing, clicks and one-step keyboard navigation', {
-  skip: chrome ? false : 'Chrome unavailable; set CHROME to run browser coverage',
   timeout: 20000,
 }, async () => {
   const bundle = await build({

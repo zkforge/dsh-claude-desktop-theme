@@ -9,8 +9,7 @@ import { findChrome, withPage } from '../scripts/lib/headless-chrome.mjs';
 import { aliasHostClasses, PINNED_BUILD, WINDOWS_BUILD } from '../src/client/compat/host-builds.ts';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-let chrome;
-try { chrome = findChrome(); } catch { /* Local Chrome enables browser coverage. */ }
+findChrome();
 
 // Native SidebarRoot's structure: preserve each button, shortcut and slot.
 const nativeSvg = '<svg viewBox="0 0 16 16" width="16" height="16"><path d="M2 8H14"/></svg>';
@@ -20,7 +19,7 @@ const fixture = `<main data-slot="root"><div class="_6Qf49G_frame"><div data-slo
 </div></div></div></main>`;
 
 test('sidebar navigation survives host rerenders, locales and rail mode, then restores native controls', {
-  skip: chrome ? false : 'Chrome unavailable; set CHROME to run browser coverage', timeout: 20000,
+  timeout: 20000,
 }, async () => {
   const bundle = await build({
     stdin: { resolveDir: root, contents: `

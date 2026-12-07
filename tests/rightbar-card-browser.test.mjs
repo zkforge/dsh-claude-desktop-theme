@@ -8,8 +8,7 @@ import { findChrome, withPage } from '../scripts/lib/headless-chrome.mjs';
 import { aliasHostClasses, PINNED_BUILD, WINDOWS_BUILD } from '../src/client/compat/host-builds.ts';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-let chrome;
-try { chrome = findChrome(); } catch { /* Local Chrome enables browser coverage. */ }
+findChrome();
 
 /*
  * The right panel's floating card, in a real renderer, on the record the
@@ -176,7 +175,7 @@ const measure = (page, selector, pseudo = null) => page.evaluate(`(()=>{
 })()`);
 
 test('the right panel is a floating card at every size, over the host’s own tree', {
-  skip: chrome ? false : 'Chrome unavailable; set CHROME to run browser coverage', timeout: 60000,
+  timeout: 60000,
 }, async () => {
   const styles = (await Promise.all([
     'src/client/theme/tokens.css',

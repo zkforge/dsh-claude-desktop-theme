@@ -6,11 +6,10 @@ import { join } from 'node:path';
 import { build } from 'esbuild';
 import { findChrome, withPage } from '../scripts/lib/headless-chrome.mjs';
 
-let chrome;
-try { chrome = findChrome(); } catch { /* CI supplies Chrome. */ }
+findChrome();
 
 test('plugin page preserves host actions and parents across Discover, locale and disposal', {
-  skip: chrome ? false : 'Chrome unavailable', timeout: 30000,
+  timeout: 30000,
 }, async () => {
   const bundle = await build({
     stdin: { resolveDir: process.cwd(), contents: `
@@ -78,7 +77,7 @@ test('plugin page preserves host actions and parents across Discover, locale and
 });
 
 test('plugin detail keeps the native back action below the title bar and above the header', {
-  skip: chrome ? false : 'Chrome unavailable', timeout: 30000,
+  timeout: 30000,
 }, async () => {
   const bundle = await build({
     stdin: { resolveDir: process.cwd(), contents: `
@@ -140,7 +139,7 @@ test('plugin detail keeps the native back action below the title bar and above t
 });
 
 test('Customize and Scheduled tasks place title, tabs and primary action on the same pixels', {
-  skip: chrome ? false : 'Chrome unavailable', timeout: 30000,
+  timeout: 30000,
 }, async () => {
   const bundle = await build({
     stdin: { resolveDir: process.cwd(), contents: `
@@ -183,7 +182,7 @@ test('Customize and Scheduled tasks place title, tabs and primary action on the 
 });
 
 test('back and More share one ghost button, and the More list opens like a detail page', {
-  skip: chrome ? false : 'Chrome unavailable', timeout: 30000,
+  timeout: 30000,
 }, async () => {
   const bundle = await build({
     stdin: { resolveDir: process.cwd(), contents: `

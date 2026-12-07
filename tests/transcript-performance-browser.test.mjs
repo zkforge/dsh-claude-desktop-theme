@@ -7,12 +7,11 @@ import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
 import { findChrome, withPage } from '../scripts/lib/headless-chrome.mjs';
 
-let chrome;
-try { chrome = findChrome(); } catch { /* Optional local Chrome. */ }
+findChrome();
 const root = fileURLToPath(new URL('../', import.meta.url));
 
 test('native mutation delivery keeps transcript caches fresh without repainting historical markers', {
-  skip: chrome ? false : 'Chrome unavailable', timeout: 60000,
+  timeout: 60000,
 }, async () => {
   const bundle = await build({ stdin: { resolveDir: root, loader: 'ts', contents: [
     "import {mountToolCallGroups} from './src/client/compat/tool-call-groups.ts';",

@@ -8,11 +8,10 @@ import { build } from 'esbuild';
 import { findChrome, withPage } from '../scripts/lib/headless-chrome.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-let chrome;
-try { chrome = findChrome(); } catch { /* Same optional browser coverage as the menus. */ }
+findChrome();
 
 test('an entirely empty tree shows a recoverable prompt and reconciles live catalog changes', {
-  skip: chrome ? false : 'Chrome unavailable; set CHROME to run browser coverage', timeout: 20000,
+  timeout: 20000,
 }, async () => {
   const bundle = await build({
     stdin: { resolveDir: root, loader: 'ts', contents: `

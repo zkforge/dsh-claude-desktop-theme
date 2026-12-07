@@ -8,8 +8,7 @@ import { build } from 'esbuild';
 import { findChrome, withPage } from '../scripts/lib/headless-chrome.mjs';
 import { aliasHostClasses, PINNED_BUILD, WINDOWS_BUILD } from '../src/client/compat/host-builds.ts';
 const root = fileURLToPath(new URL('../', import.meta.url));
-let chrome;
-try { chrome = findChrome(); } catch { /* Optional local browser. */ }
+findChrome();
 
 const long = '<div style="width:1200px;height:900px">content</div>';
 const box = id => `<div id="${id}" class="fixture-scroll">${long}</div>`;
@@ -24,7 +23,7 @@ const fixture = `
 <div id="rail" style="width:100px;overflow:auto;scrollbar-width:none">${long}</div>`;
 
 test('one grey rounded native painter covers pages, menus and tool details, with draggable endpoints', {
-  skip: chrome ? false : 'Chrome unavailable', timeout: 60000,
+  timeout: 60000,
 }, async () => {
   const styles = (await Promise.all([
     'src/client/theme/tokens.css', 'src/client/theme/scrollbars.css',

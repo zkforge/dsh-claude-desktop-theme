@@ -11,8 +11,7 @@ import { aliasHostClasses, MACOS_BUILD, PINNED_BUILD, WINDOWS_BUILD } from '../s
 /* The browsing toolbar stays above the tree; project actions share its right edge. */
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-let chrome;
-try { chrome = findChrome(); } catch { /* Same optional browser coverage as the menus. */ }
+findChrome();
 
 /** The host's own declarations for the modules this region is made of. */
 const hostCss = `
@@ -209,7 +208,7 @@ const styles = (await Promise.all(['src/client/theme/tokens.css', 'src/client/fe
   .map(path => readFile(join(root, path), 'utf8')))).join('\n');
 
 test('the separate browsing toolbar and compact project actions support all registered builds', {
-  skip: chrome ? false : 'Chrome unavailable; set CHROME to run browser coverage', timeout: 20000,
+  timeout: 20000,
 }, async () => {
   const bundle = await build({
     stdin: { resolveDir: root, contents: `
@@ -343,7 +342,7 @@ test('the separate browsing toolbar and compact project actions support all regi
    toggle as one row. With the row gone the column supplies its own top inset,
    because no window controls sit above it. */
 test('a browser host keeps brand and collapse toggle in one row under the brand switch', {
-  skip: chrome ? false : 'Chrome unavailable; set CHROME to run browser coverage', timeout: 20000,
+  timeout: 20000,
 }, async () => {
   const profile = await mkdtemp(join(tmpdir(), 'ccd-sidebar-brand-'));
   try {
@@ -402,7 +401,7 @@ test('a browser host keeps brand and collapse toggle in one row under the brand 
    artwork stay untouched, while the plugin's navigation glyphs lift to the
    rail's scale instead of the expanded layout's 15px inks. */
 test('the collapsed rail keeps the host button boxes and lifts the nav glyphs', {
-  skip: chrome ? false : 'Chrome unavailable; set CHROME to run browser coverage', timeout: 20000,
+  timeout: 20000,
 }, async () => {
   const navigation = await readFile(join(root, 'src/client/features/sidebar/navigation.css'), 'utf8');
   const profile = await mkdtemp(join(tmpdir(), 'ccd-sidebar-rail-'));

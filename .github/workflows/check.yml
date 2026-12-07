@@ -27,8 +27,8 @@ jobs:
           node-version: 24
           cache: npm
 
-      # The browser tests drive the Chrome named by $CHROME and skip silently
-      # without one. Install Google Chrome stable from its .deb rather than
+      # Browser tests require Chrome; npm pretest checks it before the suite.
+      # Install Google Chrome stable from its .deb rather than
       # through setup-chrome: on Ubuntu 24.04 the .deb's postinst registers the
       # AppArmor profile that lets Chrome create the user namespaces its
       # sandbox needs, while setup-chrome unpacks the same .deb without running

@@ -6,11 +6,10 @@ import { test } from 'node:test';
 import { build } from 'esbuild';
 import { findChrome, withPage } from '../scripts/lib/headless-chrome.mjs';
 
-let chrome;
-try { chrome = findChrome(); } catch { /* Chrome enables browser coverage. */ }
+findChrome();
 
 test('sidebar hover overlays the content, closes on exit, and can be pinned', {
-  skip: chrome ? false : 'Chrome unavailable', timeout: 20_000,
+  timeout: 20_000,
 }, async () => {
   const bundle = await build({
     stdin: { resolveDir: process.cwd(), contents: `

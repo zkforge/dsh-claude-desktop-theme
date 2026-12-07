@@ -32,8 +32,7 @@ import { aliasHostClasses, PINNED_BUILD, WINDOWS_BUILD } from '../src/client/com
  */
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-let chrome;
-try { chrome = findChrome(); } catch { /* Same optional browser coverage as the other sheets. */ }
+findChrome();
 
 /**
  * The host's own declarations for the modules this region is made of: the
@@ -201,7 +200,7 @@ const lay = (devtools, { width }) => devtools.evaluate(`(() => {
 })()`);
 
 test('native width changes reach the transcript, composer, queue and dock', {
-  skip: chrome ? false : 'Chrome unavailable; set CHROME to run browser coverage', timeout: 30000,
+  timeout: 30000,
 }, async () => {
   const profile = await mkdtemp(join(tmpdir(), 'ccd-chat-width-'));
   try {
@@ -267,7 +266,7 @@ test('native width changes reach the transcript, composer, queue and dock', {
 });
 
 test('the status bar stays one line at every column width', {
-  skip: chrome ? false : 'Chrome unavailable; set CHROME to run browser coverage', timeout: 30000,
+  timeout: 30000,
 }, async () => {
   const profile = await mkdtemp(join(tmpdir(), 'ccd-narrow-column-'));
   try {
@@ -314,7 +313,7 @@ test('the status bar stays one line at every column width', {
 });
 
 test('the header cluster ends on the Composer where the Composer fills the column', {
-  skip: chrome ? false : 'Chrome unavailable; set CHROME to run browser coverage', timeout: 30000,
+  timeout: 30000,
 }, async () => {
   const profile = await mkdtemp(join(tmpdir(), 'ccd-narrow-column-'));
   try {
@@ -369,7 +368,7 @@ test('the header cluster ends on the Composer where the Composer fills the colum
 });
 
 test('native View tabs align before utilities on a single header row', {
-  skip: chrome ? false : 'Chrome unavailable; set CHROME to run browser coverage', timeout: 30000,
+  timeout: 30000,
 }, async () => {
   const profile = await mkdtemp(join(tmpdir(), 'ccd-native-tabs-narrow-'));
   try {
@@ -466,7 +465,7 @@ test('native View tabs align before utilities on a single header row', {
 });
 
 test('the browsing column speaks both shipped builds', {
-  skip: chrome ? false : 'Chrome unavailable; set CHROME to run browser coverage', timeout: 20000,
+  timeout: 20000,
 }, async () => {
   const profile = await mkdtemp(join(tmpdir(), 'ccd-narrow-column-win-'));
   try {

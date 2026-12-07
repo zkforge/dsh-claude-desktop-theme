@@ -15,11 +15,10 @@ import { findChrome, withPage } from '../scripts/lib/headless-chrome.mjs';
  */
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-let chrome;
-try { chrome = findChrome(); } catch { /* Same optional browser coverage as the other browser tests. */ }
+findChrome();
 
 test('the browser host mounts no navigation history', {
-  skip: chrome ? false : 'Chrome unavailable; set CHROME to run browser coverage', timeout: 20000,
+  timeout: 20000,
 }, async () => {
   const bundle = await build({
     stdin: {

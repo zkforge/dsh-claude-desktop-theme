@@ -8,8 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { findChrome, withPage } from '../scripts/lib/headless-chrome.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-let chrome;
-try { chrome = findChrome(); } catch { /* Same optional browser coverage as the other compat modules. */ }
+findChrome();
 
 /*
  * The transcript's markdown overrides, measured against the reference crop.
@@ -36,7 +35,7 @@ const pluginCss = PLUGIN_SHEETS
   .join('\n');
 
 test('wide table hover and focus keep the following text stationary', {
-  skip: chrome ? false : 'Chrome unavailable; set CHROME to run browser coverage', timeout: 30000,
+  timeout: 30000,
 }, async () => {
   const profile = await mkdtemp(join(tmpdir(), 'ccd-table-hover-'));
   try {
@@ -257,7 +256,7 @@ const MEASURE = `(() => {
 })()`;
 
 test('the transcript markdown overrides lay out the way the reference crop measures', {
-  skip: chrome ? false : 'Chrome unavailable; set CHROME to run browser coverage', timeout: 30000,
+  timeout: 30000,
 }, async () => {
   const profile = await mkdtemp(join(tmpdir(), 'ccd-markdown-test-'));
   try {

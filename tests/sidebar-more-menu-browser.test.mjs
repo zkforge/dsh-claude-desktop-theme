@@ -6,11 +6,10 @@ import { join } from 'node:path';
 import { build } from 'esbuild';
 import { findChrome, withPage } from '../scripts/lib/headless-chrome.mjs';
 
-let chrome;
-try { chrome = findChrome(); } catch { /* CI supplies Chrome. */ }
+findChrome();
 
 test('sidebar More card opens beside its row with shortened labels and restores on disposal', {
-  skip: chrome ? false : 'Chrome unavailable', timeout: 30000,
+  timeout: 30000,
 }, async () => {
   const bundle = await build({
     stdin: { resolveDir: process.cwd(), contents: `

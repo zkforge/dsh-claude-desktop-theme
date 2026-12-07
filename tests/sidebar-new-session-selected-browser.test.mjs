@@ -9,8 +9,7 @@ import { findChrome, withPage } from '../scripts/lib/headless-chrome.mjs';
 import { aliasHostClasses, PINNED_BUILD, WINDOWS_BUILD } from '../src/client/compat/host-builds.ts';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-let chrome;
-try { chrome = findChrome(); } catch { /* Local Chrome enables browser coverage. */ }
+findChrome();
 
 /* The host's sidebar plus the main column that holds the conversation root.
  * The two panel rows are 插件 and 例程; New Session is the plain button the
@@ -59,7 +58,7 @@ const TEXT = 'rgb(31, 31, 29)';
 const NONE = 'rgba(0, 0, 0, 0)';
 
 test('the New Session row keeps the selected fill while its page is the current location', {
-  skip: chrome ? false : 'Chrome unavailable; set CHROME to run browser coverage', timeout: 30000,
+  timeout: 30000,
 }, async () => {
   const bundle = await build({
     stdin: { resolveDir: root, contents: `

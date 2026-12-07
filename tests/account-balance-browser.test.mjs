@@ -8,9 +8,8 @@ import { build } from 'esbuild';
 import { findChrome, withPage } from '../scripts/lib/headless-chrome.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-let chrome;
-try { chrome = findChrome(); } catch { /* CI supplies Chrome. */ }
-const options = { skip: chrome ? false : 'Chrome unavailable', timeout: 30000 };
+findChrome();
+const options = { timeout: 30000 };
 const ready = { state: 'ready', balance: { total: '12.30', toppedUp: '10.00', granted: '2.30' } };
 const card = '[data-ccd-account-balance][data-ccd-balance-card]';
 

@@ -9,8 +9,7 @@ import { findChrome, withPage } from '../scripts/lib/headless-chrome.mjs';
 import { aliasHostClasses, PINNED_BUILD } from '../src/client/compat/host-builds.ts';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-let chrome;
-try { chrome = findChrome(); } catch { /* Optional locally, installed in CI. */ }
+findChrome();
 const sheets = await Promise.all([
   'src/client/theme/tokens.css', 'src/client/theme/composer.css',
   'src/client/features/statistics/statistics.css', 'src/client/features/new-session/new-session.css',
@@ -37,7 +36,7 @@ const html = `<div class="ST7X_W_root" data-phase="hero"><div class="ST7X_W_body
 </div></div></div></div></div>`;
 
 test('new-session toggles retain one statistics card and keep native controls beside the input', {
-  skip: chrome ? false : 'Chrome unavailable; set CHROME to run browser coverage', timeout: 20000,
+  timeout: 20000,
 }, async () => {
   const bundle = await build({
     stdin: { resolveDir: root, loader: 'ts', contents: `
@@ -92,7 +91,7 @@ test('new-session toggles retain one statistics card and keep native controls be
 });
 
 test('statistics demand follows the hero seat and unchanged payloads retain the card', {
-  skip: chrome ? false : 'Chrome unavailable', timeout: 30000,
+  timeout: 30000,
 }, async () => {
   const bundle = await build({
     stdin: { resolveDir: root, loader: 'ts', contents: `

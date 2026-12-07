@@ -8,8 +8,7 @@ import { build } from 'esbuild';
 import { findChrome, withPage } from '../scripts/lib/headless-chrome.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-let chrome;
-try { chrome = findChrome(); } catch { /* Optional local Chrome. */ }
+findChrome();
 
 // Native titles use the secondary (13px) size. The plugin normalizes the base
 // title to 14px; a second copy can retain 13px and drift even with equal clocks.
@@ -39,7 +38,7 @@ const thinking = (id, legacy) => `<section id="${id}" data-variant="think" data-
 </section>`;
 
 test('Thinking paints one stationary title throughout its sweep and keeps the native duplicate hidden', {
-  skip: chrome ? false : 'Chrome unavailable', timeout: 60000,
+  timeout: 60000,
 }, async () => {
   const styles = (await Promise.all([
     'src/client/theme/tokens.css', 'src/client/features/tool-calls/tool-calls.css',

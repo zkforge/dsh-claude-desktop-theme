@@ -6,8 +6,7 @@ import { join } from 'node:path';
 import { findChrome, withPage } from '../scripts/lib/headless-chrome.mjs';
 import { aliasHostClasses, PINNED_BUILD, WINDOWS_BUILD, MACOS_BUILD } from '../src/client/compat/host-builds.ts';
 
-let chrome;
-try { chrome = findChrome(); } catch { /* Optional browser coverage. */ }
+findChrome();
 const styles = (await Promise.all(['tokens', 'composer'].map(name =>
   readFile(new URL(`../src/client/theme/${name}.css`, import.meta.url), 'utf8')))).join('\n');
 // InputBar, DraftEditor and ComposerAttachments use this tree and geometry in
@@ -34,7 +33,7 @@ const markup = `<div class="yhfFVG_card">
 <div class="yhfFVG_row"><div class="yhfFVG_tools"><button class="yhfFVG_add">+</button><span>本电脑</span></div><button class="yhfFVG_primary">↵</button></div></div>`;
 
 for (const mode of ['seam', 'alignment']) test(`draft attachments: ${mode}`, {
-  skip: chrome ? false : 'Chrome unavailable', timeout: 30000,
+  timeout: 30000,
 }, async () => {
   const profile = await mkdtemp(join(tmpdir(), 'ccd-attachments-'));
   try {

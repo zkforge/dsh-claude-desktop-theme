@@ -1,27 +1,37 @@
-# AGENTS.md
+# DSH Claude Desktop Theme
 
-本项目是 DSH Desktop 的 CCD 风格插件。使用说明见 [README.md](README.md)，安装见 [install.md](install.md)，代码结构见 [ARCHITECTURE.md](ARCHITECTURE.md)。
+本项目为 DSH Desktop 用户提供 CCD 风格主题与界面增强。插件依附真实宿主运行；使用说明见 [README.md](README.md)。
+
+## 命令
+
+- 安装开发依赖：`npm ci --cache .cache/npm`。
+- 合并门禁：`npm run check`。类型、架构与文档检查、全部测试、构建、包检查均须通过。
+- 定向浏览器回归：`node --test tests/model-menu-browser.test.mjs`。所有浏览器测试要求 Chrome；路径选择和安装步骤见 [install.md](install.md)。
+- 本地运行：按 [源码安装流程](install.md#从源码安装) 打包安装到 DSH，再按该文档重载或重启应用。
+
+## 不可放宽的边界
+
+修改 Host/Client 数据归属、宿主 React 节点所有权、凭据边界或宿主兼容范围前，先读 [架构约束](ARCHITECTURE.md)。这些边界保护宿主交互、用户数据和插件卸载后的恢复能力；放宽它们需用户明确同意。
+
+## 按任务阅读
+
+- 改模块边界、生命周期或数据源前读 [ARCHITECTURE.md](ARCHITECTURE.md)。
+- 改布局、颜色、字体或交互外观前读 [DESIGN.md](DESIGN.md)；更新演示资源前读 [展示资源流程](docs/presentation-assets.md)。
+- 改会话、工作树、统计或 DOM 适配前读 [运行时边界](docs/runtime-boundaries.md)。
+- 适配新宿主或判断支持范围前读 [真实宿主兼容性验收](docs/host-compatibility.md) 和 [已知限制](docs/limitations.md)。
+- 查历史调查、计划状态或未解决问题时从 [文档索引](docs/index.md) 进入；研究记录不替代当前规则。
+- 发布版本前读 [发版流程](docs/release.md)。
+
+## 工作流程
+
+跨会话或包含多个依赖步骤的工作先在 `docs/exec-plans/active/` 写执行计划，并从 [索引](docs/index.md) 链接；完成后移入 `completed/`，未完成事项进入 [待处理事项](docs/exec-plans/tech-debt.md)。
+
+行为变化时同步更新所属文档，直接替换旧规则。架构文档保留边界与理由，视觉文档保留设计取舍；数值与默认配置以代码为准。提交前通过合并门禁，并核对修改涉及的文档语义与当前行为一致。
 
 每次改动完成后，主动按 [install.md](install.md) 的源码安装流程打包并安装到本地 DSH 的 `desktop` profile，使用唯一 tarball 路径并保留安装目录，无需再次询问确认。
 
-## 验证
+## 易踩的坑
 
-所有改动以 `npm run check` 通过为完成标准；CI 在每次 push 到 `main` 和每个 PR 上跑同一命令。其中的浏览器测试需要本机装有 Chrome（CI 通过 `CHROME` 指向 `/usr/bin/google-chrome`）；本机没有 Chrome 时这部分用例会静默 skip，绿色只覆盖其余用例。源码安装的 `npm run pack:local --cache .cache/npm` 会自动运行完整检查。
-
-## 发版
-
-发版运行 `npm run release`（[scripts/release.sh](scripts/release.sh)）：要求在 main、工作区干净且与 origin 同步，依次改版本号、`npm run check`、提交 `chore: release X.Y.Z` 并打轻量 tag `vX.Y.Z`、确认后推送、把同一个 tarball 装到本地 DSH，最后确认后 `npm publish`。版本号会编进构建产物，所以必须先改版本号再构建。npm 发布由用户本人在终端完成，不要替用户运行这个脚本。
-
-## 展示资源再生成
-
-README 里的动图与组件截图由脚本驱动真实组件与演示数据渲染，共用 `scripts/lib/headless-chrome.mjs` 的 Chrome 与 DevTools 连接，用法见各脚本头部；改到对应代码后重跑对应脚本。`check:architecture` 会校验 README 里绝对路径的图片是否还在仓库中。
-
-- 宠物动图（产物在 `assets/pet/`）：改了小鲸鱼 `composer-pet/reactions.ts` 或 Claude 像素宠物 `ClaudeArt`（`composer-pet/ClaudePet.tsx`）的动作、配色后跑 `npm run pet:gifs`；只更新 Claude 动图用 `npm run pet:gifs -- claude`。需要本机 Chrome 与 ffmpeg。
-- Effort 像素流光（产物在 `assets/effort/`）：改了 `model-controls/pixels.ts` 的像素场或配色后跑 `npm run effort:gifs`，深浅两套主题各一条。
-- 组件局部截图（产物在 `assets/screenshots/`）：模型选择器、上下文圆环与分解面板、DeepSeek 余额、会话信息卡片，分别运行 `scripts/model-picker-screenshots.mjs`、`scripts/context-panel-screenshots.mjs`、`scripts/account-balance-screenshots.mjs`、`scripts/session-info-screenshots.mjs`，渲染真实组件与演示数据导出。模型选择器与上下文面板沿用窗口、Geist 与 @2x 口径，裁剪组件后按原始分辨率以 WebP q82 导出；上下文面板保留宿主圆环的几何与主题样式，展开分类和 MCP 明细，导出深浅两张图。
-
-README 的完整窗口截图（`fullscreen-*`、`chat-*`、`session-info-fullscreen-*`、`settings-*`）是人工拍摄的：源图由用户提供（2784×1864 px 完整窗口截图），保留原始构图、背景和窗口边缘；首页使用 Claude 宠物与问候样式、开启水波纹，README 的完整窗口预览用右侧信息卡片取代模型选单展开，模型选择器仍保留局部特写。改到侧栏、会话页、右栏、设置页这类会被拍到的界面后，受影响的图需要按同一口径重拍，文件名见 README 的图片引用。口径是 macOS、窗口 1392×932 逻辑 px、@2x、默认配色与 Geist、统计卡片开启、状态栏统计读数关闭、演示数据不含真实账号信息；导出 1600px 宽 WebP（`cwebp -resize 1600 0 -q 82`）。
-
-## 宿主前缀表
-
-DSH 换了构建后，宿主 CSS Module 类名会重新哈希；用 `scripts/host-prefixes.mjs` 从新构建的 `app.asar` 重解 `src/client/compat/host-builds.ts` 里的各构建前缀表，完整用法与写表后的验证见脚本头部注释。
+- 文档检查验证链接与可达性，无法判断一段文字是否过时；更新行为时检查重复描述。
+- 新宿主的 CSS Module 前缀须从实际 `app.asar` 提取；操作前读 [前缀提取脚本说明](scripts/host-prefixes.mjs)，按它的顺序更新并验证各平台表。
+- Chrome fixture 通过不等于真实宿主通过，也不等于 Windows 原生验收；验收范围见上面的宿主文档。

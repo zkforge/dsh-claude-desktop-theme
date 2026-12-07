@@ -9,14 +9,13 @@ import { findChrome, withPage } from '../scripts/lib/headless-chrome.mjs';
 import { aliasHostClasses, MACOS_BUILD, WINDOWS_BUILD } from '../src/client/compat/host-builds.ts';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-let chrome;
-try { chrome = findChrome(); } catch { /* Optional local Chrome. */ }
+findChrome();
 const reply = (id, live = '') => `<div data-chat-flow-kind="assistant-step"><div class="gKv1-q_root" ${live}>
   <div id="${id}" class="_markdown_1ypvv_5"><p>Hello</p><pre><code>code</code></pre><div data-code-wrap><div class="code">native code rows</div></div><a href="#">link</a></div>
 </div></div>`;
 
 test('streaming fades in only new native text, survives React swaps and fully cleans up', {
-  skip: chrome ? false : 'Chrome unavailable', timeout: 60000,
+  timeout: 60000,
 }, async () => {
   const bundle = await build({ stdin: { resolveDir: root, loader: 'ts', contents: `
     import {mountConversationStream} from './src/client/compat/conversation-stream.ts';

@@ -6,11 +6,10 @@ import { join } from 'node:path';
 import { findChrome, withPage } from '../scripts/lib/headless-chrome.mjs';
 import { sessionInfoDemo, mountSessionInfoDemo } from '../scripts/lib/session-info-demo.mjs';
 
-let chrome;
-try { chrome = findChrome(); } catch { /* Optional local browser. */ }
+findChrome();
 
 test('retained right panels from inactive sessions do not cover the active transcript', {
-  skip: chrome ? false : 'Chrome unavailable', timeout: 30000,
+  timeout: 30000,
 }, async () => {
   const demo = await sessionInfoDemo();
   const profile = await mkdtemp(join(tmpdir(), 'ccd-session-info-retained-'));
@@ -54,7 +53,7 @@ test('retained right panels from inactive sessions do not cover the active trans
 });
 
 test('session cards follow data, overlay chat beside tools, reorder and clean up', {
-  skip: chrome ? false : 'Chrome unavailable', timeout: 30000,
+  timeout: 30000,
 }, async () => {
   const demo = await sessionInfoDemo();
   const profile = await mkdtemp(join(tmpdir(), 'ccd-session-info-'));

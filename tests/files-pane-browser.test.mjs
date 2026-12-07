@@ -8,8 +8,7 @@ import { build } from 'esbuild';
 import { findChrome, withPage } from '../scripts/lib/headless-chrome.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-let chrome;
-try { chrome = findChrome(); } catch { /* Local Chrome enables browser coverage. */ }
+findChrome();
 
 /*
  * The Files pane's own controls, in a real renderer, over the host's own DOM.
@@ -204,7 +203,7 @@ const capture = async (page, name) => {
 };
 
 test('the Files pane carries the reference’s filter, tree control, marks and landing state', {
-  skip: chrome ? false : 'Chrome unavailable; set CHROME to run browser coverage', timeout: 60000,
+  timeout: 60000,
 }, async () => {
   const bundle = await build({
     stdin: {

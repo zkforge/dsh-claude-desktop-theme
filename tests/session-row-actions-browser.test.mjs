@@ -27,8 +27,7 @@ import { aliasHostClasses, PINNED_BUILD } from '../src/client/compat/host-builds
  */
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-let chrome;
-try { chrome = findChrome(); } catch { /* Local Chrome enables the browser coverage. */ }
+findChrome();
 
 /** The host's own declarations for the row this test measures. */
 const hostCss = `
@@ -114,7 +113,7 @@ const styles = (await Promise.all([
 ].map(path => readFile(join(root, path), 'utf8')))).join('\n');
 
 test('a Session row ends at one ⋮, and the seat it replaces takes no box', {
-  skip: chrome ? false : 'Chrome unavailable; set CHROME to run browser coverage', timeout: 30000,
+  timeout: 30000,
 }, async () => {
   const profile = await mkdtemp(join(tmpdir(), 'ccd-session-row-test-'));
   try {

@@ -5,8 +5,8 @@ import {join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {build} from 'esbuild';
 import {findChrome,withPage} from '../scripts/lib/headless-chrome.mjs';
-let chrome;try{chrome=findChrome()}catch{/* Requires Chrome. */}
-const options={skip:chrome?false:'Chrome unavailable',timeout:60000};
+findChrome();
+const options={timeout:60000};
 const pause=page=>page.evaluate('new Promise(resolve=>setTimeout(resolve,80))');
 const native=(await Promise.all(['layout','sidebar','plugin-manager','market','schedule','account','primitives'].map(name=>readFile(`tests/fixtures/rc22/${name}.css`,'utf8')))).join('\n');
 const css=(await Promise.all(['src/client/theme/tokens.css','src/client/theme/base.css','src/client/theme/menus.css','src/client/theme/management.css','src/client/theme/plugins.css','src/client/theme/schedule.css','src/client/features/sidebar/account-menu.css','src/client/features/sidebar/sidebar.css'].map(path=>readFile(path,'utf8')))).join('\n');

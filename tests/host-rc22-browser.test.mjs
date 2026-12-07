@@ -7,15 +7,14 @@ import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
 import { findChrome, withPage } from '../scripts/lib/headless-chrome.mjs';
 const root = fileURLToPath(new URL('../', import.meta.url));
-let chrome;
-try { chrome = findChrome(); } catch { /* Browser coverage requires Chrome. */ }
+findChrome();
 
 // Minimal DOM from Windows rc22 c59d10af FileNavigator, Menu, Modal and
 // UserContent/MarkdownText. No host event handlers or React-owned nodes move.
 const rows = '<ul><li data-files-entry="file" data-files-path="C:/demo/a.ts"><div style="display:flex"><button style="display:flex"><svg></svg><span>a.ts</span></button><div data-accessory><button>more</button></div></div></li><li data-files-entry="file" data-files-path="C:/demo/b.md"><div><button><svg></svg><span>b.md</span></button><div data-accessory></div></div></li></ul>';
 
 test('rc22 shared primitives and both FileNavigator modes retain plugin behavior', {
-  skip: chrome ? false : 'Chrome unavailable', timeout: 60000,
+  timeout: 60000,
 }, async () => {
   const bundle = await build({ stdin: { resolveDir: root, contents: `
     import {mountFilesPane} from './src/client/compat/files-pane.ts';

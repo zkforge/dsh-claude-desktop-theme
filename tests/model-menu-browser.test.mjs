@@ -8,10 +8,9 @@ import { build } from 'esbuild';
 import { findChrome, withPage } from '../scripts/lib/headless-chrome.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-let chrome;
-try { chrome = findChrome(); } catch { /* Local Chrome enables browser coverage. */ }
+findChrome();
 
-const options = { skip: chrome ? false : 'Chrome unavailable; set CHROME to run browser coverage', timeout: 30000 };
+const options = { timeout: 30000 };
 
 async function withControls(split, run) {
   const bundle = await build({

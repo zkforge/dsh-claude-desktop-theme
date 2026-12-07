@@ -8,11 +8,10 @@ import { build } from 'esbuild';
 import { findChrome, withPage } from '../scripts/lib/headless-chrome.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-let chrome;
-try { chrome = findChrome(); } catch { /* Optional locally, installed in CI. */ }
+findChrome();
 
 test('tool summaries, file actions and native titles follow language changes without resetting disclosures', {
-  skip: chrome ? false : 'Chrome unavailable', timeout: 30000,
+  timeout: 30000,
 }, async () => {
   const bundle = await build({ stdin: { resolveDir: root, loader: 'ts', contents: `
     import {mountToolCallGroups} from './src/client/compat/tool-call-groups.ts';

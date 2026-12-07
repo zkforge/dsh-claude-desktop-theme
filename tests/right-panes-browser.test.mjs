@@ -7,8 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
 import { findChrome, withPage } from '../scripts/lib/headless-chrome.mjs';
 const root = fileURLToPath(new URL('../', import.meta.url));
-let chrome;
-try { chrome = findChrome(); } catch { /* Local Chrome enables browser coverage. */ }
+findChrome();
 
 const NATIVE = `
 ._6Qf49G_frame{position:absolute;inset:0}._6Qf49G_sidebarCol{position:absolute;left:0;top:0;bottom:0;width:280px}
@@ -114,7 +113,7 @@ async function withFixture(callback, seed, legacy = true) {
     });
   } finally { await rm(profile,{recursive:true,force:true,maxRetries:6,retryDelay:150}); }
 }
-const options={skip:chrome?false:'Chrome unavailable',timeout:60000};
+const options={timeout:60000};
 
 test('recording: independent columns, close-in-place, zoom, collapse and teardown',options,async()=>withFixture(async page=>{
   await page.evaluate("window.add('terminal','terminal')");await wait(page);

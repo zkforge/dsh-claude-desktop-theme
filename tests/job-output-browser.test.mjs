@@ -4,11 +4,10 @@ import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { findChrome, withPage } from '../scripts/lib/headless-chrome.mjs';
-let chrome;
-try { chrome = findChrome(); } catch { /* CI provides Chrome. */ }
+findChrome();
 
 test('job output removes historical activity cues while preserving final outcomes and native controls', {
-  skip: chrome ? false : 'Chrome unavailable', timeout: 30000,
+  timeout: 30000,
 }, async () => {
   const styles = await readFile('src/client/features/tool-calls/tool-calls.css', 'utf8');
   const profile = await mkdtemp(join(tmpdir(), 'ccd-job-output-'));

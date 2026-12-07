@@ -8,8 +8,7 @@ import { build } from 'esbuild';
 import { findChrome, withPage } from '../scripts/lib/headless-chrome.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-let chrome;
-try { chrome = findChrome(); } catch { /* Browser coverage requires a local Chrome. */ }
+findChrome();
 
 /*
  * The panel's two states, in a real renderer.
@@ -32,7 +31,6 @@ const SOURCE = `{
 }`;
 
 test('the context panel’s two states measure and dismiss like the reference', {
-  skip: chrome ? false : 'Chrome unavailable; set CHROME to run browser coverage',
   timeout: 30000,
 }, async () => {
   const bundle = await build({

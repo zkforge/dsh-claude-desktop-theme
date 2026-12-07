@@ -8,9 +8,8 @@ import { build } from 'esbuild';
 import { findChrome, withPage } from '../scripts/lib/headless-chrome.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-let chrome;
-try { chrome = findChrome(); } catch { /* CI supplies Chrome. */ }
-const options = { skip: chrome ? false : 'Chrome unavailable', timeout: 30000 };
+findChrome();
+const options = { timeout: 30000 };
 
 // Shipped rc5 Menu, AccountMenu, Modal and FeedbackDialog rules. Only the
 // feedback module prefix is renamed: its class is intentionally not a theme API.

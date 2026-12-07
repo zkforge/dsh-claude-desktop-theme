@@ -8,11 +8,10 @@ import { build } from 'esbuild';
 import { findChrome, withPage } from '../scripts/lib/headless-chrome.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-let chrome;
-try { chrome = findChrome(); } catch { /* Optional locally, installed in CI. */ }
+findChrome();
 
 test('settings switch restores native process controls, folds and scrolling without disabling conversation styling', {
-  skip: chrome ? false : 'Chrome unavailable', timeout: 30000,
+  timeout: 30000,
 }, async () => {
   const bundle = await build({
     stdin: { resolveDir: root, loader: 'tsx', contents: `

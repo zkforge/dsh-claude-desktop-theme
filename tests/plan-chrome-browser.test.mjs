@@ -5,11 +5,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { build } from 'esbuild';
 import { findChrome, withPage } from '../scripts/lib/headless-chrome.mjs';
-let chrome;
-try { chrome = findChrome(); } catch { /* CI provides Chrome. */ }
+findChrome();
 
 test('plan chrome hides the unwrapped native button and successful notices only', {
-  skip: chrome ? false : 'Chrome unavailable', timeout: 30000,
+  timeout: 30000,
 }, async () => {
   const bundle = await build({
     stdin: { resolveDir: process.cwd(), contents: `

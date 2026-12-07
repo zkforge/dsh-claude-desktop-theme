@@ -60,6 +60,8 @@ cd dsh-claude-desktop-theme
 
 已有仓库时，在当前 checkout 执行对应平台的命令。
 
+完整检查和单独浏览器测试都要求可用 Chrome；找不到浏览器、显式路径错误或启动失败会使验收失败，不会跳过用例。`npm test` 在启动测试集前执行浏览器版本检查。
+
 浏览器测试和资源脚本共用浏览器选择逻辑：优先使用 `CHROME` 指定的可执行文件（路径不存在时报错）；macOS 未设置时，依次查找 `~/.cache/chrome-for-testing` 中的 headless shell、Chrome，再查找 Playwright 缓存中的 Chrome for Testing，最后回退系统 Chrome／Chromium。每个缓存按版本从新到旧选择，不固定本机版本号。在限制浏览器进程或本地 DevTools 连接的沙箱内运行时，仍需允许在沙箱外执行测试。
 
 ### macOS

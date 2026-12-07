@@ -8,8 +8,7 @@ import { build } from 'esbuild';
 import { findChrome, withPage } from '../scripts/lib/headless-chrome.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-let chrome;
-try { chrome = findChrome(); } catch { /* Optional local Chrome. */ }
+findChrome();
 const bundle = await build({ stdin: { resolveDir: root, loader: 'tsx', contents: `
   import React from 'react';
   import {createRoot} from 'react-dom/client';
@@ -143,7 +142,7 @@ async function fixture(callback) {
     });
   } finally { await rm(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); }
 }
-const options = { skip: chrome ? false : 'Chrome unavailable', timeout: 30000 };
+const options = { timeout: 30000 };
 
 test('settings mounts, saves switches, opens choice/font/colour controls and cleans up', options, async () => fixture(async page => {
   await page.evaluate("measure('settings:mount',()=>mount('settings'),()=>!!document.querySelector('#ccd-settings-enabled'))");

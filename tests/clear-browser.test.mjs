@@ -5,11 +5,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { build } from 'esbuild';
 import { findChrome, withPage } from '../scripts/lib/headless-chrome.mjs';
-let chrome;
-try { chrome = findChrome(); } catch { /* CI provides Chrome. */ }
+findChrome();
 
 test('clear hides old turns and paged rows, allows history inspection, and restores on disposal', {
-  skip: chrome ? false : 'Chrome unavailable', timeout: 30000,
+  timeout: 30000,
 }, async () => {
   const bundle = await build({ stdin: { resolveDir: process.cwd(), contents: `
     import {mountClearHistory} from './src/client/compat/clear-history.ts';

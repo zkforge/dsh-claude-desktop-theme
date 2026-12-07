@@ -8,13 +8,11 @@ import { build } from 'esbuild';
 import { findChrome, withPage } from '../scripts/lib/headless-chrome.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-let chrome;
-try { chrome = findChrome(); } catch { /* Browser coverage requires a local Chrome. */ }
+findChrome();
 
 /* The real component over a fake port: the modal card, its keyboard model and
    the host calls each row makes. */
 test('the search palette opens as a modal card and drives the host from the keyboard', {
-  skip: chrome ? false : 'Chrome unavailable; set CHROME to run browser coverage',
   timeout: 30000,
 }, async () => {
   const bundle = await build({

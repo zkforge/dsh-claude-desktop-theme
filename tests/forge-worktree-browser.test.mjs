@@ -6,11 +6,11 @@ import {tmpdir} from 'node:os';
 import {build} from 'esbuild';
 import {aliasHostClasses,WINDOWS_BUILD} from '../src/client/compat/host-builds.ts';
 import {findChrome,withPage} from '../scripts/lib/headless-chrome.mjs';
-let chrome;try{chrome=findChrome()}catch{/* Chrome enables native UI coverage. */}
+findChrome();
 const pause=page=>page.evaluate('new Promise(resolve=>setTimeout(resolve,60))');
 
 test('native forge owns worktree intent through null UI, requests, progress and service lifecycle',{
- skip:chrome?false:'Chrome unavailable',timeout:60000,
+ timeout:60000,
 },async()=>{
  const bundle=await build({stdin:{resolveDir:process.cwd(),contents:`
  import React from 'react';import{createRoot}from'react-dom/client';import{flushSync}from'react-dom';

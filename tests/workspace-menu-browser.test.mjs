@@ -8,8 +8,7 @@ import { build } from 'esbuild';
 import { findChrome, withPage } from '../scripts/lib/headless-chrome.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-let chrome;
-try { chrome = findChrome(); } catch { /* Browser coverage is optional without Chrome. */ }
+findChrome();
 
 const css = (await Promise.all(['src/client/theme/tokens.css', 'src/client/theme/menus.css']
   .map(path => readFile(join(root, path), 'utf8')))).join('\n');
@@ -29,7 +28,7 @@ const hostCss = `html,body{margin:0;font:13px/20px sans-serif}
 ._item_4ub78_90{display:flex;align-items:center;gap:6px;width:100%;border:0;background:none;padding:2px 8px;text-align:left}
 ._footer_4ub78_62{border-top:.5px solid #ddd;margin-top:4px;padding-top:4px}`;
 
-test('Claude worktree chip beside the folder gates base selection; chip pointerdown then click closes the menu', { skip: !chrome, timeout: 60000 }, async () => {
+test('Claude worktree chip beside the folder gates base selection; chip pointerdown then click closes the menu', { timeout: 60000 }, async () => {
   const bundle = await build({
     stdin: { contents: `import { mountWorkspaceMenu } from './src/client/compat/workspace-menu.ts';
       import { mountWorktreeChip, WorktreeChoices } from './src/client/compat/workspace-worktree.ts';
@@ -131,7 +130,7 @@ test('Claude worktree chip beside the folder gates base selection; chip pointerd
   } finally { await rm(profile, { recursive: true, force: true, maxRetries: 6, retryDelay: 150 }); }
 });
 
-test('workspace picker: search, labels, branch card, base selection, keyboard and cleanup', { skip: !chrome, timeout: 60000 }, async () => {
+test('workspace picker: search, labels, branch card, base selection, keyboard and cleanup', { timeout: 60000 }, async () => {
   const bundle = await build({
     stdin: { contents: `import { mountWorkspaceMenu } from './src/client/compat/workspace-menu.ts'; import { WorktreeChoices } from './src/client/compat/workspace-worktree.ts'; window.mount = mountWorkspaceMenu; window.Choices = WorktreeChoices;`, resolveDir: root },
     bundle: true, write: false, format: 'iife', platform: 'browser', target: 'es2022',
@@ -243,7 +242,7 @@ test('workspace picker: search, labels, branch card, base selection, keyboard an
   } finally { await rm(profile, { recursive: true, force: true, maxRetries: 6, retryDelay: 150 }); }
 });
 
-test('workspace picker without plugin worktree choices (native Forge host) mounts no branch row', { skip: !chrome, timeout: 60000 }, async () => {
+test('workspace picker without plugin worktree choices (native Forge host) mounts no branch row', { timeout: 60000 }, async () => {
   const bundle = await build({
     stdin: { contents: `import { mountWorkspaceMenu } from './src/client/compat/workspace-menu.ts'; window.mount = mountWorkspaceMenu;`, resolveDir: root },
     bundle: true, write: false, format: 'iife', platform: 'browser', target: 'es2022',

@@ -9,8 +9,7 @@ import { findChrome, withPage } from '../scripts/lib/headless-chrome.mjs';
 import { aliasHostClasses, WINDOWS_BUILD } from '../src/client/compat/host-builds.ts';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-let chrome;
-try { chrome = findChrome(); } catch { /* CI supplies Chrome. */ }
+findChrome();
 const svg = '<svg viewBox="0 0 16 16" width="16" height="16"><path d="M2 8h12"/></svg>';
 const sidebar = `<aside id="sidebar" class="_3WPZCG_root">
   <div class="_3WPZCG_logoRow"><button id="brand" class="_3WPZCG_brand">DeepSeek Harness</button>
@@ -41,7 +40,7 @@ const native = `
 `;
 
 test('Windows caption controls survive branding and collapse with equal seats, native clicks and menu clearance', {
-  skip: chrome ? false : 'Chrome unavailable', timeout: 30000,
+  timeout: 30000,
 }, async () => {
   const bundle = await build({ stdin: { resolveDir: root, contents: `
     import {mountNavigationHistory} from './src/client/compat/navigation-history-controls.ts';

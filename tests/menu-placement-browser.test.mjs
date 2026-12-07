@@ -8,8 +8,7 @@ import { build } from 'esbuild';
 import { findChrome, withPage } from '../scripts/lib/headless-chrome.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-let chrome;
-try { chrome = findChrome(); } catch { /* Same optional browser coverage as the other compat modules. */ }
+findChrome();
 
 /*
  * The picker with one workspace, in the place it actually goes wrong: the chips
@@ -21,7 +20,7 @@ try { chrome = findChrome(); } catch { /* Same optional browser coverage as the 
  * outgrows the room above is capped flush instead of covering the chip.
  */
 test('the picker card renders above its chip, and stays there as the host rewrites `top`', {
-  skip: chrome ? false : 'Chrome unavailable; set CHROME to run browser coverage', timeout: 20000,
+  timeout: 20000,
 }, async () => {
   const bundle = await build({
     stdin: {
@@ -111,7 +110,7 @@ test('the picker card renders above its chip, and stays there as the host rewrit
 
 // rc.5 uses CSS anchors and position-try fallbacks instead of inline coordinates.
 test('permission menu keeps its native CSS anchor above the hero control', {
-  skip: chrome ? false : 'Chrome unavailable', timeout: 20000,
+  timeout: 20000,
 }, async () => {
   const css = await readFile(new URL('./fixtures/rc25/menu.css', import.meta.url), 'utf8');
   const bundle = await build({stdin: {resolveDir: root, contents: `
