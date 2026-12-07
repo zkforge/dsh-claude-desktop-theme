@@ -67,7 +67,7 @@ Open **Theme** in the sidebar or **Settings → Claude Theme**. Changes take eff
 | --- | --- |
 | Modules | Sidebars, new session, home background animation, conversation, chat background animation, tool calls, composer companion, statistics card, status-bar statistics and context breakdown |
 | Appearance | System, light or dark theme, conversation background and sidebar background |
-| View | API balance, model icons, separate model and effort controls, conversation process, sidebar brand, header entries and empty groups |
+| View | API balance, model icons, separate model and effort controls, conversation process, optional trajectory and statistics tabs (both off by default), sidebar brand, header entries and empty groups |
 | Personalization | Companion, running status, reply signature and home greeting styles |
 | Typefaces | Interface and code fonts. The Chinese interface font can be set in the profile's `cordis.patch.yml`. |
 

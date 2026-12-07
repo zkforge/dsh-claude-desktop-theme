@@ -2,10 +2,7 @@ html[data-dsh-ccd-style="true"] ._6Qf49G_rightbarCol {
   background: var(--ccd-canvas);
 }
 
-/* Opening or closing the right panel is an immediate layout change. The host
-   animates the shared grid tracks and handle positions as well as sliding its
-   docked content, so all three must settle together. Keep the host's final
-   transforms and visibility states; only remove their interpolation. */
+/* Suppress native frame and dock transitions during sidebar layout changes. */
 html[data-dsh-ccd-style="true"] ._6Qf49G_frame[data-animating],
 html[data-dsh-ccd-style="true"] ._6Qf49G_frame[data-animating] ._6Qf49G_handle,
 html[data-dsh-ccd-style="true"] [data-sidebar-right-panel] [data-dockkit-host="dock"],
@@ -63,3 +60,24 @@ html[data-dsh-ccd-style="true"] [data-sidebar-right-panel] [data-dockkit-column=
   border-left: 0;
 }
 
+
+html[data-dsh-ccd-style="true"] [data-side="rightbar"] {
+  translate: var(--ccd-right-panel-inset) 0;
+  top: var(--ccd-right-panel-inset);
+  bottom: var(--ccd-right-panel-inset);
+}
+
+/* Keep the session mounted while the fullscreen dock takes the reading area. */
+html[data-dsh-ccd-style="true"] [data-rightbar-fullscreen] > ._6Qf49G_centerCol,
+html[data-dsh-ccd-style="true"] [data-rightbar-fullscreen] .ccd-session-cards {
+  visibility: hidden;
+}
+
+html[data-dsh-ccd-style="true"] [data-sidebar-right-panel="fullscreen"][data-sidebar-right-open] {
+  background: var(--ccd-canvas);
+}
+
+html[data-dsh-ccd-style="true"][data-platform="darwin"] [data-sidebar-right-panel="fullscreen"]
+  [data-dockkit-host="dock"][data-dockkit-column="0"] [data-dockkit-strip] {
+  padding-inline-start: max(var(--dsh-dockkit-strip-inline-start, 10px), var(--dsh-frame-leading-clearance, 0px));
+}

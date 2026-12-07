@@ -30,6 +30,10 @@ let documentListenersOpened = 0;
 let documentListenersClosed = 0;
 const activeIntervals = new Set();
 const sandbox = {
+  async fetch(path) {
+    assert.equal(path, 'open-in-app/apps');
+    return { ok: true, json: async () => ({ apps: [] }) };
+  },
   setTimeout,
   clearTimeout,
   setInterval(callback, delay) {
@@ -206,6 +210,7 @@ const sidebarTabs = [];
 /** Right-Sidebar faces the client half injects; the header views live on them. */
 const sidebarRight = {
   openTab(kind) { openedKinds.push(kind); },
+  dock() {},
   focus(tabId) { focusedTabs.push(tabId); },
   openTabs: { getSnapshot: () => sidebarTabs },
 };
@@ -225,10 +230,16 @@ const slots = {
       'conversation.session.header.corner',
       'shell.overlay',
       'settings.section',
+      'settings.launcher.notifications',
       'main',
       'sidebar.panellist',
     ].includes(name), `unexpected slot: ${name}`);
     return register();
+  },
+  entries(name) {
+    return name === 'conversation.session.header' ? [{
+      store: {}, inject: () => ({ hooks: { conversationViews: sidebarRightTabs }, selectView() {} }),
+    }] : [];
   },
   entriesOfSlot: () => [],
   subscribe: () => () => {},
@@ -392,10 +403,6 @@ function injectService(dependencies, mount) {
       effect(callback) { effects.push(callback()); },
     });
     release = () => { for (const dispose of effects.reverse()) dispose?.(); };
-  } else if (names === 'slots,sidebarRight,sidebarRightTabs') {
-    scope = 'header';
-    release = mount({ slots, sidebarRight, sidebarRightTabs });
-    headerScopes += 1;
   } else if (names === 'modelDirectories,sessions,slots,remote,remote.session') {
     scope = 'model';
     release = mount({ slots });
@@ -404,14 +411,11 @@ function injectService(dependencies, mount) {
     scope = 'pet';
     release = mount({ slots });
     petScopes += 1;
-  } else if (names === 'sidebarRight') {
-    /* The panel's pane layer (`compat/right-panes.ts`): it reads the panel's own
-       face and, over a document that draws no panel, floats nothing — the
-       injection's lifetime is what this checks. */
+  } else if (names === 'sidebarRight,sidebarRightTabs') {
     scope = 'panes';
-    release = mount({ sidebarRight });
+    release = mount({ sidebarRight, sidebarRightTabs });
     paneScopes += 1;
-  } else if (names === 'remote.forgePanel') {
+  } else if (names === 'contextMenus' || names === 'remote.forgePanel') {
     /* The fixture host has no Forge panel, so Cordis never runs this injection
        and the plugin keeps its own worktree controls. */
     return { dispose() {} };
@@ -475,52 +479,29 @@ assert.equal(settingsScopes, 1);
 // Re-enabling through the settings transport activates without a reload.
 configForms.published({ ...disabled, enabled: true });
 assert.equal(attributes.get('data-dsh-ccd-style'), 'true');
-// Settings plus thirteen shared theme sheets, including the queue, schedule,
+// Settings plus twelve shared theme sheets, including the queue, schedule,
 // navigation, plugin catalog, management and Forge worktree surfaces.
-assert.equal(styles.size, 14); // settings + thirteen shared theme sheets
+assert.equal(styles.size, 13); // settings + twelve shared theme sheets
 assert.equal(paletteLayers, 1);
 // Exercise the actual bundled model-seat registration and its cleanup scope.
 configForms.published({ ...disabled, enabled: true, features: { ...disabled.features, conversation: true } });
 assert.equal(modelSeats.size, 1);
 assert.equal(modelScopes, 1);
-assert.equal(headerViews.size, 3);
-assert.equal(cornerSeats.size, 1);
-assert.equal(headerScopes, 1);
+assert.deepEqual([...headerViews].map(view => view.id), ['ccd-conversation-views']);
+assert.equal(cornerSeats.size, 0, 'the native expand control owns the corner');
 assert.equal(paneScopes, 0, 'conversation controls do not activate the disabled right sidebar');
-assert.equal(styles.size, 19); // shared sheets + model controls, effort, conversation and two header sheets
+assert.equal(styles.size, 18); // shared sheets + model controls, effort, conversation and two header sheets
 /* The whale has its own switch, so the conversation feature alone mounts none. */
 assert.equal(blankPetSeats.size, 0);
 assert.equal(petScopes, 0);
-/* The project folder follows terminal and browser; all three added views
-   open their right-panel kind — focusing the Session's existing tab of that
-   kind instead of stacking a second one. */
-assert.deepEqual([...headerViews].map(view => view.id), ['ccd-terminal', 'ccd-browser', 'ccd-folder']);
-const folderView = [...headerViews].find(view => view.id === 'ccd-folder');
-assert.equal(folderView.inject('session-1').kind, 'files');
-folderView.inject('session-1').open();
-assert.deepEqual(openedKinds, ['files']);
-openedKinds.length = 0;
-const terminalView = [...headerViews].find(view => view.id === 'ccd-terminal');
-assert.equal(terminalView.inject('session-1').kind, 'terminal');
-terminalView.inject('session-1').open();
-assert.deepEqual(openedKinds, ['terminal']);
-sidebarTabs.push({ sessionId: 'session-1', tabId: 'tab7', kind: 'terminal' });
-terminalView.inject('session-1').open();
-assert.deepEqual(focusedTabs, ['tab7']);
-/* A build without a panel kind keeps no button for it, and recovers when the
-   kind registers again — the registry's own signal drives both. */
-sidebarRightTabs.kinds.delete('files');
-sidebarRightTabs.kinds.delete('browser');
-sidebarRightTabs.refresh();
-assert.deepEqual([...headerViews].map(view => view.id), ['ccd-terminal']);
-sidebarRightTabs.kinds.add('files');
-sidebarRightTabs.kinds.add('browser');
-sidebarRightTabs.refresh();
-assert.equal(headerViews.size, 3);
+const viewTabs = [...headerViews][0].inject('session-1', {});
+assert.equal(viewTabs.roster, sidebarRightTabs);
+assert.equal(viewTabs.view.showTrajectoryView, false);
+assert.equal(viewTabs.view.showStatsView, false);
 // Repeated unchanged configuration must not register a duplicate seat.
 configForms.published({ ...disabled, enabled: true, features: { ...disabled.features, conversation: true } });
 assert.equal(modelSeats.size, 1);
-assert.equal(headerViews.size, 3);
+assert.equal(headerViews.size, 1);
 /* The Composer whale: one switch, one overlay seat, on the new-session page
    only. The seat belongs to that page's own layout, so it arrives with
    `new-session` — and the compat anchor measures the card under
@@ -534,7 +515,7 @@ configForms.published({
 assert.equal(blankPetSeats.size, 1);
 assert.equal(petScopes, 1);
 // Conversation sheets plus the new-session and pet sheets.
-assert.equal(styles.size, 22);
+assert.equal(styles.size, 21);
 const petFace = [...blankPetSeats][0].inject();
 // The pet is decoration: the seat injects its visual variant and the measured
 // corner, but no session, reaction state, timer or copy.
@@ -551,7 +532,7 @@ assert.equal(blankRow.getAttribute('data-ccd-blank-session'), '', 'the blank Ses
 assert.equal(chatRow.getAttribute('data-ccd-blank-session'), null, 'a real Session row stays in the list');
 /* The sidebar feature mounts its column, account-menu and navigation artwork
    sheets, plus the view-options card's and the search palette's. */
-assert.equal(styles.size, 19);
+assert.equal(styles.size, 18);
 assert.equal(viewOptionsSeats.size, 1, 'the sidebar draws the view-options card');
 assert.deepEqual(
   Object.keys([...viewOptionsSeats][0].inject()).sort(),
@@ -571,7 +552,7 @@ for (const sidebar of [false, true]) {
     configForms.published({ ...disabled, enabled: true,
       features: { ...disabled.features, sidebar, 'right-panel': right } });
     assert.equal(paneScopes, right ? 1 : 0, 'pane layout follows only the right-sidebar switch');
-    assert.equal(styles.size, 14 + (sidebar ? 5 : 0) + (right ? 2 : 0),
+    assert.equal(styles.size, 13 + (sidebar ? 5 : 0) + (right ? 2 : 0),
       'left and right styles are mounted and removed independently');
   }
 }

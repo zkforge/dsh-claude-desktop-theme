@@ -51,6 +51,7 @@ async function bundleAndSheet() {
   const sheet = (await Promise.all(['src/client/theme/tokens.css', 'src/client/theme/base.css'].map(path => readFile(join(root,path),'utf8')))).join('\n');
   const bundle = await build({ stdin: { resolveDir: root, contents: `
 import { mountRightPanel } from './src/client/features/right-panel/mount.ts';
+import { mountRightPanes } from './src/client/compat/right-panes.ts';
 import { CleanupScope } from './src/client/core/cleanup.ts';
 import { createDomPort } from './src/client/compat/dom.ts';
 import { resolveConfig } from './src/shared/config.ts';
@@ -80,11 +81,15 @@ const sidebar={close:id=>window.closeTab(id),openTabs:{getSnapshot:()=>window.ta
  toggleExpanded:()=>{window.calls.toggle++;const node=document.querySelector('[data-sidebar-right-session="'+window.session()+'"] .panel');node.toggleAttribute('data-sidebar-right-open')}
 };
 document.addEventListener('click',event=>{if(event.target.closest('[data-sidebar-right-toggle]'))sidebar.toggleExpanded()});
-const ctx={inject:(_names,fn)=>({dispose:fn({sidebarRight:sidebar})})};
+const ctx={inject:(names,fn)=>({
+ dispose:window.legacy && names.includes('sidebarRightTabs') ? ()=>{} : fn({sidebarRight:sidebar,
+ sidebarRightTabs:{guide:()=>['files','browser','files'].map(kind=>({kind,title:()=>kind}))}})
+})};
 window.mount=(features={})=>{
  const scope=new CleanupScope(error=>window.errors.push(String(error)));
  mountRightPanel(ctx,{config:resolveConfig({features}),dom:createDomPort(document),
    logger:{error:(message,error)=>window.errors.push(message+String(error))}},scope);
+ if(window.legacy && features['right-panel']!==false) scope.add(mountRightPanes(ctx,document,error=>window.errors.push(String(error))));
  window.filesRelease=()=>{};
  window.release=()=>scope.dispose();
 };
@@ -92,7 +97,7 @@ window.mount=(features={})=>{
   return { sheet, script:bundle.outputFiles[0].text };
 }
 
-async function withFixture(callback, seed) {
+async function withFixture(callback, seed, legacy = true) {
   const {sheet,script}=await bundleAndSheet();
   const profile=await mkdtemp(join(tmpdir(),'ccd-right-panes-'));
   try {
@@ -102,7 +107,7 @@ async function withFixture(callback, seed) {
       /* Tabs a fixture holds before the mount are a *restored* layout: the host
          draws them from its own store, the reader opened nothing. */
       if (seed !== undefined) await page.evaluate(seed);
-      await page.evaluate('window.mount()');await wait(page);
+      await page.evaluate(`window.legacy=${legacy};window.mount()`);await wait(page);
       await callback(page);
       assert.deepEqual(await page.evaluate('window.errors'),[]);
       await page.evaluate('window.release();window.filesRelease()');
@@ -559,3 +564,22 @@ for (const standalone of [false, true]) {
     document.querySelector('[data-files-navigator-toggle]').onclick=event=>{window.navigatorCalls++;const button=event.currentTarget;const open=button.getAttribute('aria-expanded')!=='true';button.setAttribute('aria-expanded',String(open));if(!open)document.querySelector('[data-files-navigator]').remove();else setTimeout(()=>{button.insertAdjacentHTML('beforebegin',window.navigatorMarkup);const restored=document.querySelector('[data-files-navigator]');restored.querySelectorAll('[data-ccd-files-header],[data-ccd-files-expand],[data-ccd-files-landing]').forEach(el=>el.remove())},10)};
   `));
 }
+
+test('single card docks restored floats and opens registered tools from the keyboard-accessible picker', options, async () => withFixture(async page => {
+  assert.deepEqual(await page.evaluate('window.calls.dock'), ['restored-pane']);
+  assert.equal(await page.evaluate("document.querySelector('[data-dockkit-tab=files]').hasAttribute('data-ccd-files-tab-kind')"), true);
+  await click(page, '[data-dockkit-add-tab]');
+  assert.deepEqual(await page.evaluate("[...document.querySelectorAll('[data-ccd-right-add-kind]')].map(button=>button.textContent)"), ['files','browser']);
+  await page.evaluate("document.dispatchEvent(new KeyboardEvent('keydown',{key:'End',bubbles:true})); document.activeElement.click()");
+  assert.deepEqual(await page.evaluate('window.calls.open'), ['browser']);
+  await click(page, '[data-dockkit-add-tab]');
+  await page.evaluate("document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))");
+  assert.equal(await page.evaluate("document.activeElement.hasAttribute('data-dockkit-add-tab')"), true);
+  await page.evaluate('window.release()');
+  assert.equal(await page.evaluate("document.querySelector('[data-ccd-files-tab-kind],[data-ccd-right-add-menu]')"), null);
+}, `
+  window.add('files','files');
+  document.querySelector('[data-dockkit-tab]').setAttribute('data-dockkit-tab','files');
+  document.querySelector('[data-dockkit-content=files]').setAttribute('data-dockkit-float','restored-pane');
+  document.querySelector('[data-dockkit-strip]').insertAdjacentHTML('beforeend','<button data-dockkit-add-tab>+</button>');
+`, false));

@@ -61,27 +61,11 @@ export function SearchPalette({ state, port, report }: Props): ReactElement {
   const open = useSyncExternalStore(state.subscribe, state.isOpen, state.isOpen);
   const dialog = useRef<HTMLDialogElement>(null);
   const pressed = useRef(false);
-  const [retained, setRetained] = useState(false);
-  const [opening, setOpening] = useState(0);
   useLayoutEffect(() => {
     const node = dialog.current;
     if (node === null) return;
-    if (open && !node.open) {
-      node.showModal();
-      if (document.documentElement.hasAttribute('data-ccd-interface-motion')) {
-        if (retained) setOpening(previous => previous + 1);
-        setRetained(true);
-      }
-    } else if (!open && node.open) {
-      node.close();
-      if (!document.documentElement.hasAttribute('data-ccd-interface-motion')) {
-        setRetained(false);
-        return;
-      }
-      // The dialog closes immediately. Only its painted contents outlive it.
-      const timer = setTimeout(() => setRetained(false), 110);
-      return () => clearTimeout(timer);
-    }
+    if (open && !node.open) node.showModal();
+    else if (!open && node.open) node.close();
   }, [open]);
   const language = document.documentElement.lang || globalThis.navigator?.language || '';
   const copy = paletteCopy(language);
@@ -100,13 +84,12 @@ export function SearchPalette({ state, port, report }: Props): ReactElement {
         pressed.current = false;
       }}
     >
-      {open || retained ? <PaletteBody key={opening} active={open} port={port} copy={copy} language={language} close={state.close} report={report} /> : null}
+      {open ? <PaletteBody port={port} copy={copy} language={language} close={state.close} report={report} /> : null}
     </dialog>
   );
 }
 
 interface BodyProps {
-  readonly active: boolean;
   readonly port: SearchPalettePort;
   readonly copy: PaletteCopy;
   readonly language: string;
@@ -121,7 +104,7 @@ interface MenuState {
   readonly right: number;
 }
 
-function PaletteBody({ active, port, copy, language, close, report }: BodyProps): ReactElement {
+function PaletteBody({ port, copy, language, close, report }: BodyProps): ReactElement {
   const snapshot = useSyncExternalStore(port.subscribe, port.getSnapshot, port.getSnapshot);
   const [query, setQuery] = useState('');
   const [tab, setTab] = useState<PaletteTab>('all');
@@ -140,13 +123,12 @@ function PaletteBody({ active, port, copy, language, close, report }: BodyProps)
     || /mac/iu.test(globalThis.navigator?.platform ?? '');
 
   useEffect(() => {
-    if (!active) return;
     port.refreshSchedules();
     field.current?.focus();
-  }, [active, port]);
+  }, [port]);
 
   const trimmed = query.trim();
-  const searching = active && trimmed !== '' && !isFilterQuery(query);
+  const searching = trimmed !== '' && !isFilterQuery(query);
   useEffect(() => {
     if (!searching) return;
     const controller = new AbortController();
@@ -171,14 +153,13 @@ function PaletteBody({ active, port, copy, language, close, report }: BodyProps)
   /* Run counts are one history read per active task, asked once per opening
      and only for the tasks on screen. */
   useEffect(() => {
-    if (!active) return;
     for (const entry of entries) {
       if (entry.kind !== 'schedule' || !entry.schedule.active || requested.current.has(entry.schedule.id)) continue;
       const task = entry.schedule.id;
       requested.current.add(task);
       port.scheduleRuns(task).then(value => setRuns(previous => new Map(previous).set(task, value)), report);
     }
-  }, [active, entries, port, report]);
+  }, [entries, port, report]);
 
   useLayoutEffect(() => {
     if (!keyboard.current || current === null) return;

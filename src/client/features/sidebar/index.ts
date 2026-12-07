@@ -1,5 +1,6 @@
 import { mountSidebarActionAlignment } from '../../compat/sidebar-action-alignment.ts';
 import type { ImplementedFeature } from '../../contracts/feature.ts';
+import { mountAccountProfileRetry } from '../../compat/account-profile.ts';
 import { mountAccountMenu } from '../../compat/account-menu.ts';
 import { mountBlankSessionRows } from '../../compat/blank-session-rows.ts';
 import { mountSidebarNavigation } from '../../compat/sidebar-navigation.ts';
@@ -46,6 +47,7 @@ export const sidebarFeature: ImplementedFeature = {
       document, SIDEBAR_NAVIGATION_ICONS,
       error => environment.logger.error('sidebar: navigation observer failed', error),
     ));
+    scope.add(mountAccountProfileRetry(environment.host.slots));
     scope.add(mountAccountMenu(
       document,
       error => environment.logger.error('sidebar: account menu observer failed', error),

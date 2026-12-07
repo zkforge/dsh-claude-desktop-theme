@@ -617,8 +617,10 @@ html[data-dsh-ccd-style="true"] [data-shortcut-modal="settings"] .Dws9Sa_actions
   }
 }
 
-/* Hand-drawn Claude-like burst. Preserve the host SVG's layout and React ownership. */
-[data-ccd-settings-icon] > svg:first-child {
+/* Hand-drawn Claude-like burst. Preserve the host SVG's layout and React ownership.
+   DSH 0.2.2+ wraps the section icon SVG inside a leading navIcon span. */
+[data-ccd-settings-icon] > svg:first-child,
+[data-ccd-settings-icon] > span:first-child:has(svg) {
   display: none;
 }
 

@@ -225,14 +225,9 @@ test('the utilities seat sizes controls, never the tooltip bubble beside one', (
   }
 });
 
-test('the native expand control is retired and blank Sessions keep their own view cluster', () => {
-  /* Shadow the shipped expand control through the slot registry rather than
-     retaining a hidden native button or its hover surface. */
-  for (const rule of [...actions, ...conversation, ...newSession]) {
-    assert.ok(!rule.selector.includes('data-sidebar-right-expand'), rule.selector);
-  }
-  /* The empty seat keeps no box of its own, so the utilities group ends where
-     the reference measures the cluster's 12px inset. */
+test('the native expand control uses the header action size in both Session states', () => {
+  const expand = actions.find(rule => rule.selector.endsWith('[data-sidebar-right-expand]'));
+  assert.match(expand?.body ?? '', /width:\s*var\(--ccd-header-action-size\)/u);
   const corner = conversation.filter(rule => rule.selector.endsWith('.ST7X_W_headerCorner'));
   assert.equal(corner.length, 1);
   assert.match(corner[0]?.body ?? '', /margin:\s*0;/u);
@@ -259,7 +254,7 @@ test('the cluster ends on the Composer where the Composer fills the column', () 
   const edge = header.filter(rule => /--ccd-composer-trailing-edge:\s*calc\(/u.test(rule.body));
   assert.equal(edge.length, 1, 'the surface edge is declared once, on the header');
   assert.match(edge[0]?.body ?? '', /var\(--dsh-composer-side-clearance/u);
-  assert.match(edge[0]?.body ?? '', /var\(--dsh-scrollbar-width/u);
+  assert.doesNotMatch(edge[0]?.body ?? '', /var\(--dsh-scrollbar-width/u);
   const alignment = header.filter(rule => /padding-right:\s*min\(/u.test(rule.body));
   assert.equal(alignment.length, 2, 'both cluster widths take the surface edge');
   for (const rule of alignment) {

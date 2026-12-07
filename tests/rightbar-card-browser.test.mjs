@@ -239,16 +239,16 @@ test('the right panel is a floating card at every size, over the host’s own tr
         assert.equal((await measure(page, '[data-dockkit-pane]')).background, TRANSPARENT);
         assert.equal((await measure(page, '[data-dockkit-pane]')).borderWidth, '0px');
 
-        /* The header line: the reference's 32px strip, with the title's mark
-           tinted behind the glyph the host draws. */
         const strip = await measure(page, '[data-dockkit-strip]');
-        assert.equal(strip.height, 32);
+        assert.equal(strip.height, 36);
+        const tab = await measure(page, '[data-dockkit-tab]');
+        assert.equal(tab.width, 108);
+        assert.equal(tab.height, 28);
+        assert.notEqual(tab.shadow, 'none');
         const title = await measure(page, '[data-dockkit-tab-title] > svg');
-        assert.equal(title.width, 24);
-        assert.equal(title.height, 24);
-        assert.equal(title.background, TINT);
-        assert.equal(title.radius, '6px');
-        assert.equal(title.color, ACCENT);
+        assert.equal(title.width, 14);
+        assert.equal(title.height, 14);
+        assert.equal(title.background, TRANSPARENT);
 
         /* The pane's own header is the reference's filter line: 32px, no rule
            under it, its boxes 8px in from the card's sides. The field itself is
@@ -260,7 +260,7 @@ test('the right panel is a floating card at every size, over the host’s own tr
         assert.equal(field.borderWidth, '0px');
         assert.equal(field.paddingLeft, '8px');
         assert.equal(field.left, surface.left + 1);
-        assert.equal(field.top, surface.top + 1 + 32);
+        assert.equal(field.top, surface.top + 1 + 36);
         assert.equal(await page.evaluate(`getComputedStyle(document.querySelector('[data-files-path]')).display`),
           'none');
 
@@ -314,14 +314,14 @@ test('the right panel is a floating card at every size, over the host’s own tr
            keeps its inset. */
         const hit = await page.evaluate(`(()=>{
           const at=x=>document.elementFromPoint(x,300)?.id ?? null;
-          return {outside:at(${TRACK_LEFT - 3}), inside:at(${TRACK_LEFT + 3}), beyond:at(${TRACK_LEFT + 10})};
+          return {outside:at(${TRACK_LEFT + 5}), inside:at(${TRACK_LEFT + 11}), beyond:at(${TRACK_LEFT + 14})};
         })()`);
         assert.equal(hit.outside, 'handle');
         assert.equal(hit.inside, 'handle');
         assert.notEqual(hit.beyond, 'handle');
-        await page.send('Input.dispatchMouseEvent', { type: 'mousePressed', x: TRACK_LEFT, y: 300, button: 'left', clickCount: 1 });
-        await page.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: TRACK_LEFT - 60, y: 300, button: 'left' });
-        await page.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: TRACK_LEFT - 60, y: 300, button: 'left', clickCount: 1 });
+        await page.send('Input.dispatchMouseEvent', { type: 'mousePressed', x: TRACK_LEFT + 8, y: 300, button: 'left', clickCount: 1 });
+        await page.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: TRACK_LEFT + 8 - 60, y: 300, button: 'left' });
+        await page.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: TRACK_LEFT + 8 - 60, y: 300, button: 'left', clickCount: 1 });
         const widened = await measure(page, '#surface');
         const widenedColumn = await measure(page, '#rightbar');
         assert.equal(await page.evaluate('window.handles.width'), COLUMN_WIDTH + 60);
@@ -366,7 +366,7 @@ test('the right panel is a floating card at every size, over the host’s own tr
         })()`);
         const divider = await measure(page, '[data-dockkit-divider]', '::before');
         assert.equal(divider.computedPosition, 'absolute');
-        assert.equal(divider.computedTop, '32px');
+        assert.equal(divider.computedTop, '36px');
         assert.equal(divider.background, ROW_LINE);
         /* The unclaimed column keeps the card's own surface. What it draws in
            it is the plugin's landing state, which the host has no node for —
@@ -394,7 +394,7 @@ test('the right panel is a floating card at every size, over the host’s own tr
             return {
               width:document.getElementById('rightbar').getBoundingClientRect().width,
               handleLeft:handle.getBoundingClientRect().left,
-              expectedLeft:frame.getBoundingClientRect().right-${open ? COLUMN_WIDTH : 0}-4,
+              expectedLeft:frame.getBoundingClientRect().right-${open ? COLUMN_WIDTH : 0}+8-4,
               visibility:dock.map(node=>getComputedStyle(node).visibility),
               animations:[frame,handle,...dock].flatMap(node=>node.getAnimations()).length
             };

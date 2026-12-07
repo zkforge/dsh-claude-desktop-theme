@@ -1,5 +1,5 @@
 import type { Disposer } from '../contracts/ports.ts';
-import type { HeaderMenuActions } from './header-menu-actions.ts';
+import type { HeaderContextMenus, HeaderMenuActions } from './header-menu-actions.ts';
 import { hostSelectors } from './host-dom.ts';
 import { recordsIntroduce, recordsTouch } from './mutation-scope.ts';
 import { openAppGroups } from './open-apps.ts';
@@ -21,6 +21,8 @@ export function mountHeaderMenus(document: Document, actions: HeaderMenuActions,
   const host = hostSelectors(document);
   const window = document.defaultView;
   if (window == null) return () => {};
+  let nativeMenus: HeaderContextMenus | null = null;
+  let nativeOwner: Seat | null = null;
   let disposed = false;
   let popup: HTMLElement | null = null;
   let anchor: HTMLElement | null = null;
@@ -208,7 +210,7 @@ export function mountHeaderMenus(document: Document, actions: HeaderMenuActions,
     for (const item of menu.querySelectorAll<HTMLButtonElement>('button:not([aria-haspopup])')) item.addEventListener('pointerenter', clearSubmenu);
     position(); if (keyboard) menu.querySelector<HTMLButtonElement>('button')?.focus();
   };
-  const releaseSeat = (seat: Seat) => { if (editing?.seat === seat) editing.finish(); if (owner === seat) close(); seat.releaseTitle(); seat.icon.remove(); seat.trigger.remove(); seat.nav.removeAttribute('data-ccd-session-title'); };
+  const releaseSeat = (seat: Seat) => { if (nativeOwner === seat) nativeMenus?.close(); if (editing?.seat === seat) editing.finish(); if (owner === seat) close(); seat.releaseTitle(); seat.icon.remove(); seat.trigger.remove(); seat.nav.removeAttribute('data-ccd-session-title'); };
   const sync = () => {
     for (const [header, seat] of seats) if (!header.isConnected || !seat.nav.isConnected) { releaseSeat(seat); seats.delete(header); }
     headers = [...document.querySelectorAll<HTMLElement>(host.conversationHeader)];
@@ -242,10 +244,20 @@ export function mountHeaderMenus(document: Document, actions: HeaderMenuActions,
             attributes.forEach((name, index) => { const value = original[index]; if (value == null) title.removeAttribute(name); else title.setAttribute(name, value); });
           };
         }
-        trigger.addEventListener('click', event => show(current, trigger, event.detail === 0));
+        trigger.addEventListener('click', event => {
+          if (!nativeMenus) { show(current, trigger, event.detail === 0); return; }
+          if (nativeOwner === current) { nativeMenus.close(); return; }
+          trigger.focus({ preventScroll: true });
+          const rect = trigger.getBoundingClientRect();
+          nativeMenus.open({ kind: 'sessionHeader', value: { sessionId: current.id } }, { x: rect.left, y: rect.bottom });
+          nativeOwner = current;
+          trigger.setAttribute('aria-expanded', 'true');
+        });
         nav.setAttribute('data-ccd-session-title', ''); nav.prepend(icon); nav.append(trigger); seats.set(header, seat);
       }
-      if (seat.id !== id) { if (editing?.seat === seat) editing.finish(); if (owner === seat) close(); seat.id = id; }
+      seat.trigger.toggleAttribute('data-context-menu-trigger', nativeMenus !== null);
+      seat.trigger.toggleAttribute('data-ccd-merged-session-menu', nativeMenus !== null);
+      if (seat.id !== id) { if (nativeOwner === seat) nativeMenus?.close(); if (editing?.seat === seat) editing.finish(); if (owner === seat) close(); seat.id = id; }
       if (editing?.seat === seat && !editing.input.isConnected) editing.finish();
     }
   };
@@ -255,7 +267,23 @@ export function mountHeaderMenus(document: Document, actions: HeaderMenuActions,
     if (popup && !popup.contains(target) && !submenu?.contains(target) && !anchor?.contains(target)) close();
   };
   const keydown = (event: KeyboardEvent) => {
-    if (popup === null || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    if (nativeOwner && nativeMenus && (event.target as Element | null)?.closest?.('[data-context-menu]')) {
+      const seat = nativeOwner;
+      const id = seat.id;
+      const shortcuts: Record<string, () => void> = {
+        r: () => rename(seat, id),
+        f: () => run(() => actions.fork(id)),
+        a: () => run(() => actions.archive(id)),
+      };
+      const action = shortcuts[event.key.toLowerCase()];
+      if (action) {
+        event.preventDefault(); event.stopPropagation();
+        nativeMenus.close(); action();
+      }
+      return;
+    }
+    if (popup === null) return;
     const active = document.activeElement as HTMLButtonElement;
     if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); if (submenu) { const prior = subAnchor; clearSubmenu(); prior?.focus(); } else close(true); return; }
     if (event.key === 'Tab') { close(); return; }
@@ -275,13 +303,39 @@ export function mountHeaderMenus(document: Document, actions: HeaderMenuActions,
       || recordsIntroduce(records, host.conversationHeader)) safelySync();
   });
   observer.observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-conversation-session'] });
+  const disconnectMenu = actions.connectMenu?.(menus => {
+    nativeMenus = menus;
+    const unregister = menus.register({
+      id: 'ccd-session-actions', target: 'sessionHeader', order: 0,
+      resolve: ({ sessionId }) => {
+        const seat = [...seats.values()].find(item => item.id === sessionId);
+        if (!seat) return [];
+        return [
+          { id: 'rename', label: '重命名', run: () => rename(seat, sessionId) },
+          { id: 'fork', label: '创建分支', run: () => actions.fork(sessionId) },
+          { id: 'archive', label: '归档', run: () => actions.archive(sessionId) },
+        ];
+      },
+    });
+    const resetOwner = () => {
+      nativeOwner?.trigger.setAttribute('aria-expanded', 'false');
+      nativeOwner = null;
+    };
+    const unsubscribeActive = menus.active.subscribe(resetOwner);
+    safelySync();
+    return () => {
+      if (nativeOwner) menus.close();
+      resetOwner(); unsubscribeActive(); unregister(); nativeMenus = null;
+      if (!disposed) safelySync();
+    };
+  });
   const unsubscribe = actions.subscribe(safelySync);
   document.addEventListener('pointerdown', pointer, true); document.addEventListener('keydown', keydown, true);
   window.addEventListener('resize', position); window.addEventListener('scroll', position, true);
   loadOpenApps();
   safelySync();
   return () => {
-    disposed = true; observer.disconnect(); unsubscribe(); close(); dialog?.remove(); dialog = null;
+    disposed = true; observer.disconnect(); disconnectMenu?.(); unsubscribe(); close(); dialog?.remove(); dialog = null;
     for (const seat of seats.values()) releaseSeat(seat); seats.clear();
     headers = [];
     document.removeEventListener('pointerdown', pointer, true); document.removeEventListener('keydown', keydown, true);

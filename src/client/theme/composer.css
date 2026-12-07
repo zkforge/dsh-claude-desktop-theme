@@ -1006,6 +1006,50 @@ html[data-dsh-ccd-style="true"] .ST7X_W_composerHero .wXeviG_trigger {
   margin-inline-start: 6px;
 }
 
+/* Narrow hero columns cannot fit workspace, preset, worktree, permission, model
+   and context ring on one line. Drop the hero workspace row cleanly below the
+   control row as a single non-wrapping line so every chip stays readable and
+   never expands to a third row or collides with the context ring. */
+html[data-dsh-ccd-style="true"] .ST7X_W_composerHero[data-ccd-hero-stacked] .ST7X_W_heroWorkspaceRow {
+  position: static;
+  order: 1;
+  width: min(100%, calc(var(--dsh-composer-card-max-width, var(--ccd-composer-width))
+    + 2 * var(--dsh-composer-side-clearance, 16px)));
+  height: 24px;
+  margin: 0 auto var(--ccd-composer-bottom-gap);
+  padding: 0 calc(var(--dsh-composer-side-clearance, 16px) + var(--ccd-composer-row-inset));
+  flex-wrap: nowrap;
+}
+
+html[data-dsh-ccd-style="true"] .ST7X_W_composerHero[data-ccd-hero-stacked] .ST7X_W_heroWorkspaceRow .bocITq_workspace {
+  flex: 0 1 auto;
+  width: auto;
+  min-width: 48px;
+  max-width: min(240px, 100%);
+}
+
+html[data-dsh-ccd-style="true"] .ST7X_W_composerHero[data-ccd-hero-stacked] .ST7X_W_heroOptions,
+html[data-dsh-ccd-style="true"] .ST7X_W_composerHero[data-ccd-hero-stacked] [data-ccd-worktree-chip] {
+  flex: none;
+  margin-left: auto;
+}
+
+html[data-dsh-ccd-style="true"] .ST7X_W_composerHero[data-ccd-hero-stacked] .yhfFVG_hero {
+  padding-bottom: 0;
+}
+
+html[data-dsh-ccd-style="true"] .ST7X_W_composerHero[data-ccd-hero-stacked] .yhfFVG_dock {
+  bottom: 0;
+}
+
+html[data-dsh-ccd-style="true"] .ST7X_W_composerHero[data-ccd-hero-stacked]:has(.ST7X_W_heroWorkspaceRow) .yhfFVG_tools {
+  padding-left: 0;
+}
+
+html[data-dsh-ccd-style="true"] .ST7X_W_composerHero[data-ccd-hero-stacked] .wXeviG_trigger {
+  margin-inline-start: 0;
+}
+
 /* Allow useful project names before truncating. Cap only long names, keeping
    room for the preset, permission and model controls on narrower columns. */
 html[data-dsh-ccd-style="true"] .ST7X_W_heroWorkspaceRow .bocITq_workspace {

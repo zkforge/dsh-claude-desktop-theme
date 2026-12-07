@@ -28,6 +28,30 @@
   cursor: pointer;
 }
 
+/* Blank Sessions omit utilities but retain the native corner expand button. */
+html[data-dsh-ccd-style="true"] .ST7X_W_headerBlank .ST7X_W_headerCorner {
+  order: 3;
+  margin-left: auto;
+  -webkit-app-region: no-drag;
+}
+
+html[data-dsh-ccd-style="true"] .ST7X_W_headerCorner {
+  order: 4;
+  -webkit-app-region: no-drag;
+}
+
+html[data-dsh-ccd-style="true"] .ST7X_W_headerCorner [data-sidebar-right-expand] {
+  width: var(--ccd-header-action-size);
+  height: var(--ccd-header-action-size);
+  border-radius: var(--ccd-radius-row);
+  color: var(--ccd-header-icon-color);
+}
+
+html[data-dsh-ccd-style="true"] .ST7X_W_headerCorner [data-sidebar-right-expand]:hover:not(:disabled) {
+  background: var(--ccd-hover);
+  color: var(--ccd-text-strong);
+}
+
 /* Blank Sessions omit utilities but retain the native corner slot. */
 html[data-dsh-ccd-style="true"] .ST7X_W_headerBlank .ST7X_W_headerCorner:has(.ccd-blank-header-actions) {
   order: 3;

@@ -289,3 +289,112 @@ test('a short directory name uses only its own content width', {
     await rm(profile, { recursive: true, force: true, maxRetries: 6, retryDelay: 150 });
   }
 });
+
+test('narrow hero columns stack workspace chips below the control row without overlapping model or ring', {
+  skip: chrome ? false : 'Chrome unavailable; set CHROME to run browser coverage', timeout: 20000,
+}, async () => {
+  const bundle = await build({
+    stdin: {
+      resolveDir: root, loader: 'ts', contents: `
+        import {mountHeroChips} from './src/client/compat/hero-chips.ts';
+        import {mountComposerStats} from './src/client/compat/stats-values.ts';
+        window.mountNarrow = () => {
+          const a = mountHeroChips(document, error => { throw error; });
+          const b = mountComposerStats(document, error => { throw error; }, false);
+          window.release = () => { b(); a(); };
+        };
+      `,
+    }, bundle: true, write: false, format: 'iife',
+  });
+  const extraStyles = (await Promise.all([
+    'src/client/features/conversation/conversation.css',
+    'src/client/features/model-controls/controls.css',
+  ].map(path => readFile(join(root, path), 'utf8')))).join('\n');
+  const profile = await mkdtemp(join(tmpdir(), 'ccd-hero-chips-narrow-'));
+  try {
+    await withPage({ url: 'about:blank', width: 900, height: 400, scale: 1, profile }, async devtools => {
+      await devtools.evaluate(`(() => {
+        document.documentElement.lang = 'zh';
+        document.documentElement.dataset.dshCcdStyle = 'true';
+        const host = document.createElement('style');
+        host.textContent = ${JSON.stringify(aliasHostClasses(hostCss
+          + '.ST7X_W_root{display:flex;flex-direction:column;height:100%;min-width:0;position:relative}'
+          + '.yhfFVG_dock{display:flex;align-items:center;justify-content:center;gap:12px;max-width:100%}'
+          + '.yhfFVG_trailing,.yhfFVG_standardControls{display:flex;align-items:center;min-width:0;gap:12px}'
+          + '.yhfFVG_trailing{flex:none;margin-left:auto}', PINNED_BUILD))};
+        const sheet = document.createElement('style');
+        sheet.textContent = ${JSON.stringify(aliasHostClasses(`${styles}\n${extraStyles}`, PINNED_BUILD))};
+        document.head.append(host, sheet);
+        document.body.innerHTML = \`<div id="col" style="width:390px;height:240px">
+          <div class="ST7X_W_root" data-phase="hero">
+            <div class="ST7X_W_body"><div class="ST7X_W_composerSeat" data-composer-seat>
+              <div class="ST7X_W_composerStack ST7X_W_composerHero">
+                <div class="ST7X_W_heroWorkspaceRow">
+                  <button type="button" class="bocITq_workspace" aria-haspopup="menu"><span class="bocITq_workspaceLabel">dsh-claude-desktop-theme</span></button>
+                  <div data-slot="conversation.hero.agentPreset"><span class="fixtureMenuRoot fixtureSeatAnchor"><button type="button" class="fixtureSeat" aria-haspopup="menu"><span class="fixtureSeatLabel">标准模式</span></button></span></div>
+                  <button type="button" data-ccd-worktree-chip>工作树</button>
+                </div>
+                <div class="yhfFVG_root yhfFVG_hero" data-composer-root>
+                  <div class="yhfFVG_card" data-composer-card>
+                    <div class="yhfFVG_scroll"><div class="yhfFVG_input">发消息或创建任务</div></div>
+                    <div class="yhfFVG_row">
+                      <div class="yhfFVG_tools"><div class="yhfFVG_modes">
+                        <div data-slot="conversation.input.permission">
+                          <button class="wXeviG_trigger"><span class="wXeviG_triggerLabel">跳过权限确认</span></button>
+                        </div>
+                      </div></div>
+                      <div class="yhfFVG_trailing"><div class="yhfFVG_standardControls">
+                        <div data-slot="conversation.input.model">
+                          <div class="ccd-model-controls" data-ccd-model-controls>
+                            <button class="ccd-model-trigger"><span class="ccd-model-label">magpie/workbuddy</span><span class="ccd-model-effort">高</span></button>
+                          </div>
+                        </div>
+                      </div></div>
+                    </div>
+                  </div>
+                  <div class="yhfFVG_dock"><button class="ccd-context-empty-trigger"></button></div>
+                </div>
+              </div>
+            </div></div>
+          </div>
+        </div>\`;
+      })()`);
+      await devtools.evaluate(bundle.outputFiles[0].text);
+      await devtools.evaluate('window.mountNarrow()');
+      const pause = () => devtools.evaluate('new Promise(resolve => setTimeout(resolve, 80))');
+      await pause();
+      const readLayout = () => devtools.evaluate(`(() => {
+        const box = s => { const r = document.querySelector(s).getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, width: r.width }; };
+        return {
+          stacked: document.querySelector('.ST7X_W_composerHero').hasAttribute('data-ccd-hero-stacked'),
+          perm: box('.wXeviG_trigger'),
+          model: box('.ccd-model-trigger'),
+          effort: box('.ccd-model-effort'),
+          ring: box('.ccd-context-empty-trigger'),
+          hero: box('.ST7X_W_heroWorkspaceRow'),
+          card: box('.yhfFVG_card'),
+        };
+      })()`);
+      const narrow = await readLayout();
+      assert.equal(narrow.stacked, true, 'narrow hero column stacks workspace chips onto a second line');
+      assert.ok(narrow.perm.right < narrow.model.left, 'permission chip clears the model selector');
+      assert.ok(narrow.model.width >= 96, `model selector stays readable (${narrow.model.width}px)`);
+      assert.ok(narrow.effort.right <= narrow.model.right + 0.5, 'effort label stays inside the model chip');
+      assert.ok(narrow.model.right <= narrow.ring.left, 'model selector does not overlap the context ring');
+      assert.ok(narrow.ring.right <= narrow.card.right + 0.5, 'context ring stays inside the composer card');
+      assert.ok(narrow.hero.top >= narrow.perm.bottom - 1, 'hero workspace row sits cleanly below the control row');
+
+      await devtools.evaluate('document.getElementById("col").style.width = "760px"');
+      await pause();
+      const wide = await readLayout();
+      assert.equal(wide.stacked, false, 'widening the column returns hero controls to a single line');
+      assert.ok(Math.abs(wide.hero.top - wide.perm.top) < 6, 'hero row realigns with the control row when wide');
+      assert.ok(wide.perm.right < wide.model.left && wide.model.right <= wide.ring.left, 'wide single-line controls stay separated');
+
+      await devtools.evaluate('window.release()');
+      assert.equal(await devtools.evaluate('document.querySelector(".ST7X_W_composerHero").hasAttribute("data-ccd-hero-stacked")'), false);
+    });
+  } finally {
+    await rm(profile, { recursive: true, force: true, maxRetries: 6, retryDelay: 150 });
+  }
+});

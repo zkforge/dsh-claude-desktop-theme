@@ -21,7 +21,7 @@ export const APPEARANCE_FIELDS = ['canvas', 'sidebar'] as const;
 /** Fields of the typeface section; an empty string means "system stack". */
 export const FONT_FIELDS = ['uiLatin', 'uiCjk', 'code'] as const;
 /** Fields of the view-options section. */
-export const VIEW_FIELDS = ['showEmptyGroups', 'groupByStatus', 'showHeaderSubagents', 'showHeaderTeam', 'showHeaderJobs', 'showSidebarBrand', 'showModelIcons', 'splitModelControls', 'showApiBalance', 'expandConversationProcess'] as const;
+export const VIEW_FIELDS = ['showEmptyGroups', 'groupByStatus', 'showTrajectoryView', 'showStatsView', 'showHeaderSubagents', 'showHeaderTeam', 'showHeaderJobs', 'showSidebarBrand', 'showModelIcons', 'splitModelControls', 'showApiBalance', 'expandConversationProcess'] as const;
 
 export type AppearanceField = typeof APPEARANCE_FIELDS[number];
 export type FontField = typeof FONT_FIELDS[number];
@@ -29,10 +29,7 @@ export type ViewField = typeof VIEW_FIELDS[number];
 
 export type AppearanceConfig = Readonly<Record<AppearanceField, string>>;
 export type FontsConfig = Readonly<Record<FontField, string>>;
-export const INTERFACE_MOTION = ['system', 'on', 'off'] as const;
-export type ViewConfig = Readonly<Record<ViewField, boolean>> & {
-  readonly interfaceMotion: typeof INTERFACE_MOTION[number];
-};
+export type ViewConfig = Readonly<Record<ViewField, boolean>>;
 
 export interface PersonalizationConfig {
   readonly heroBackground: 'ripples' | 'space' | 'whale';
@@ -132,9 +129,10 @@ export const DEFAULT_FONTS: FontsConfig = Object.freeze({
  * fresh install.
  */
 export const DEFAULT_VIEW: ViewConfig = Object.freeze({
-  interfaceMotion: 'system',
   showEmptyGroups: false,
   groupByStatus: true,
+  showTrajectoryView: false,
+  showStatsView: false,
   showHeaderSubagents: false,
   showHeaderTeam: false,
   showHeaderJobs: false,
@@ -239,17 +237,13 @@ export function resolveConfig(input: StyleOptions = {}): StyleConfig {
       view[field] = value;
     }
   }
-  const interfaceMotion = input.view?.interfaceMotion ?? DEFAULT_VIEW.interfaceMotion;
-  if (interfaceMotion !== 'system' && interfaceMotion !== 'on' && interfaceMotion !== 'off') {
-    throw new TypeError('view.interfaceMotion is invalid');
-  }
   return Object.freeze({
     enabled: input.enabled ?? false,
     debug: input.debug ?? false,
     features: Object.freeze(features),
     appearance: resolveSection('appearance', APPEARANCE_FIELDS, DEFAULT_APPEARANCE, normalizeColour, input.appearance, true),
     fonts: resolveSection('fonts', FONT_FIELDS, DEFAULT_FONTS, normalizeFontName, input.fonts, true),
-    view: Object.freeze({ ...view, interfaceMotion }),
+    view: Object.freeze(view),
     personalization: personalization(input.personalization, true),
   });
 }
@@ -290,11 +284,7 @@ export function adoptConfig(value: unknown): StyleConfig {
     features,
     appearance: pickFields(APPEARANCE_FIELDS, section(input.appearance), normalizeColour),
     fonts: pickFields(FONT_FIELDS, section(input.fonts), normalizeFontName),
-    view: {
-      ...view,
-      interfaceMotion: rawView?.interfaceMotion === 'on' || rawView?.interfaceMotion === 'off'
-        ? rawView.interfaceMotion : DEFAULT_VIEW.interfaceMotion,
-    },
+    view,
     personalization: personalization(section(input.personalization)),
   });
 }

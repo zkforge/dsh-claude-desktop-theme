@@ -201,13 +201,10 @@ html[data-dsh-ccd-style="true"] .ST7X_W_header {
    * Where the Composer's input surface ends, measured from the column's right
    * edge in the numbers that draw it, for the narrow-column rules below: the
    * Composer root's own side clearance (`theme/composer.css` pins the host's
-   * `--dsh-composer-side-clearance` at 16px), the stable scrollbar gutter the
-   * page's scroll viewport reserves (`ST7X_W_scrollBody { scrollbar-gutter:
-   * stable }` over the theme's 5px `--dsh-scrollbar-width` track) and that
-   * viewport's own `margin-right: 2px`.
+   * `--dsh-composer-side-clearance` at 16px) plus the viewport's 2px margin.
+   * The hidden scrollbar occupies no horizontal space.
    */
-  --ccd-composer-trailing-edge: calc(
-    var(--dsh-composer-side-clearance, 16px) + var(--dsh-scrollbar-width, 5px) + 2px);
+  --ccd-composer-trailing-edge: calc(var(--dsh-composer-side-clearance, 16px) + 2px);
 }
 
 html[data-dsh-ccd-style="true"] .ST7X_W_headerBlank {
@@ -1275,4 +1272,36 @@ html[data-dsh-ccd-style="true"] [data-context-injection-body] pre {
   font: inherit;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+
+html[data-dsh-ccd-style="true"] [data-chat-flow-kind="context"]:has([data-context-source]):not(:has([data-context-recall-icon])),
+html[data-dsh-ccd-style="true"] [data-forge-header],
+html[data-dsh-ccd-style="true"] .ST7X_W_header:has(.ccd-conversation-views) .ST7X_W_tabs {
+  display: none;
+}
+
+html[data-dsh-ccd-style="true"] .ST7X_W_headerUtilities > [data-slot] > .ccd-conversation-views {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: auto;
+}
+html[data-dsh-ccd-style="true"] .ST7X_W_headerUtilities > [data-slot] > .ccd-conversation-views:empty {
+  display: none;
+}
+html[data-dsh-ccd-style="true"] .ccd-conversation-views button {
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  padding: 3px 1px;
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+html[data-dsh-ccd-style="true"] .ccd-conversation-views button[aria-pressed="true"] {
+  color: var(--ccd-link);
+  border-bottom-color: currentColor;
+}
+html[data-dsh-ccd-style="true"] [data-conversation-scroll] {
+  scrollbar-width: none;
 }

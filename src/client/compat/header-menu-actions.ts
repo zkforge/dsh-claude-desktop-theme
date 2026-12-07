@@ -2,8 +2,21 @@ import type { Context } from '@deepseek-ai/cordis';
 import type {} from '@deepseek-ai/dsh-api-session-controller/client';
 import type {} from '@deepseek-ai/dsh-client-ui-workspace/client';
 
+type HeaderTarget = { kind: 'sessionHeader'; value: { sessionId: string } };
+
+export interface HeaderContextMenus {
+  open(target: HeaderTarget, point: { x: number; y: number }): void;
+  close(): void;
+  active: { getSnapshot(): unknown; subscribe(listener: () => void): () => void };
+  register(provider: {
+    id: string; target: 'sessionHeader'; order: number;
+    resolve(value: HeaderTarget['value']): { id: string; label: string; run(): void | Promise<void> }[];
+  }): () => void;
+}
+
 /** Only host-authoritative identity and mutations cross into the menu renderer. */
 export interface HeaderMenuActions {
+  connectMenu?(use: (menus: HeaderContextMenus) => () => void): () => void;
   read(id: string): { title: string; cwd: string | undefined } | null;
   rename(id: string, title: string): Promise<void>;
   fork(id: string): Promise<void>;
@@ -17,6 +30,11 @@ export interface HeaderMenuActions {
 export function headerMenuActions(ctx: Context): HeaderMenuActions {
   type SessionId = Parameters<typeof ctx.uiWorkspace.forkSession>[0];
   return {
+    connectMenu(use) {
+      const registration = ctx.inject(['contextMenus'], child =>
+        use((child as Context & { contextMenus: HeaderContextMenus }).contextMenus));
+      return () => { void registration.dispose(); };
+    },
     read(id) {
       const session = ctx.sessions.list.getSnapshot().byId[id as SessionId];
       return session === undefined ? null : { title: session.displayTitle, cwd: session.cwd };

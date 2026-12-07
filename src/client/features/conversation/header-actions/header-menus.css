@@ -246,3 +246,7 @@ html[data-dsh-ccd-style="true"] [data-ccd-header-menu] [data-ccd-header-row-icon
   width: 16px;
   height: 16px;
 }
+
+html[data-dsh-ccd-style="true"] .ST7X_W_header:has([data-ccd-merged-session-menu]) .ST7X_W_headerMenuButton {
+  display: none;
+}

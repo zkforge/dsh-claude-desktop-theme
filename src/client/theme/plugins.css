@@ -426,6 +426,22 @@ html[data-dsh-ccd-style="true"] :is([data-ccd-plugin-part="manager-cardEnd"], [d
   flex-shrink: 0;
   min-width: 0;
 }
+html[data-dsh-ccd-style="true"] .ccd-plugin-list-heading > :last-child {
+  text-align: center;
+}
+html[data-dsh-ccd-style="true"] :is([data-ccd-plugin-part="manager-cardEnd"], [data-ccd-plugin-part="market-cardEnd"]) {
+  justify-self: center;
+}
+/* Keep the switch centred even while the host shows its progress indicator. */
+html[data-dsh-ccd-style="true"] [data-ccd-plugin-part="manager-cardEnd"] [data-ccd-plugin-part="manager-bundleToggle"] {
+  position: relative;
+}
+html[data-dsh-ccd-style="true"] [data-ccd-plugin-part="manager-cardEnd"] [data-ccd-plugin-part="manager-toggleProgress"] {
+  position: absolute;
+  inset-inline-end: calc(100% + 6px);
+  top: 50%;
+  transform: translateY(-50%);
+}
 /* Distinguish the install action from the completed installation state. */
 html[data-dsh-ccd-style="true"] [data-ccd-plugin-part="market-cardEnd"] button {
   min-height: var(--ccd-management-control-height);

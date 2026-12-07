@@ -22,123 +22,321 @@
  * and their behaviour; this sheet only states them.
  */
 
-/* The card's header line. The reference's strip is 32px tall with its first box
-   (the tab's 24px mark) 4px from the card's top and left edges. The host's
-   inline-start variable is what keeps the strip clear of the macOS traffic
-   lights in the full-screen state, so the reference's 4px is taken out of it
-   rather than stated over it. */
+/* Single-card tabbed strip: pill tabs matching our browser tab bar, add-tab (+)
+   beside them, split button hidden, and compact fullscreen / close chrome on
+   the trailing edge. */
 html[data-dsh-ccd-style="true"] [data-sidebar-right-panel] [data-dockkit-strip] {
   box-sizing: border-box;
-  height: var(--ccd-right-panel-strip-height);
-  padding-block: 4px;
-  padding-inline: calc(var(--dsh-dockkit-strip-inline-start, 10px) - 6px) 8px;
+  height: 36px;
+  gap: 4px;
+  padding-block: 3px;
+  padding-inline: calc(var(--dsh-dockkit-strip-inline-start, 10px) - 2px) 8px;
+  border-bottom: 1px solid var(--ccd-border-soft);
 }
 
-/* The panel's tabs are the card's title, not chips on a filled rail: the host
-   paints the active tab with its own tag token and pads the chip 10px, while
-   the reference draws the title straight on the card with its mark leading the
-   row, its own ink one step under this palette's body text. Hover keeps a fill
-   so the chip still answers the pointer. */
+html[data-dsh-ccd-style="true"] [data-sidebar-right-panel] [data-dockkit-strip-tabs] {
+  gap: 0;
+  padding: 2px 1px 3px;
+}
+
 html[data-dsh-ccd-style="true"] [data-sidebar-right-panel] [data-dockkit-tab] {
-  background: none;
-  padding-inline: 0;
+  box-sizing: border-box;
+  flex: 0 0 auto;
+  /* Four CJK characters plus icon (14), close (18), gaps (5 + 4),
+     horizontal padding (13) and border (2). */
+  width: calc(4em + 56px);
+  max-width: none;
+  min-width: 0;
+  height: 28px;
+  padding: 0 5px 0 8px;
+  gap: 4px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
   color: var(--ccd-right-panel-tab-ink);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 18px;
 }
 
 html[data-dsh-ccd-style="true"] [data-sidebar-right-panel] [data-dockkit-tab]:hover {
-  background: var(--ccd-hover);
+  background: var(--ccd-file-tab-hover);
 }
 
-/* The mark the reference puts before a tab's title: a 24px tinted square with
-   the tab's own glyph in it, which the other tabs in this panel keep — those
-   draw one ink over their own artwork. */
-html[data-dsh-ccd-style="true"] [data-sidebar-right-panel] [data-dockkit-tab-title] > svg {
-  box-sizing: border-box;
-  width: var(--ccd-right-panel-glyph-size);
-  height: var(--ccd-right-panel-glyph-size);
-  padding: 4px;
-  border-radius: var(--ccd-chip-radius);
-  background: var(--ccd-right-panel-glyph-bg);
-  color: var(--ccd-accent);
-}
-
-/* The Files tab's square is the same one, but its artwork is a three-row list
-   in the reference's deeper blue — and the host's own glyph, a folder in its
-   category colours, cannot be that mark, because a mask over it would clip the
-   square with the glyph. So its seat is taken by a plugin node
-   (`compat/files-pane.ts` marks the tab and inserts it): the square is that
-   node's background and the ink a masked pseudo-element. */
-html[data-dsh-ccd-style="true"] :is([data-sidebar-right-panel], [data-files-page]) [data-ccd-files-tab] [data-dockkit-tab-title] svg {
-  display: none;
-}
-
-html[data-dsh-ccd-style="true"] :is([data-sidebar-right-panel], [data-files-page]) [data-ccd-files-mark] {
-  box-sizing: border-box;
-  flex: none;
-  width: var(--ccd-right-panel-glyph-size);
-  height: var(--ccd-right-panel-glyph-size);
-  border-radius: var(--ccd-chip-radius);
-  background: var(--ccd-right-panel-glyph-bg);
-}
-
-html[data-dsh-ccd-style="true"] :is([data-sidebar-right-panel], [data-files-page]) [data-ccd-files-mark]::before {
-  content: "";
-  display: block;
-  width: var(--ccd-right-panel-glyph-size);
-  height: var(--ccd-right-panel-glyph-size);
-  color: var(--ccd-files-chip-ink);
-  background-color: currentColor;
-  mask: var(--ccd-icon-files-list) center / var(--ccd-right-panel-glyph-size) var(--ccd-right-panel-glyph-size) no-repeat;
-}
-
-html[data-dsh-ccd-style="true"] :is([data-sidebar-right-panel], [data-files-page]) [data-ccd-files-switch][aria-expanded="false"] {
-  background: transparent;
-}
-
-html[data-dsh-ccd-style="true"] :is([data-sidebar-right-panel], [data-files-page]) [data-ccd-files-switch][aria-expanded="false"]::before {
-  color: var(--ccd-right-panel-tab-ink);
-}
-
-/* The strip's controls: the reference draws five 26px seats that touch, each
-   with about 12px of ink in it, so the host's own boxes shrink to that pitch —
-   the split control, the fullscreen / collapse chrome and the add-tab control
-   the pane's own strip draws. The ink is the pane's near-black rather than the
-   host's secondary grey, and the hover step stays this palette's. */
-html[data-dsh-ccd-style="true"] [data-sidebar-right-panel] [data-dockkit-strip] {
-  gap: 0;
-}
-
-html[data-dsh-ccd-style="true"] [data-sidebar-right-panel] [data-dockkit-strip-chrome] {
-  gap: 0;
-  margin-left: 0;
-}
-
-html[data-dsh-ccd-style="true"] [data-sidebar-right-panel] [data-dockkit-strip] [data-dockkit-split-button],
-html[data-dsh-ccd-style="true"] [data-sidebar-right-panel] [data-dockkit-strip] [data-dockkit-add-tab],
-html[data-dsh-ccd-style="true"] [data-sidebar-right-panel] [data-dockkit-strip] [data-dockkit-strip-chrome] button {
-  width: 26px;
-  height: 26px;
+html[data-dsh-ccd-style="true"] [data-sidebar-right-panel] [data-dockkit-tab][aria-selected="true"] {
+  background: var(--ccd-card);
+  border-color: var(--ccd-right-panel-border);
+  box-shadow: var(--ccd-shadow-segment);
   color: var(--ccd-files-ink);
 }
 
-html[data-dsh-ccd-style="true"] [data-sidebar-right-panel] [data-dockkit-strip] [data-dockkit-split-button] svg,
+/* The dock fades the title on hover to make room for an overlaid close
+   control. Give the control its own space and fade only actual overflow. */
+html[data-dsh-ccd-style="true"] [data-sidebar-right-panel] [data-dockkit-tab] [data-dockkit-tab-title] {
+  flex: 1 1 auto;
+  gap: 5px;
+  mask-image: none;
+}
+
+html[data-dsh-ccd-style="true"] [data-sidebar-right-panel] [data-dockkit-tab] [data-dockkit-tab-title][data-dockkit-tab-clipped] {
+  mask-image: linear-gradient(to right, black calc(100% - 6px), transparent);
+}
+
+html[data-dsh-ccd-style="true"] [data-sidebar-right-panel] [data-dockkit-tab-title] > svg {
+  box-sizing: border-box;
+  flex: none;
+  width: 14px;
+  height: 14px;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  color: currentColor;
+  opacity: 0.72;
+}
+
+/* FilesTitle also renders on restored, inactive tabs before the tree mounts. */
+html[data-dsh-ccd-style="true"] [data-sidebar-right-panel]
+  :is([data-ccd-files-tab], [data-ccd-files-tab-kind]) [data-dockkit-tab-title]::before {
+  content: "";
+  flex: 0 0 14px;
+  height: 14px;
+  background: currentColor;
+  mask: var(--ccd-icon-folder) center / contain no-repeat;
+}
+
+html[data-dsh-ccd-style="true"] [data-sidebar-right-panel]
+  :is([data-ccd-files-tab], [data-ccd-files-tab-kind]) [data-dockkit-tab-title] svg {
+  display: none;
+}
+
+html[data-dsh-ccd-style="true"] [data-sidebar-right-panel] [data-dockkit-tab-close] {
+  position: static;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: inherit;
+}
+
+html[data-dsh-ccd-style="true"] [data-sidebar-right-panel] [data-dockkit-tab-close]:hover {
+  background: var(--ccd-file-close-hover);
+}
+
+html[data-dsh-ccd-style="true"] [data-sidebar-right-panel] [data-dockkit-tab-close]:active:hover {
+  background: var(--ccd-file-close-pressed);
+}
+
+html[data-dsh-ccd-style="true"] [data-sidebar-right-panel] [data-dockkit-tab-close] svg {
+  width: 10px;
+  height: 10px;
+}
+
+html[data-dsh-ccd-style="true"] [data-sidebar-right-panel] [data-dockkit-tab] [data-ccd-files-mark] {
+  display: none;
+}
+
+html[data-dsh-ccd-style="true"] [data-sidebar-right-panel] [data-dockkit-split-control] {
+  display: none;
+}
+
+html[data-dsh-ccd-style="true"] [data-sidebar-right-panel] [data-dockkit-strip-chrome] {
+  gap: 2px;
+  margin-left: 0;
+}
+
+html[data-dsh-ccd-style="true"] [data-sidebar-right-panel] [data-dockkit-strip] [data-dockkit-add-tab],
+html[data-dsh-ccd-style="true"] [data-sidebar-right-panel] [data-dockkit-strip] [data-dockkit-strip-chrome] button {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  color: var(--ccd-files-ink);
+}
+
 html[data-dsh-ccd-style="true"] [data-sidebar-right-panel] [data-dockkit-strip] [data-dockkit-add-tab] svg,
 html[data-dsh-ccd-style="true"] [data-sidebar-right-panel] [data-dockkit-strip] [data-dockkit-strip-chrome] button svg {
   width: 14px;
   height: 14px;
 }
 
-/* The strip's own controls answer with this palette's hover step, as the
-   Composer's row controls do, instead of the host's blue-grey one. */
 html[data-dsh-ccd-style="true"] [data-sidebar-right-panel] [data-dockkit-strip] button:hover {
   background: var(--ccd-hover);
 }
 
+/* Add-tab (+) dropdown menu card: matches our theme's popover menus. */
+html[data-dsh-ccd-style="true"] [data-ccd-right-add-menu] {
+  position: fixed;
+  inset: auto;
+  z-index: 1200;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 196px;
+  max-width: min(260px, calc(100vw - 16px));
+  margin: 0;
+  padding: 6px;
+  border: 1px solid var(--ccd-border);
+  border-radius: 12px;
+  background: var(--ccd-card);
+  color: var(--ccd-text);
+  box-shadow: var(--ccd-effort-shadow);
+  font: 13px/1.4 var(--ccd-font-ui);
+}
+
+html[data-dsh-ccd-style="true"] [data-ccd-right-add-menu]::backdrop {
+  background: transparent;
+  pointer-events: none;
+}
+
+html[data-dsh-ccd-style="true"] [data-ccd-right-add-menu] [role="menuitem"] {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 28px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ccd-text-strong);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+html[data-dsh-ccd-style="true"] [data-ccd-right-add-menu] [role="menuitem"]:hover,
+html[data-dsh-ccd-style="true"] [data-ccd-right-add-menu] [role="menuitem"]:focus-visible {
+  background: var(--ccd-hover);
+  outline: none;
+}
+
+html[data-dsh-ccd-style="true"] [data-ccd-right-add-icon] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--ccd-text-secondary);
+}
+
+html[data-dsh-ccd-style="true"] [data-ccd-right-add-icon] svg {
+  width: 14px;
+  height: 14px;
+}
+
+html[data-dsh-ccd-style="true"] [data-ccd-right-add-label] {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* New-tab guide page: minimal centered action list with uniform width, icon
+   alignment, no descriptions, and right-aligned shortcuts. Covers standard
+   guide entries, Terminal's custom wrapper card, and the More menu anchor. */
+html[data-dsh-ccd-style="true"] [data-sidebar-right-panel] [data-sidebar-right-guide] {
+  gap: 4px;
+  padding: 24px;
+}
+
+html[data-dsh-ccd-style="true"] [data-sidebar-right-panel] [data-sidebar-right-guide] > span[aria-hidden="true"]:first-child {
+  display: none;
+}
+
+html[data-dsh-ccd-style="true"] [data-sidebar-right-panel] [data-sidebar-right-guide] > * {
+  width: 260px;
+  max-width: 100%;
+}
+
+html[data-dsh-ccd-style="true"] [data-sidebar-right-panel] [data-sidebar-right-guide] [data-sidebar-right-guide-entry],
+html[data-dsh-ccd-style="true"] [data-sidebar-right-panel] [data-sidebar-right-guide] > span > button {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 36px;
+  padding: 6px 10px;
+  gap: 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ccd-text-strong);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+}
+
+html[data-dsh-ccd-style="true"] [data-sidebar-right-panel] [data-sidebar-right-guide] [data-sidebar-right-guide-entry]:hover,
+html[data-dsh-ccd-style="true"] [data-sidebar-right-panel] [data-sidebar-right-guide] > span > button:hover {
+  background: var(--ccd-hover);
+}
+
+/* Terminal's custom guide entry uses a full-bleed background button + compact
+   chevron trigger inside its wrapper; keep both unpadded and transparent. */
+html[data-dsh-ccd-style="true"] [data-sidebar-right-panel] [data-sidebar-right-guide] [data-sidebar-right-guide-entry="terminal"] > button:first-child {
+  background: transparent;
+}
+
+html[data-dsh-ccd-style="true"] [data-sidebar-right-panel] [data-sidebar-right-guide] [data-sidebar-right-guide-entry="terminal"] button[aria-haspopup="menu"] {
+  width: 20px;
+  height: 20px;
+  min-height: 0;
+  padding: 0;
+  border-radius: 4px;
+}
+
+html[data-dsh-ccd-style="true"] [data-sidebar-right-panel] [data-sidebar-right-guide] [data-sidebar-right-guide-entry] > span:first-child,
+html[data-dsh-ccd-style="true"] [data-sidebar-right-panel] [data-sidebar-right-guide] [data-sidebar-right-guide-entry="terminal"] > span:first-of-type,
+html[data-dsh-ccd-style="true"] [data-sidebar-right-panel] [data-sidebar-right-guide] > span > button > span:first-child {
+  width: 18px;
+  height: 18px;
+  color: var(--ccd-text-strong);
+}
+
+html[data-dsh-ccd-style="true"] [data-sidebar-right-panel] [data-sidebar-right-guide] [data-sidebar-right-guide-entry] > span:first-child svg,
+html[data-dsh-ccd-style="true"] [data-sidebar-right-panel] [data-sidebar-right-guide] [data-sidebar-right-guide-entry="terminal"] > span:first-of-type svg,
+html[data-dsh-ccd-style="true"] [data-sidebar-right-panel] [data-sidebar-right-guide] > span > button > span:first-child svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* The terminal title sits one level deeper beside its shell picker. */
+html[data-dsh-ccd-style="true"] [data-sidebar-right-guide]
+  :is([data-sidebar-right-guide-entry], button[aria-haspopup="menu"]) > span:nth-of-type(2) {
+  margin: 0;
+  text-align: start;
+}
+html[data-dsh-ccd-style="true"] [data-sidebar-right-guide]
+  :is([data-sidebar-right-guide-entry], button[aria-haspopup="menu"]) > span:nth-of-type(2) > span:first-child,
+html[data-dsh-ccd-style="true"] [data-sidebar-right-guide]
+  [data-sidebar-right-guide-entry="terminal"] > span:nth-of-type(2) > span:first-child > span:first-child {
+  color: var(--ccd-text);
+  font: 400 14px/20px var(--ccd-font-ui);
+}
+html[data-dsh-ccd-style="true"] [data-sidebar-right-guide] [data-sidebar-right-guide-entry]
+  > span:nth-of-type(2) > span:nth-child(2) {
+  display: none;
+}
+html[data-dsh-ccd-style="true"] [data-sidebar-right-guide] [data-sidebar-right-guide-entry]
+  > span:nth-of-type(2) ~ :last-child {
+  margin-left: auto;
+  color: var(--ccd-text-muted);
+  font-size: 12px;
+}
+
 /* The hairline between two columns. The reference draws it from under the
-   header line down (its first pixel at the card's 32px strip), one step softer
+   header line down (its first pixel at the card's 36px strip), one step softer
    than the card's own outline. */
 html[data-dsh-ccd-style="true"] [data-sidebar-right-panel] [data-dockkit-divider]::before {
-  top: var(--ccd-right-panel-strip-height);
+  top: 36px;
   background: var(--ccd-border);
 }
 
@@ -1399,4 +1597,67 @@ html[data-dsh-ccd-style="true"] [data-changes-review] [data-open-path-more]::bef
 
 html[data-dsh-ccd-style="true"] [data-changes-review] :is([data-review-tool], [data-open-path] button):is(:hover, :focus-visible):not(:disabled) {
   background: var(--ccd-hover);
+}
+
+/* A lone Start tab repeats the guide it already displays. */
+html[data-dsh-ccd-style="true"] [data-dockkit-pane]:has([data-sidebar-right-guide])
+  [data-dockkit-strip-tabs]:not(:has([data-dockkit-tab] ~ [data-dockkit-tab])) [data-dockkit-tab] {
+  display: none;
+}
+
+html[data-dsh-ccd-style="true"] [data-sidebar-right-guide] {
+  --ccd-guide-icon: var(--ccd-icon-file);
+}
+[data-sidebar-right-guide-entry="files"] { --ccd-guide-icon: var(--ccd-icon-folder); }
+[data-sidebar-right-guide-entry="terminal"] { --ccd-guide-icon: var(--ccd-icon-terminal); }
+[data-sidebar-right-guide-entry="browser"] { --ccd-guide-icon: var(--ccd-icon-browser); }
+[data-sidebar-right-guide-entry="forge"],
+[data-sidebar-right-guide-entry*="review"],
+[data-sidebar-right-guide-entry*="change"] { --ccd-guide-icon: var(--ccd-icon-branch); }
+html[data-dsh-ccd-style="true"] [data-sidebar-right-guide] > span > button {
+  --ccd-guide-icon: var(--ccd-icon-more);
+}
+html[data-dsh-ccd-style="true"] [data-sidebar-right-panel] [data-sidebar-right-guide]
+  :is([data-sidebar-right-guide-entry], button[aria-haspopup="menu"]:has(> span + span)) {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding-inline: 10px;
+  gap: 10px;
+}
+html[data-dsh-ccd-style="true"] [data-sidebar-right-panel] [data-sidebar-right-guide]
+  :is([data-sidebar-right-guide-entry], button[aria-haspopup="menu"]) > span:first-of-type {
+  flex: 0 0 18px;
+  height: 18px;
+  margin: 0;
+  background: var(--ccd-text-secondary);
+  mask: var(--ccd-guide-icon) center / 16px 16px no-repeat;
+}
+html[data-dsh-ccd-style="true"] [data-sidebar-right-guide]
+  :is([data-sidebar-right-guide-entry], button[aria-haspopup="menu"]) > span:first-of-type svg {
+  visibility: hidden;
+}
+
+/* Replace only the artwork on the native buttons, including the opener
+   in the conversation header when the dock is collapsed. */
+html[data-dsh-ccd-style="true"] :is([data-sidebar-right-mode], [data-sidebar-right-toggle], [data-sidebar-right-expand]) > svg {
+  display: none;
+}
+html[data-dsh-ccd-style="true"] :is([data-sidebar-right-mode], [data-sidebar-right-toggle], [data-sidebar-right-expand])::before {
+  content: "";
+  display: block;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  background: currentColor;
+  mask: var(--ccd-right-control-icon) center / contain no-repeat;
+}
+html[data-dsh-ccd-style="true"] :is([data-sidebar-right-toggle], [data-sidebar-right-expand]) {
+  --ccd-right-control-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.35' stroke-linecap='round'%3E%3Crect x='1.5' y='2' width='13' height='12' rx='2'/%3E%3Cpath d='M11.5 6v4'/%3E%3C/svg%3E");
+}
+html[data-dsh-ccd-style="true"] [data-sidebar-right-mode="fullscreen"] {
+  --ccd-right-control-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.35' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9.5 6.5 14 2m-4 0h4v4M6.5 9.5 2 14m0-4v4h4'/%3E%3C/svg%3E");
+}
+html[data-dsh-ccd-style="true"] [data-sidebar-right-mode="push"] {
+  --ccd-right-control-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.35' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m14 2-4.5 4.5m0-4v4h4M2 14l4.5-4.5m-4 0h4v4'/%3E%3C/svg%3E");
 }

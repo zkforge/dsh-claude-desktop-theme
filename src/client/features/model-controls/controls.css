@@ -17,7 +17,7 @@ html[data-dsh-ccd-style="true"] .ccd-model-controls { display: flex; align-items
  * mounted without tokens.css still draws a chip rather than collapsing the
  * control to its text.
  */
-.ccd-model-trigger { display: inline-flex; flex: 1 1 auto; align-items: center; justify-content: center; gap: 6px; min-width: 0; overflow: hidden; height: var(--ccd-chip-height, 20px); padding: 0 var(--ccd-chip-padding-inline, 7px); border: 0; border-radius: var(--ccd-chip-radius, 6px); background: transparent; color: var(--ccd-text-strong); font: inherit; font-size: 12px; cursor: pointer; white-space: nowrap; }
+.ccd-model-trigger { box-sizing: border-box; display: inline-flex; flex: 1 1 auto; align-items: center; justify-content: center; gap: 6px; min-width: 0; overflow: hidden; height: var(--ccd-chip-height, 20px); padding: 0 var(--ccd-chip-padding-inline, 7px); border: 0; border-radius: var(--ccd-chip-radius, 6px); background: transparent; color: var(--ccd-text-strong); font: inherit; font-size: 12px; cursor: pointer; white-space: nowrap; }
 .ccd-model-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 /*
  * The effort is the name's quiet companion in the same chip: secondary ink, and
@@ -29,7 +29,7 @@ html[data-dsh-ccd-style="true"] .ccd-model-controls { display: flex; align-items
  * The split layout (view.splitModelControls) puts the effort in a chip of its
  * own beside the name, the same chip box, never shrinking, opening the slider.
  */
-.ccd-effort-trigger { display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center; height: var(--ccd-chip-height, 20px); padding: 0 var(--ccd-chip-padding-inline, 7px); border: 0; border-radius: var(--ccd-chip-radius, 6px); background: transparent; font: inherit; font-size: 12px; cursor: pointer; white-space: nowrap; }
+.ccd-effort-trigger { box-sizing: border-box; display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center; height: var(--ccd-chip-height, 20px); padding: 0 var(--ccd-chip-padding-inline, 7px); border: 0; border-radius: var(--ccd-chip-radius, 6px); background: transparent; font: inherit; font-size: 12px; cursor: pointer; white-space: nowrap; }
 .ccd-effort-trigger [data-peak] { color: var(--ccd-effort-color-1); }
 .ccd-model-trigger:hover, .ccd-model-trigger[aria-expanded="true"], .ccd-effort-trigger:hover, .ccd-effort-trigger[aria-expanded="true"] { background: var(--ccd-hover); }
 .ccd-model-trigger:disabled, .ccd-effort-trigger:disabled { opacity: .55; cursor: default; }

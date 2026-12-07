@@ -15,6 +15,10 @@ test('header menus skip transcript churn and still follow catalog changes and he
     return {
       isConnected: true, textContent: '', innerHTML: '', title: '', type: '',
       setAttribute(name: string, value: string) { attributes.set(name, value); },
+      toggleAttribute(name: string, force: boolean) {
+        if (force) attributes.set(name, ''); else attributes.delete(name);
+        return force;
+      },
       removeAttribute(name: string) { attributes.delete(name); },
       hasAttribute: (name: string) => attributes.has(name),
       addEventListener() {}, removeEventListener() {},

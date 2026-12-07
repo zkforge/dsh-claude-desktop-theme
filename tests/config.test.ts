@@ -156,13 +156,3 @@ test('legacy window-frame flags are ignored after merging base styles into the t
   assert.equal(config.features.sidebar, true);
   assert.equal(config.features['right-panel'], true);
 });
-
-test('interface motion follows the system by default and accepts all three choices', () => {
-  assert.equal(resolveConfig().view.interfaceMotion, 'system');
-  assert.equal(adoptConfig({ view: { interfaceMotion: true } }).view.interfaceMotion, 'system');
-  assert.throws(() => resolveConfig({ view: { interfaceMotion: true } }), /view.interfaceMotion/);
-  for (const interfaceMotion of ['system', 'on', 'off']) {
-    assert.equal(resolveConfig({ view: { interfaceMotion } }).view.interfaceMotion, interfaceMotion);
-    assert.equal(adoptConfig({ view: { interfaceMotion } }).view.interfaceMotion, interfaceMotion);
-  }
-});

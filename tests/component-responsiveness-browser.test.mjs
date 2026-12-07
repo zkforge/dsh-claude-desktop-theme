@@ -30,8 +30,14 @@ const bundle = await build({ stdin: { resolveDir: root, loader: 'tsx', contents:
   import {mountSchedulePage} from './src/client/compat/schedule-page.ts';
   import {mountScheduleDetail} from './src/client/compat/schedule-detail.ts';
   import {mountScheduleCardMenus} from './src/client/compat/schedule-card-menu.ts';
+  import {mountSettingsSectionIcon} from './src/client/compat/settings-section.ts';
   let app, release;
   window.errors=[];
+  window.mountSettingsIcon = () => {
+    const stop = mountSettingsSectionIcon(document, ['Claude 主题', 'Claude Theme']);
+    const previous = release;
+    release = () => { stop(); previous?.(); };
+  };
   const listeners=new Set();
   let config=adoptConfig({enabled:true}), snapshot={status:'ready',revision:0,value:config};
   const form={getSnapshot:()=>snapshot,subscribe:l=>{listeners.add(l);return()=>listeners.delete(l);},
@@ -151,6 +157,36 @@ test('settings mounts, saves switches, opens choice/font/colour controls and cle
   await page.evaluate("measure('settings:font',()=>document.querySelector('#ccd-settings-font-uiLatin').click(),()=>!!document.querySelector('.ccd-settings-font-menu'))");
   await page.evaluate("document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))");
   await page.evaluate("measure('settings:colour',()=>document.querySelector('.ccd-settings-colour-swatch').click(),()=>!!document.querySelector('.ccd-settings-colour-menu'))");
+  const iconState = await page.evaluate(`(() => {
+    const dialog = document.createElement('div');
+    dialog.setAttribute('role', 'dialog');
+    dialog.setAttribute('data-shortcut-modal', 'settings');
+    dialog.innerHTML = '<nav>'
+      + '<button id="wrapped"><span class="navIcon" aria-hidden="true"><svg width="16" height="16"></svg></span><span>Claude 主题</span></button>'
+      + '<button id="direct"><svg width="16" height="16"></svg><span>Claude Theme</span></button>'
+      + '<button id="other"><span class="navIcon" aria-hidden="true"><svg width="16" height="16"></svg></span><span>插件市场</span></button>'
+      + '</nav>';
+    document.body.append(dialog);
+    window.mountSettingsIcon();
+    const state = {
+      wrappedAttr: dialog.querySelector('#wrapped').hasAttribute('data-ccd-settings-icon'),
+      wrappedHost: getComputedStyle(dialog.querySelector('#wrapped > span')).display,
+      wrappedPseudo: getComputedStyle(dialog.querySelector('#wrapped'), '::before').display,
+      directHost: getComputedStyle(dialog.querySelector('#direct > svg')).display,
+      otherAttr: dialog.querySelector('#other').hasAttribute('data-ccd-settings-icon'),
+      otherHost: getComputedStyle(dialog.querySelector('#other > span')).display,
+    };
+    dialog.remove();
+    return state;
+  })()`);
+  assert.deepEqual(iconState, {
+    wrappedAttr: true,
+    wrappedHost: 'none',
+    wrappedPseudo: 'block',
+    directHost: 'none',
+    otherAttr: false,
+    otherHost: 'inline',
+  });
 }));
 
 test('effort opens, responds to keyboard choice, draws ultra and cancels animation', options, async () => fixture(async page => {

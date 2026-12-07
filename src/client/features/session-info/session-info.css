@@ -83,6 +83,7 @@ html[data-dsh-ccd-style="true"] [data-conversation-content][data-ccd-session-inf
   gap: 12px;
   overflow: auto;
   scrollbar-width: thin;
+  scrollbar-gutter: stable;
   pointer-events: auto;
   color: var(--ccd-text);
   font: 13px/22px var(--ccd-font-ui);

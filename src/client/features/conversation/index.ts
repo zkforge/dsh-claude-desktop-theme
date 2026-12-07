@@ -8,6 +8,7 @@ import { mountReplySignature } from '../../compat/reply-signature.ts';
 import { probeHost } from '../../compat/host-dom.ts';
 import conversationCss from './conversation.css';
 import processExpandedCss from './process-expanded.css';
+import { mountViewTabs } from './header-actions/ViewTabs.tsx';
 import { mountHeaderVisibility } from './header-actions/visibility.ts';
 
 /**
@@ -47,6 +48,7 @@ export const conversationFeature: ImplementedFeature = {
         error => environment.logger.error('conversation: process expansion failed', error),
       ));
     }
+    scope.add(mountViewTabs(environment.host.slots, environment.config.view));
     mountHeaderVisibility(environment.host.slots, environment.config.view, scope);
     scope.add(mountConversationFade(
       document,

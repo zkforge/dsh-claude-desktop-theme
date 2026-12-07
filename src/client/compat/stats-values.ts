@@ -56,6 +56,17 @@ export function mountComposerStats(
      re-renders can both replace them. */
   let row: HTMLElement | null = null;
   let pills: readonly HTMLElement[] = [];
+  let sizes: ResizeObserver | undefined;
+  let observed: readonly HTMLElement[] = [];
+
+  const watchSizes = (targets: readonly (HTMLElement | null)[]): void => {
+    if (sizes === undefined) return;
+    const next = targets.filter((node): node is HTMLElement => node !== null);
+    if (next.length === observed.length && next.every((node, index) => node === observed[index])) return;
+    sizes.disconnect();
+    for (const node of next) sizes.observe(node);
+    observed = next;
+  };
 
   const sync = () => {
     pills = readouts ? [...document.querySelectorAll<HTMLElement>(host.statsPill)] : [];
@@ -84,12 +95,14 @@ export function mountComposerStats(
     if (nextRoot !== null) root = nextRoot;
     const nextTrailing = document.querySelector<HTMLElement>(`${host.composerRow} ${host.composerTrailing}`);
     if (nextTrailing !== null) trailing = nextTrailing;
+    const dock = root?.querySelector<HTMLElement>(host.composerDock) ?? null;
+    const tools = row?.querySelector?.<HTMLElement>(host.composerTools) ?? null;
+    watchSizes([row, dock, trailing, tools]);
     if (root !== null && trailing !== null && trailing.isConnected) {
       const width = `${Math.round(trailing.getBoundingClientRect().width)}px`;
       if (root.style.getPropertyValue(TRAILING_WIDTH_PROPERTY) !== width) {
         root.style.setProperty(TRAILING_WIDTH_PROPERTY, width);
       }
-      const dock = root.querySelector<HTMLElement>(host.composerDock);
       const model = trailing.querySelector<HTMLElement>(host.modelSelectTrigger);
       if (row !== null && dock !== null && model !== null) {
         const style = getComputedStyle(row);
@@ -99,8 +112,13 @@ export function mountComposerStats(
         const extras = Math.max(0, trailing.getBoundingClientRect().width - model.getBoundingClientRect().width);
         const dockWidth = dock.getBoundingClientRect().width;
         const dockGap = dockWidth > 0 ? parseFloat(getComputedStyle(root).getPropertyValue(CLUSTER_GAP_PROPERTY)) : 0;
+        const trailingMargin = parseFloat(getComputedStyle(trailing).marginRight) || 0;
+        const hasVisiblePills = readouts && pills.some(pill => (pill.getBoundingClientRect?.().width ?? 0) > 0);
+        const dockReserve = hasVisiblePills
+          ? dockWidth + dockGap + trailingMargin
+          : Math.max(dockWidth + dockGap, trailingMargin);
         const room = Math.max(0, Math.floor(available - leading.reduce((sum, width) => sum + width, 0)
-          - leading.length * parseFloat(style.columnGap) - extras - dockWidth - dockGap));
+          - leading.length * parseFloat(style.columnGap) - extras - dockReserve));
         const maxWidth = `${room}px`;
         if (root.style.getPropertyValue(MODEL_MAX_WIDTH_PROPERTY) !== maxWidth) {
           root.style.setProperty(MODEL_MAX_WIDTH_PROPERTY, maxWidth);
@@ -142,6 +160,7 @@ export function mountComposerStats(
   const state = readouts ? 'on' : 'off';
   const previous = html.getAttribute(STATS_ATTRIBUTE);
   try {
+    if (typeof ResizeObserver === 'function') sizes = new ResizeObserver(schedule);
     observer = new MutationObserver(records => {
       if (relevant(records)) schedule();
     });
@@ -159,6 +178,7 @@ export function mountComposerStats(
     sync();
   } catch (error) {
     frames.cancel();
+    sizes?.disconnect();
     observer?.disconnect();
     window.removeEventListener('resize', schedule);
     report(error);
@@ -167,6 +187,8 @@ export function mountComposerStats(
 
   return () => {
     frames.cancel();
+    sizes?.disconnect();
+    observed = [];
     observer?.disconnect();
     window.removeEventListener('resize', schedule);
     root?.style.removeProperty(TRAILING_WIDTH_PROPERTY);

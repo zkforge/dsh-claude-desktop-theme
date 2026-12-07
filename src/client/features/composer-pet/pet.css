@@ -9,6 +9,11 @@ html[data-dsh-ccd-style="true"] .ccd-pet-blank-seat {
   pointer-events: none;
 }
 
+/* The pet lives outside the conversation column hidden by the fullscreen dock. */
+html[data-dsh-ccd-style="true"] [data-rightbar-fullscreen] .ccd-pet-blank-seat {
+  display: none;
+}
+
 /* The native hero creates a z-index: 1 stacking context, below shell.overlay
  * (20), where the pet lives. Lift the open menu's context above that layer;
  * raising the menu alone cannot escape its hero ancestor. */

@@ -1,7 +1,7 @@
 import z from '@deepseek-ai/schemastery';
 import type { Context } from '@deepseek-ai/cordis';
 import {
-  DEFAULT_APPEARANCE, DEFAULT_FEATURES, DEFAULT_FONTS, DEFAULT_VIEW, DEFAULT_PERSONALIZATION, FONT_NAME_MAX_LENGTH, INTERFACE_MOTION,
+  DEFAULT_APPEARANCE, DEFAULT_FEATURES, DEFAULT_FONTS, DEFAULT_VIEW, DEFAULT_PERSONALIZATION, FONT_NAME_MAX_LENGTH,
 } from '../shared/config.ts';
 import { mountStatistics } from './stats/service.ts';
 import { mountContextBreakdown } from './context/service.ts';
@@ -82,8 +82,6 @@ export const Config = z.object({
     greetingName: z.string().default('').pattern(/^.{0,64}$/u).description('问候语中的称呼（可留空）'),
   }).default({ ...DEFAULT_PERSONALIZATION }).description('个性化').volatile(),
   view: z.object({
-    interfaceMotion: z.union([...INTERFACE_MOTION]).default(DEFAULT_VIEW.interfaceMotion)
-      .description('界面交互动效（跟随系统、开启、关闭）'),
     expandConversationProcess: z.boolean().default(DEFAULT_VIEW.expandConversationProcess)
       .description('过程默认展开；关闭后跟随 DSH 的工作步骤展示与收起时机（默认开启）'),
     showApiBalance: z.boolean().default(DEFAULT_VIEW.showApiBalance)
@@ -94,6 +92,8 @@ export const Config = z.object({
       .description('模型与思考强度分成两个按钮，思考强度使用滑杆（默认关闭）'),
     showSidebarBrand: z.boolean().default(DEFAULT_VIEW.showSidebarBrand)
       .description('显示侧栏 DeepSeek Harness 品牌条目（默认关闭）'),
+    showTrajectoryView: z.boolean().default(DEFAULT_VIEW.showTrajectoryView).description('显示轨迹页'),
+    showStatsView: z.boolean().default(DEFAULT_VIEW.showStatsView).description('显示统计页'),
     showHeaderSubagents: z.boolean().default(DEFAULT_VIEW.showHeaderSubagents)
       .description('显示顶栏子代理入口（仅控制入口显示）'),
     showHeaderTeam: z.boolean().default(DEFAULT_VIEW.showHeaderTeam)

@@ -72,7 +72,7 @@ function strip(id, { tab = true, chrome = false } = {}) {
 <div class="_6nhg2_stripTabs">${tab ? `<div role="tab" aria-selected="true" class="_6nhg2_tab _6nhg2_tabActive" data-dockkit-tab="t${id}"><span class="_6nhg2_tabTitle" data-dockkit-tab-title>${titleIcon}文件</span></div>` : ''}</div>
 <button type="button" class="_6nhg2_addTab" data-dockkit-add-tab="p${id}" aria-label="新建页签">${glyphSvg}</button>
 <div class="_6nhg2_stripFill"></div>
-<span><button type="button" class="_6nhg2_iconButton" data-dockkit-split-button="p${id}" aria-label="拆分面板">${glyphSvg}</button></span>
+<span data-dockkit-split-control><button type="button" class="_6nhg2_iconButton" data-dockkit-split-button="p${id}" aria-label="拆分面板">${glyphSvg}</button></span>
 ${chrome ? `<div class="_6nhg2_stripChrome" data-dockkit-strip-chrome><button type="button" class="irMxjq_iconButton" data-sidebar-right-mode="fullscreen" aria-label="全屏">${glyphSvg}</button><button type="button" class="irMxjq_iconButton" data-sidebar-right-toggle aria-label="收起侧边栏">${glyphSvg}</button></div>` : ''}
 </div></div>`;
 }
@@ -352,11 +352,9 @@ test('the Files pane carries the reference’s filter, tree control, marks and l
       /* --- the tab’s mark --------------------------------------------------- */
       assert.equal(await page.evaluate(`!!document.querySelector('[data-dockkit-tab][data-ccd-files-tab]')`), true,
         'the Files tab is the one marked');
-      const mark = await measure(page, '[data-ccd-files-mark]');
-      const glyph = await measure(page, '[data-ccd-files-mark]', '::before');
-      assert.equal(mark.width, 24, 'the mark is the reference’s 24px square');
-      assert.equal(mark.background, TINT, 'on its own tint');
-      assert.equal(glyph.color, 'rgb(48, 78, 145)', 'with the reference’s deeper blue ink');
+      const glyph = await measure(page, '[data-ccd-files-tab] [data-dockkit-tab-title]', '::before');
+      assert.equal(glyph.computedHeight, '14px');
+      assert.match(glyph.mask, /url\("data:image\/svg\+xml/u);
       assert.equal(await page.evaluate(`getComputedStyle(document.querySelector('[data-dockkit-tab-title] > svg')).display`),
         'none', 'the host’s category-coloured folder gives up the seat');
 
@@ -368,10 +366,10 @@ test('the Files pane carries the reference’s filter, tree control, marks and l
           ink:getComputedStyle(buttons[0]).color,
           split:document.querySelector('[data-dockkit-split-button]').getBoundingClientRect().width};
       })()`);
-      assert.deepEqual(chrome.widths, [26, 26], 'the chrome’s controls are the reference’s 26px seats');
-      assert.equal(chrome.pitch, 26, 'that touch');
+      assert.deepEqual(chrome.widths, [24, 24], 'both controls have the same seat');
+      assert.equal(chrome.pitch, 26, 'with a 2px gap');
       assert.equal(chrome.ink, INK, 'in the pane’s own near-black');
-      assert.equal(chrome.split, 26, 'and the split control joins them');
+      assert.equal(chrome.split, 0, 'the single card omits the split control');
 
       /* --- the empty column ------------------------------------------------ */
       const empty = await measure(page, '[data-ccd-files-empty]');

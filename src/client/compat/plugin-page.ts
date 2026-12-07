@@ -10,7 +10,7 @@ const MANAGER_PARTS = new Set([
   'pageHead', 'pageHeading', 'pageTitle', 'pageIntro', 'toolbar', 'pageTabs',
   'pageTabList', 'installedPanel', 'tabPanel', 'group', 'groupHead', 'groupTitle',
   'cards', 'card', 'cardHead', 'cardIcon', 'cardMain', 'titleRow', 'cardTitle',
-  'cardDesc', 'cardEnd', 'addGroup', 'addPrimary', 'addMore', 'addButton',
+  'cardDesc', 'cardEnd', 'bundleToggle', 'toggleProgress', 'addGroup', 'addPrimary', 'addMore', 'addButton',
   'detail', 'detailTop', 'detailHead', 'detailMain', 'detailActions', 'crumb', 'crumbIcon',
   'detailTitle', 'detailDescription', 'moreHead', 'moreBack', 'groupMore',
 ]);
