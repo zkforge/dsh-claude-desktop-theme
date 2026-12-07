@@ -109,10 +109,10 @@ test('session cards follow data, overlay chat beside tools, reorder and clean up
       assert.equal(await page.evaluate(`getComputedStyle(document.getElementById('chat')).paddingRight`), '316px');
       const railGeometry = await page.evaluate(`(()=>{const rail=document.querySelector('[data-ccd-session-cards]'),card=rail.firstElementChild,scroll=document.querySelector('[data-conversation-scroll]');
         const r=rail.getBoundingClientRect(),c=card.getBoundingClientRect(),s=scroll.getBoundingClientRect(),body=document.getElementById('chat').getBoundingClientRect();
-        return{shadowLeft:c.left-r.left,shadowRight:r.right-c.right,scrollRight:s.right- r.right,edge:body.right-s.right,width:c.width};})()`);
+        return{gutter:rail.offsetWidth-rail.clientWidth,shadowLeft:c.left-r.left,shadowRight:r.right-c.right,scrollRight:s.right- r.right,edge:body.right-s.right,width:c.width};})()`);
       assert.equal(railGeometry.shadowLeft, 10);
-      assert.equal(railGeometry.shadowRight, 10);
-      assert.equal(railGeometry.width, 288, 'shadow clearance does not narrow the card body');
+      assert.equal(railGeometry.shadowRight, 10 + railGeometry.gutter);
+      assert.equal(railGeometry.width, 288 - railGeometry.gutter, 'the rail reserves only padding and the platform scrollbar gutter');
       assert.equal(railGeometry.scrollRight, 6, 'the native chat scrollbar is beyond the cards');
       assert.equal(railGeometry.edge, 2);
       assert.match(await text(), /MCP 工具/);
@@ -120,6 +120,8 @@ test('session cards follow data, overlay chat beside tools, reorder and clean up
       await page.evaluate(`document.querySelector('.ccd-info-group summary').click()`); await pause();
       assert.match(await text(), /docs · search/);
       await page.evaluate(`document.querySelectorAll('.ccd-info-group').forEach(group=>{group.open=true})`); await pause();
+      assert.equal(await page.evaluate(`document.querySelector('[data-ccd-session-cards]').firstElementChild.getBoundingClientRect().width`),
+        railGeometry.width, 'expanding context details preserves card width');
       const links = await page.evaluate(`(()=>{const links=[...document.querySelectorAll('.ccd-info-link')];
         links.forEach(link=>link.click());return {names:links.map(link=>link.textContent),line:getComputedStyle(links.at(-1)).textDecorationLine}})()`);
       const worktree = '/demo/desktop-theme/worktrees/a-very-long-worktree-checkout-directory';
