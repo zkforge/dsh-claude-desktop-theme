@@ -102,10 +102,10 @@ test('model native scrollbar reaches both ends and preserves popup interaction',
       await page.evaluate('new Promise(resolve=>setTimeout(resolve,900))');
       assert.equal(await page.evaluate(`getComputedStyle(document.querySelector('.ccd-model-options'),'::-webkit-scrollbar-thumb').backgroundColor`),
         'rgba(0, 0, 0, 0)', 'thumb hides after the shared idle timeout');
-      await page.evaluate(`document.querySelector('.ccd-model-search').focus()`);
+      await page.evaluate(`document.getElementById('root').focus()`);
       await page.send('Input.dispatchKeyEvent', {type:'keyDown',key:'Escape',code:'Escape'});
       await settle();
-      assert.equal(await isOpen(), false, 'Escape still dismisses the menu');
+      assert.equal(await isOpen(), false, 'Escape dismisses the menu even when the host owns focus');
       await page.evaluate(`document.getElementById('trigger').click()`);
       await settle();
       await page.send('Input.dispatchMouseEvent', {type:'mousePressed',x:20,y:20,button:'left',clickCount:1});

@@ -93,6 +93,10 @@ export function usePopup(anchor: RefObject<HTMLButtonElement>, close: () => void
       if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
       else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
     };
+    // The host may retain keyboard focus in the Composer when the menu opens.
+    const onOutsideKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && !beside && !(event.target as Element).closest?.('[data-ccd-model-surface]')) onKey(event);
+    };
     const observer = new MutationObserver(schedulePlace);
     observer.observe(document.body, { subtree: true, attributes: true, attributeFilter: ['style'] });
     /* A content change resizes the surface; this observer is that
@@ -104,6 +108,7 @@ export function usePopup(anchor: RefObject<HTMLButtonElement>, close: () => void
     const onResize = () => { size.refresh(); schedulePlace(); };
     window.addEventListener('resize', onResize);
     document.addEventListener('pointerdown', onPointer, true);
+    window.addEventListener('keydown', onOutsideKey, true);
     surface.addEventListener('keydown', onKey);
     const autofocus = requestAnimationFrame(() => { if (focusOnOpen) surface.querySelector<HTMLElement>('[data-autofocus]')?.focus(); });
     return () => {
@@ -113,6 +118,7 @@ export function usePopup(anchor: RefObject<HTMLButtonElement>, close: () => void
       observer.disconnect(); resize.disconnect();
       window.removeEventListener('resize', onResize);
       document.removeEventListener('pointerdown', onPointer, true);
+      window.removeEventListener('keydown', onOutsideKey, true);
       surface.removeEventListener('keydown', onKey);
       if (surface.matches(':popover-open')) surface.hidePopover();
     };
