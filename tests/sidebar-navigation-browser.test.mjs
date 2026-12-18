@@ -80,8 +80,29 @@ test('sidebar navigation survives host rerenders, locales and rail mode, then re
           await writeFile(join(root, 'artifacts/sidebar-navigation.png'), Buffer.from(screenshot.data, 'base64'));
         }
 
+        // DSH 0.3.0-rc.4 wraps the panel slot in an icon factory. The Theme
+        // slot also owns a sized span that must not displace the replacement.
+        const themeRow = `<button id="theme" class="_3WPZCG_panelRow" aria-label="主题">
+          <span class="_3WPZCG_panelGlyph">
+            <span data-slot-factory="sidebar.panel.icon" style="display:contents">
+              <span data-slot="sidebar.panellist" style="display:contents">
+                <span data-ccd-theme-glyph style="width:16px;height:16px">${nativeSvg}</span>
+              </span>
+            </span>
+          </span>
+          <span class="_3WPZCG_panelTitle">主题</span>
+        </button>`;
+        await page.evaluate(`document.querySelector('nav').insertAdjacentHTML('beforeend', ${JSON.stringify(aliasHostClasses(themeRow, buildInfo))})`);
+        await settle();
+        const visibleThemeIcons = () => page.evaluate(`[...document.querySelectorAll('#theme svg')]
+          .filter(svg => svg.getClientRects().length).map(svg => !!svg.closest('[data-ccd-nav-glyph]'))`);
+        assert.deepEqual(await visibleThemeIcons(), [true]);
+        assert.equal(await page.evaluate("document.querySelector('[data-ccd-theme-glyph]').getClientRects().length"), 0);
+
         await page.evaluate('window.releaseNavigation()');
         await settle();
+        assert.deepEqual(await visibleThemeIcons(), [false], 'unmount restores the original slot icon');
+        await page.evaluate("document.querySelector('#theme').remove()");
         assert.equal(await page.evaluate(`document.querySelector('#new span span span').textContent`), '新会话');
         assert.equal(await page.evaluate(`document.getElementById('routines').lastElementChild.textContent`), '自动化任务');
         assert.equal(await page.evaluate(`document.querySelectorAll('[data-ccd-nav], [data-ccd-nav-glyph]').length`), 0);

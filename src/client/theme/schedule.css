@@ -6,6 +6,8 @@ html[data-dsh-ccd-style="true"] [data-ccd-schedule] {
 html[data-dsh-ccd-style="true"] [data-ccd-schedule-part="content"] {
   position: relative;
   display: grid;
+  /* DSH 0.3 fills the scrollport. Keep surplus height below the last row. */
+  align-content: start;
   grid-template-columns: minmax(0, 1fr) auto;
   grid-template-rows: auto var(--ccd-management-control-height);
   gap: var(--ccd-management-row-gap) 0;

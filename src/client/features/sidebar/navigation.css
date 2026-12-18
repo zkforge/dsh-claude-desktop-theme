@@ -5,8 +5,8 @@
    around its artwork, so the box goes rather than only the drawing in it:
    left in place it would take half the 16px seat and push this glyph aside. */
 html[data-dsh-ccd-style="true"] [data-ccd-nav="newSession"] ._3WPZCG_newSessionContent > svg,
-html[data-dsh-ccd-style="true"] [data-ccd-nav] ._3WPZCG_panelGlyph > [data-slot="sidebar.panellist"] svg,
-html[data-dsh-ccd-style="true"] [data-ccd-nav] ._3WPZCG_panelGlyph > [data-slot="sidebar.panellist"] [data-ccd-theme-glyph],
+html[data-dsh-ccd-style="true"] [data-ccd-nav] ._3WPZCG_panelGlyph [data-slot="sidebar.panellist"] svg,
+html[data-dsh-ccd-style="true"] [data-ccd-nav] ._3WPZCG_panelGlyph [data-slot="sidebar.panellist"] [data-ccd-theme-glyph],
 html[data-dsh-ccd-style="true"] [data-ccd-nav="more"] ._3WPZCG_panelGlyph > svg {
   display: none;
 }

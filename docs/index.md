@@ -12,6 +12,7 @@
 
 ## 执行计划与待处理事项
 
+- 已完成：[DSH 0.3 定时任务和侧栏显示](exec-plans/completed/2026-12-18-dsh-layout.md)。
 - 已完成：[文档与验证入口整理](exec-plans/completed/2026-12-07-harness.md)。
 - 已完成：[适配 DSH 0.3](exec-plans/completed/2026-12-18-dsh-0.3.md)。
 - 后续事项：[待处理事项](exec-plans/tech-debt.md)。
