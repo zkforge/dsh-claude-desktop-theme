@@ -86,7 +86,7 @@ export function mountClearCommand(ctx: Context, enabled: () => boolean): void {
       key: 'ccdClear', stateVersion: 2, stateSchema: schema,
       init: () => ({ seq: null, turn: 0, lastTurn: 0 }), apply: applyClearEvent,
       wire: { viewSchema: schema, view: state => state },
-    } satisfies ProjectionDefinition<'ccdClear'>;
+    } satisfies ProjectionDefinition<'ccdClear', ClearBoundary>;
     injected.sessionProjections.register(projection);
     const sessions = injected.get('sessions') as unknown as SessionStore;
     injected.commands.register({

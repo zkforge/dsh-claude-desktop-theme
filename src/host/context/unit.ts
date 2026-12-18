@@ -327,8 +327,8 @@ export function readContextView(value: unknown): ContextBreakdownView {
  * field made required, which is the overload a client-visible key registers
  * through.
  */
-type WireUnit = Omit<ProjectionDefinition<typeof CONTEXT_KEY>, 'wire'> & {
-  wire: NonNullable<ProjectionDefinition<typeof CONTEXT_KEY>['wire']>;
+type WireUnit = Omit<ProjectionDefinition<typeof CONTEXT_KEY, ContextState>, 'wire'> & {
+  wire: NonNullable<ProjectionDefinition<typeof CONTEXT_KEY, ContextState>['wire']>;
 };
 
 /**

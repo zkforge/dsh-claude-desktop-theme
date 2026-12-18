@@ -9,11 +9,10 @@ export interface PermissionPlanPort {
 
 /** The pinned host exposes plan independently of sandbox/approval presets. */
 export function permissionPlanPort(ctx: Context): PermissionPlanPort {
-  // commands is an optional host package, absent from the plugin's SDK bundle.
-  const remote = ctx.get('remote' as never) as unknown as {
-    commands: { execute(id: string, line: string, attachments: readonly unknown[]): Promise<{
+  type Commands = {
+    execute(id: string, line: string, attachments: readonly unknown[]): Promise<{
       ok: boolean; error?: { message: string }; value?: { result: { kind: string; text?: string } };
-    }> };
+    }>;
   };
   type PlanState = { active: boolean; pending?: boolean };
   type Face = { getSnapshot(): unknown; subscribe(listener: () => void): () => void };
@@ -32,6 +31,7 @@ export function permissionPlanPort(ctx: Context): PermissionPlanPort {
   };
   return {
     read(id) {
+      if (!ctx.get('remote.commands')) return null;
       currentId = id;
       const face = faceFor(id);
       watchFace(face);
@@ -43,7 +43,9 @@ export function permissionPlanPort(ctx: Context): PermissionPlanPort {
       return plan === undefined ? null : { active: plan.pending ? !plan.active : plan.active };
     },
     async set(id, active) {
-      const result = await remote.commands.execute(id, active ? '/plan' : '/plan off', []);
+      const commands: Commands | undefined = ctx.get('remote.commands');
+      if (!commands) throw new Error('Plan command unavailable');
+      const result = await commands.execute(id, active ? '/plan' : '/plan off', []);
       if (!result.ok) throw new Error(result.error?.message ?? 'Plan command failed');
       if (result.value === undefined || result.value.result.kind !== 'success') {
         throw new Error(result.value?.result.text ?? 'Plan command unavailable');

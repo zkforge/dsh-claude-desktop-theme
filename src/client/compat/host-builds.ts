@@ -11,7 +11,7 @@
  *
  * Module prefixes and shared frontend classes are separate contracts. rc22
  * retains the Windows frame/module prefixes while changing Menu, Modal and
- * MarkdownText hashes and line suffixes. aliasHostSelectors handles both
+ * MarkdownText hashes and line suffixes. aliasHostSelectors handles all
  * verified shared generations independently of frame detection.
  *
  * Keep the authored build stable and register each verified release below.
@@ -274,35 +274,37 @@ export function aliasHostClasses(text: string, build: HostBuild): string {
 }
 
 /** Shared frontend classes read from shipped frontend bundles; independent of frame hashes.
- * Match verified generations, including before a menu or modal mounts. */
+ * DSH 0.3.0-rc.4 (63fc956a) ships ui-primitives per platform. The last two
+ * aliases in each row come from the macOS arm64 and Windows x64 archives.
+ * Match verified generations before a menu or modal mounts. */
 export const SHARED_HOST_CLASSES: Readonly<Record<string, readonly string[]>> = Object.freeze({
-  '_primary_1rv3m_36': ['_primary_1ulci_36'],
-  '_markdown_1ypvv_5': ['_markdown_rve47_5', '_markdown_13jw0_5'],
-  '_fileMention_1ypvv_85': ['_fileMention_rve47_92', '_fileMention_13jw0_92'],
-  '_linkIcon_1ypvv_94': ['_linkIcon_rve47_101', '_linkIcon_13jw0_101'],
-  '_viewport_4ub78_19': ['_viewport_1p5el_19', '_viewport_70kcw_19'],
-  '_footer_4ub78_62': ['_footer_1p5el_67', '_footer_70kcw_158'],
-  '_separator_4ub78_80': ['_separator_1p5el_89', '_separator_70kcw_157'],
-  '_itemWrap_4ub78_90': ['_itemWrap_1p5el_105', '_itemWrap_70kcw_173'],
-  '_item_4ub78_90': ['_item_1p5el_105', '_item_70kcw_173'],
-  '_itemIcon_4ub78_148': ['_itemIcon_1p5el_165', '_itemIcon_70kcw_233'],
-  '_check_4ub78_179': ['_check_1p5el_197', '_check_70kcw_265'],
-  '_itemLabel_4ub78_190': ['_itemLabel_1p5el_208', '_itemLabel_70kcw_276'],
-  '_danger_4ub78_226': ['_danger_1p5el_250', '_danger_70kcw_318'],
-  '_mask_o6lrb_18': ['_mask_14mp3_18', '_mask_1ytzq_18'],
-  '_dialog_o6lrb_33': ['_dialog_14mp3_33', '_dialog_1ytzq_33'],
-  '_header_o6lrb_71': ['_header_14mp3_71', '_header_1ytzq_71'],
-  '_title_o6lrb_79': ['_title_14mp3_79', '_title_1ytzq_79'],
-  '_close_o6lrb_87': ['_close_14mp3_87', '_close_1ytzq_103'],
-  '_description_o6lrb_106': ['_description_14mp3_108', '_description_1ytzq_124'],
-  '_body_o6lrb_115': ['_body_14mp3_117', '_body_1ytzq_99'],
-  '_footer_o6lrb_123': ['_footer_14mp3_125', '_footer_1ytzq_141'],
-  '_confirmation_cjd8z_1': ['_confirmation_1cz0t_1'],
-  '_warning_cjd8z_19': ['_description_1cz0t_19'],
-  '_warningIcon_cjd8z_32': ['_warningIcon_1ytzq_93'],
-  '_acknowledgement_cjd8z_38': ['_acknowledgement_1cz0t_26'],
-  '_modalAction_cjd8z_67': ['_modalAction_1cz0t_41'],
-  '_confirmAction_cjd8z_71': ['_confirmAction_1cz0t_45'],
+  '_primary_1rv3m_36': ['_primary_1ulci_36', 'B-2tda_primary', 'O0EOaW_primary'],
+  '_markdown_1ypvv_5': ['_markdown_rve47_5', '_markdown_13jw0_5', '_8_ESW_markdown', 'GRA1Wq_markdown'],
+  '_fileMention_1ypvv_85': ['_fileMention_rve47_92', '_fileMention_13jw0_92', '_8_ESW_fileMention', 'GRA1Wq_fileMention'],
+  '_linkIcon_1ypvv_94': ['_linkIcon_rve47_101', '_linkIcon_13jw0_101', '_8_ESW_linkIcon', 'GRA1Wq_linkIcon'],
+  '_viewport_4ub78_19': ['_viewport_1p5el_19', '_viewport_70kcw_19', 'o7OUJa_viewport', 'i9XceG_viewport'],
+  '_footer_4ub78_62': ['_footer_1p5el_67', '_footer_70kcw_158', 'o7OUJa_footer', 'i9XceG_footer'],
+  '_separator_4ub78_80': ['_separator_1p5el_89', '_separator_70kcw_157', 'o7OUJa_separator', 'i9XceG_separator'],
+  '_itemWrap_4ub78_90': ['_itemWrap_1p5el_105', '_itemWrap_70kcw_173', 'o7OUJa_itemWrap', 'i9XceG_itemWrap'],
+  '_item_4ub78_90': ['_item_1p5el_105', '_item_70kcw_173', 'o7OUJa_item', 'i9XceG_item'],
+  '_itemIcon_4ub78_148': ['_itemIcon_1p5el_165', '_itemIcon_70kcw_233', 'o7OUJa_itemIcon', 'i9XceG_itemIcon'],
+  '_check_4ub78_179': ['_check_1p5el_197', '_check_70kcw_265', 'o7OUJa_check', 'i9XceG_check'],
+  '_itemLabel_4ub78_190': ['_itemLabel_1p5el_208', '_itemLabel_70kcw_276', 'o7OUJa_itemLabel', 'i9XceG_itemLabel'],
+  '_danger_4ub78_226': ['_danger_1p5el_250', '_danger_70kcw_318', 'o7OUJa_danger', 'i9XceG_danger'],
+  '_mask_o6lrb_18': ['_mask_14mp3_18', '_mask_1ytzq_18', 'UClBqW_mask', 'YND1Ca_mask'],
+  '_dialog_o6lrb_33': ['_dialog_14mp3_33', '_dialog_1ytzq_33', 'UClBqW_dialog', 'YND1Ca_dialog'],
+  '_header_o6lrb_71': ['_header_14mp3_71', '_header_1ytzq_71', 'UClBqW_header', 'YND1Ca_header'],
+  '_title_o6lrb_79': ['_title_14mp3_79', '_title_1ytzq_79', 'UClBqW_title', 'YND1Ca_title'],
+  '_close_o6lrb_87': ['_close_14mp3_87', '_close_1ytzq_103', 'UClBqW_close', 'YND1Ca_close'],
+  '_description_o6lrb_106': ['_description_14mp3_108', '_description_1ytzq_124', 'UClBqW_description', 'YND1Ca_description'],
+  '_body_o6lrb_115': ['_body_14mp3_117', '_body_1ytzq_99', 'UClBqW_body', 'YND1Ca_body'],
+  '_footer_o6lrb_123': ['_footer_14mp3_125', '_footer_1ytzq_141', 'UClBqW_footer', 'YND1Ca_footer'],
+  '_confirmation_cjd8z_1': ['_confirmation_1cz0t_1', 'oeIoNW_confirmation', '_1SBZMG_confirmation'],
+  '_warning_cjd8z_19': ['_description_1cz0t_19', 'oeIoNW_description', '_1SBZMG_description'],
+  '_warningIcon_cjd8z_32': ['_warningIcon_1ytzq_93', 'UClBqW_warningIcon', 'YND1Ca_warningIcon'],
+  '_acknowledgement_cjd8z_38': ['_acknowledgement_1cz0t_26', 'oeIoNW_acknowledgement', '_1SBZMG_acknowledgement'],
+  '_modalAction_cjd8z_67': ['_modalAction_1cz0t_41', 'oeIoNW_modalAction', '_1SBZMG_modalAction'],
+  '_confirmAction_cjd8z_71': ['_confirmAction_1cz0t_45', 'oeIoNW_confirmAction', '_1SBZMG_confirmAction'],
 });
 
 /** Resolve module prefixes and all verified generations of shared frontend selectors. */

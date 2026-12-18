@@ -1,5 +1,8 @@
 import type { ModelDirectoryState } from '@deepseek-ai/dsh-client-ui-model-selection/client';
-import type { ModelCatalogModel, ModelSelection } from '@deepseek-ai/dsh-api-session-controller/types';
+import type { ModelSelection } from '@deepseek-ai/dsh-api-session-controller/types';
+
+/** 0.3 keeps the catalog entry type in the settings domain; derive it from the directory snapshot. */
+type ModelCatalogModel = ModelDirectoryState['groups'][number]['models'][number];
 
 export interface EffortChoice { readonly id: string | undefined; readonly name: string; }
 

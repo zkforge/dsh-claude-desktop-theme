@@ -48,6 +48,7 @@ export function mountModelControls(ctx: Context, environment: FeatureEnvironment
             const selection = effortSelection(directory.store.getSnapshot(), route, effort);
             if (selection) void directory.select(selection).catch(() => {});
           },
+          resolveText: text => ctx.locale.resolveText(text),
         };
       },
     }, ModelControls));

@@ -34,8 +34,8 @@ const readPrompts = (value: unknown): PromptCount => {
   return { prompts: typeof prompts === 'number' && Number.isSafeInteger(prompts) && prompts >= 0 ? prompts : 0 };
 };
 const promptSchema = { parse: readPrompts } as unknown as ZodType<PromptCount>;
-export const sessionInfoProjection: Omit<ProjectionDefinition<typeof SESSION_INFO_KEY>, 'wire'> & {
-  wire: NonNullable<ProjectionDefinition<typeof SESSION_INFO_KEY>['wire']>;
+export const sessionInfoProjection: Omit<ProjectionDefinition<typeof SESSION_INFO_KEY, PromptCount>, 'wire'> & {
+  wire: NonNullable<ProjectionDefinition<typeof SESSION_INFO_KEY, PromptCount>['wire']>;
 } = {
   key: SESSION_INFO_KEY, stateVersion: 1, stateSchema: promptSchema,
   init: () => ({ prompts: 0 }), apply: applyPromptEvent,

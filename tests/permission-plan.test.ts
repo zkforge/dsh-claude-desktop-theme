@@ -10,7 +10,7 @@ test('plan port folds pending targets and delegates to the real slash commands',
   const values: { plan?: { active: boolean; pending?: boolean } } = {};
   let response: unknown = { ok: true, value: { result: { kind: 'success' } } };
   const port = permissionPlanPort({
-    get: () => ({ commands: { execute: async (...args: unknown[]) => { calls.push(args); return response; } } }),
+    get: () => ({ execute: async (...args: unknown[]) => { calls.push(args); return response; } }),
     sessions: { list: { getSnapshot: () => ({ projectionsBySession: { a: { values } } }), subscribe: () => () => {} } },
   } as unknown as Context);
   assert.equal(port.read('a'), null);

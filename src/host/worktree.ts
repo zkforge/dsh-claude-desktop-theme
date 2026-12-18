@@ -80,8 +80,9 @@ export function mountWorktrees(ctx: Context, enabled: () => boolean): void {
             if ('error' in resolved) throw new Error('Session is unavailable');
             const agent = resolved.agent;
             return agent.runMaintenance(async signal => {
-              const inspection = await controller.inspect(id as SessionId, signal);
-              if (inspection.meta.cwd !== workspace.path || inspection.events.some(event =>
+              // A new session can already have model and preset changes. Check
+              // the same session under maintenance before creating its checkout.
+              if (agent.session.header.cwd !== workspace.path || (await agent.session.readEvents()).some(event =>
                 event.type === 'user/message' || event.type === 'turn/start')) {
                 throw new Error('Worktrees can only be created for a new session in this workspace');
               }

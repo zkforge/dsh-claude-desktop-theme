@@ -16,7 +16,7 @@
 
 [workspace-worktree.ts](../src/client/compat/workspace-worktree.ts) 保存当前新会话选择，直到首次普通消息发送前才创建工作树。宿主没有 before-send 注册入口，因此挂载期间包装 `conversation.sendSession`；成功后原样转交文本、附件和发送模式，失败返回宿主 `SubmitOutcome` 让原生流程恢复草稿。释放恢复原方法，命令仲裁仍归宿主。
 
-[worktree.ts](../src/host/worktree.ts) 核对注册工作区的会话成员、Agent 和原始目录，在 `runMaintenance` 中拒绝已有用户消息或回合的会话，再调用可选 `worktrees.create`。名称和目录由运行时生成。客户端合并同会话并发创建，Host 在当前挂载内保留成功结果，避免响应丢失后重试重复创建。失败允许显式重试，可能残留的目录与分支由宿主错误说明，插件不自动删除。
+[worktree.ts](../src/host/worktree.ts) 核对注册工作区的会话成员、Agent 和原始目录，在 `runMaintenance` 中通过 `agent.session.readEvents()` 检查用户消息和回合开始事件。仅调整模型或 Agent 预设的会话仍可创建工作树。通过检查后调用可选 `worktrees.create`。名称和目录由运行时生成。客户端合并同会话并发创建，Host 在当前挂载内保留成功结果，避免响应丢失后重试重复创建。失败允许显式重试，可能残留的目录与分支由宿主错误说明，插件不自动删除。
 
 ## 用量、上下文与环境
 
@@ -33,7 +33,7 @@
 
 [ModelControls](../src/client/features/model-controls/ModelControls.tsx) 通过官方 ModelDirectory 提交选择。常用模型存在本机 localStorage，不写 profile；当前提交未完成时拦截重复选择，保留控件显示。
 
-权限与计划是不同的宿主事实。[permission-plan-port.ts](../src/client/compat/permission-plan-port.ts) 优先订阅活动会话 `projections.faceOf("plan")`，包含 pending 目标；只有没有活动绑定时才回退列表投影。实时值缺失不能用旧列表覆盖。切换计划通过宿主 `/plan` 命令，切回权限前先退出计划。输入 `/plan` 草稿不等于计划已经开启，模型回复也不决定计划状态。
+权限与计划是不同的宿主事实。[permission-plan-port.ts](../src/client/compat/permission-plan-port.ts) 优先订阅活动会话 `projections.faceOf("plan")`，包含 pending 目标；只有没有活动绑定时才回退列表投影。实时值缺失不能用旧列表覆盖。缺少 `remote.commands` 时隐藏计划入口。切换计划通过宿主 `/plan` 命令，切回权限前先退出计划。输入 `/plan` 草稿不等于计划已经开启，模型回复也不决定计划状态。
 
 Agent 预设的标题和说明保留宿主原文，插件只附加样式标记和数字快捷键；语言切换先撤回旧语言适配再重新匹配。数字快捷键只在菜单打开且不处于输入、组合输入或重复按键时生效。
 
@@ -45,7 +45,7 @@ Agent 预设的标题和说明保留宿主原文，插件只附加样式标记�
 
 侧栏搜索行打开自有模态面板；宿主搜索输入框仍留在原父节点并可接收快捷键焦点，捕获 focusin 后先失焦再打开面板，避免关闭时将焦点还给隐藏输入框。面板读取宿主会话、工作区和定时任务目录；标题搜索之外的正文搜索走宿主服务，过期结果不覆盖新查询。
 
-空分组的展开态读渲染行；折叠态读权威会话和工作区成员。源未就绪时保留未知分组，临时空白会话不计作历史；树模式保留有历史的祖先。按状态分组保留原生行及其操作，置顶成员来自宿主集合。导航历史仅存当前挂载的有限访问记录，不改浏览器 history。
+空分组的展开态读渲染行；折叠态读权威会话和工作区成员。源未就绪时保留未知分组，临时空白会话不计作历史；树模式保留有历史的祖先。按状态分组保留原生行及其操作，置顶成员来自宿主集合。0.3 通过独立的 `uiSession.sessionStatus` 服务提供状态，缺失时从原生状态标记和会话目录读取。导航历史仅存当前挂载的有限访问记录，不改浏览器 history。
 
 右栏的当前装配是 [mount.ts](../src/client/features/right-panel/mount.ts) 与 [right-single-pane.ts](../src/client/compat/right-single-pane.ts)：将恢复的浮窗停靠为单卡片原生标签布局。旧 `right-panes` / `pane-tiles` 文件和回归仍存在，不能据此把它们写成当前启用的布局。
 
@@ -61,4 +61,4 @@ Files 过滤只检索已加载行，保留匹配祖先。新版 preview 自带 n
 
 宠物及背景是装饰，不读取对话内容；隐藏页面、零尺寸、减少动态效果和卸载时停动画。声纹读取宿主录音 SVG 的真实幅度，以独立展示层绘制，不修改宿主音频采集节点快照。
 
-新版定时任务保留原生详情、编辑、暂停和运行，旧代次才使用插件全页详情。识别依据是已核对结构，不调用旧接口去猜新版动作。Windows 新自定义页的滚动 body 和原生 header-scroll 测量必须保留，不能将 root 改成 `display: contents`。这些代次差异的证据见 [Windows 审计记录](research/dsh-0.2.2-rc.1-windows-audit.md)，当前原生验收缺口见 [已知限制](limitations.md)。
+可选服务按完整的 Cordis 名称读取。插件目录使用 `remote.pluginManager` 的 `listBundles({})` 查询全部插件，任务菜单和详情随 `remote.schedule` 挂载与释放。新版定时任务保留原生详情、编辑、暂停和运行，旧代次才使用插件全页详情。识别依据是已核对结构，不调用旧接口去猜新版动作。Windows 新自定义页的滚动 body 和原生 header-scroll 测量必须保留，不能将 root 改成 `display: contents`。这些代次差异的证据见 [Windows 审计记录](research/dsh-0.2.2-rc.1-windows-audit.md)，当前原生验收缺口见 [已知限制](limitations.md)。

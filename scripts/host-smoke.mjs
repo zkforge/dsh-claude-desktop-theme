@@ -283,6 +283,23 @@ try {
     await waitFor(() => page.evaluate('!document.querySelector("[data-ccd-sidebar-more-menu]")'), 'sidebar More card closes');
     await click('[data-ccd-nav="routines"]');
     await waitFor(() => page.evaluate('!!document.querySelector("[data-ccd-schedule]")'), 'scheduled tasks page opens');
+    await click('.ccd-schedule-tabs button:last-child');
+    await waitFor(() => page.evaluate(`!!document.querySelector('[data-ccd-schedule="templates"]')`), 'schedule templates open');
+    const layout = await page.evaluate(`(() => {
+      const content = document.querySelector('[data-ccd-schedule-part="content"]');
+      const title = content.querySelector('h1');
+      const tabs = content.querySelector('.ccd-schedule-tabs');
+      const icons = [...document.querySelectorAll('[data-ccd-nav="theme"] svg')];
+      return {
+        extraHeight: tabs.getBoundingClientRect().top - title.getBoundingClientRect().top
+          - parseFloat(getComputedStyle(title).lineHeight) - parseFloat(getComputedStyle(content).rowGap),
+        visibleIcons: icons.filter(icon => icon.getClientRects().length).length,
+      };
+    })()`);
+    assert.ok(Math.abs(layout.extraHeight) < 1, JSON.stringify(layout));
+    assert.equal(layout.visibleIcons, 1, 'Theme has one visible glyph');
+    await capture('schedule-templates');
+    await click('.ccd-schedule-tabs button:first-child');
     await click('[class$="_panelEntryActive"] button[class$="_panelUnpin"]');
     await waitFor(() => page.evaluate(`!document.querySelector('[data-ccd-nav="routines"]')`), 'the active scheduled tasks page is unpinned');
     await click('[data-ccd-nav=more]');

@@ -15,12 +15,14 @@ export interface PluginCatalogPort {
  * catalog as the native page. No package metadata is guessed from its name. */
 export function pluginCatalogPort(ctx: Context): PluginCatalogPort {
   const remote = ctx.remote as unknown as {
-    pluginManager: { listBundles(): Promise<{ ok: boolean; value?: unknown }> };
     $on(event: string, listener: () => void): () => void;
   };
   return {
     async read() {
-      const result = await remote.pluginManager.listBundles();
+      const pluginManager: { listBundles(filter: { names?: string[] }): Promise<{ ok: boolean; value?: unknown }> } | undefined =
+        ctx.get('remote.pluginManager');
+      if (!pluginManager) return [];
+      const result = await pluginManager.listBundles({});
       if (!result.ok || !Array.isArray(result.value)) throw new Error('Plugin catalog unavailable');
       return result.value.flatMap((value: unknown) => {
         if (!value || typeof value !== 'object') return [];

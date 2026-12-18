@@ -32,7 +32,7 @@ test('rc22 shared primitives and both FileNavigator modes retain plugin behavior
     };
     window.style=css=>createDomPort(document).mountStyles(css);
   ` }, bundle: true, write: false, format: 'iife' });
-  const css = (await Promise.all(['src/client/theme/tokens.css','src/client/theme/base.css','src/client/theme/dialogs.css','src/client/theme/schedule.css','src/client/features/conversation/conversation.css','src/client/features/right-panel/right-panel.css'].map(path=>readFile(join(root,path),'utf8')))).join('\n');
+  const css = (await Promise.all(['src/client/theme/tokens.css','src/client/theme/base.css','src/client/theme/dialogs.css','src/client/theme/management.css','src/client/theme/schedule.css','src/client/features/conversation/conversation.css','src/client/features/right-panel/right-panel.css'].map(path=>readFile(join(root,path),'utf8')))).join('\n');
   const profile = await mkdtemp(join(tmpdir(),'ccd-rc22-'));
   try {
     await withPage({url:'about:blank',width:1200,height:800,profile},async page=>{
@@ -44,6 +44,22 @@ test('rc22 shared primitives and both FileNavigator modes retain plugin behavior
       })()`);
       assert.equal(shared.menu,true);assert.equal(shared.markdown,true);assert.equal(shared.row,true);
       assert.equal(shared.select,'text');assert.notEqual(shared.dialog,'0px');
+      // ui-primitives from DSH 0.3.0-rc.4 (63fc956a), macOS arm64 and Windows x64.
+      for (const [menu, dialog, markdown, risk] of [
+        ['o7OUJa', 'UClBqW', '_8_ESW', 'oeIoNW'],
+        ['i9XceG', 'YND1Ca', 'GRA1Wq', '_1SBZMG'],
+      ]) {
+        const matches = await page.evaluate(`(() => {
+          document.body.innerHTML = '<div class="${menu}_viewport"><span class="${menu}_itemLabel"></span></div>'
+            + '<div class="${dialog}_dialog ${risk}_confirmation" role="dialog"></div><article class="${markdown}_markdown"></article>';
+          const row = document.createElement('button');
+          row.className = window.classes.item;
+          return row.classList.contains('${menu}_item')
+            && ['menuViewport', 'menuItemLabel', 'markdownBody', 'riskConfirmation'].every(key => document.querySelector(window.selectors[key]))
+            && getComputedStyle(document.querySelector('[role=dialog]')).borderRadius !== '0px';
+        })()`);
+        assert.equal(matches, true, menu);
+      }
       for (const legacy of [false,true]) {
         for (const session of [false,true]) {
           await page.evaluate(`document.body.innerHTML='<article class="an3WzG_root" data-phase="hero"><header class="an3WzG_header an3WzG_headerBlank ${legacy&&!session?'an3WzG_headerSessionless':''}"></header><div data-conversation-content ${session?'data-conversation-session="s"':''}></div></article>'`);
@@ -78,6 +94,21 @@ test('rc22 shared primitives and both FileNavigator modes retain plugin behavior
       await page.evaluate(`document.querySelector('[data-ccd-schedule-tool="search"]').click();document.querySelector('.ccd-schedule-search-close').click()`);
       assert.deepEqual(await page.evaluate('window.nativeClicks'),['task','manual','cleanup','run','pause','clear']);
       assert.equal(await page.evaluate(`(()=>{const search=document.querySelector('[data-ccd-schedule-part="search-tools"]').getBoundingClientRect();const list=document.querySelector('[data-ccd-schedule-part="list"]').getBoundingClientRect();return search.bottom<=list.top})()`),true);
+      // DSH 0.3.0-rc.4 gives the page content the full scrollport height.
+      // A short list or template grid must leave spare space below the rows.
+      await page.evaluate(`const grid = document.querySelector('[data-ccd-schedule-part="content"]');
+        grid.parentElement.style.height = '1000px';
+        grid.style.minHeight = '100%'; grid.style.boxSizing = 'border-box';`);
+      for (const tab of ['last-child', 'first-child']) {
+        const gap = await page.evaluate(`(() => {
+          document.querySelector('.ccd-schedule-tabs button:${tab}').click();
+          const heading = grid.querySelector('h1');
+          const tabs = grid.querySelector('.ccd-schedule-tabs');
+          return tabs.getBoundingClientRect().top - heading.getBoundingClientRect().top
+            - parseFloat(getComputedStyle(heading).lineHeight) - parseFloat(getComputedStyle(grid).rowGap);
+        })()`);
+        assert.equal(gap, 0, 'the toolbar follows one title line and the management row gap');
+      }
       await page.evaluate('window.releaseSchedule()');
       assert.equal(await page.evaluate(`document.querySelectorAll('[data-ccd-schedule-native],[data-ccd-schedule-part]').length`),0);
 

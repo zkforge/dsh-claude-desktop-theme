@@ -100,9 +100,13 @@ function fixture(rootStatus: boolean) {
   const working = new Element();
   working.setAttribute('aria-hidden', 'true'); working.setAttribute('data-state', 'ongoing');
   a.append(working);
-  const ctx = { uiSession: rootStatus ? { sessionStatus: store(statuses, 0) } : {}, sessions: { list: store({ byId: {
-    a: { id: 'a', running: true }, b: { id: 'b', running: false },
-  } }, 1) } } as unknown as Context;
+  const status = rootStatus ? store(statuses, 0) : undefined;
+  const ctx = {
+    get: (name: string) => name === 'uiSession.sessionStatus' ? status : undefined,
+    sessions: { list: store({ byId: {
+      a: { id: 'a', running: true }, b: { id: 'b', running: false },
+    } }, 1) },
+  } as unknown as Context;
   const events = new Set<string>();
   const doc = {
     documentElement: { lang: 'zh-CN', dataset: { platform: 'darwin' } }, hidden: false,

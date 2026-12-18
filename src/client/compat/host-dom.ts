@@ -323,7 +323,7 @@ export const HOST = Object.freeze({
       children, so the statistics card is appended here and positioned against
       the greeting. */
   heroComposerStack: '.ST7X_W_composerStack',
-  /** Shared frontend RiskConfirmation DOM, identical in both desktop builds. */
+  /** Authored RiskConfirmation classes, resolved through SHARED_HOST_CLASSES. */
   riskConfirmation: '._confirmation_cjd8z_1[role="dialog"]',
   riskAcknowledgement: '._acknowledgement_cjd8z_38',
   riskConfirmAction: '._confirmAction_cjd8z_71',
@@ -331,11 +331,7 @@ export const HOST = Object.freeze({
   /** Every menu surface the `Menu` primitive renders, portal or in place. */
   menu: '[role="menu"]',
   menuItem: '[role="menuitem"]',
-  /** Menu.module.css: the row's own label seat, the one box this plugin puts a
-      second line after (`compat/permission-menu.ts`). The `_4ub78_` prefix is
-      the static web frontend's bundle, identical in both installers, so it needs
-      no entry in `host-builds.ts` — the same fact `tokens.css` records for the
-      primitive's check mark. */
+  /** Primitive classes below are resolved for both installers in host-builds.ts. */
   buttonPrimary: '._primary_1rv3m_36',
   menuItemLabel: '._itemLabel_4ub78_190',
   /** Menu.module.css: the row's wrapper, button and leading separator. */

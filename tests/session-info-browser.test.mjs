@@ -129,7 +129,8 @@ test('session cards follow data, overlay chat beside tools, reorder and clean up
       await pause();
       assert.deepEqual(await page.evaluate(`window.opened`), [
         'tab:files',
-        'dsh-resource://file/session/demo/worktrees/a-very-long-worktree-checkout-directory/AGENTS.md',
+        // 0.3 addresses the resolved absolute path, so the root repeats.
+        `dsh-resource://file/session/demo/${worktree}/AGENTS.md`,
         'dsh-resource://file/session/demo//home/demo/.dsh/AGENTS.md',
         'dsh-resource://file/session/demo//skills/code-review/SKILL.md',
         'dsh-resource://file/session/demo//app/office-skills/office-pdf/SKILL.md',
