@@ -13,6 +13,8 @@ import { BASELINE_MODULES } from './lib/platform.mjs';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const pkg = JSON.parse(await readFile(join(root, 'package.json'), 'utf8'));
 assert.equal(pkg.name, PLUGIN_ID);
+const lock = JSON.parse(await readFile(join(root, 'package-lock.json'), 'utf8'));
+assert.equal(lock.packages[''].engines.dsh, pkg.engines.dsh, 'lockfile must target the same DSH range');
 assert.equal(pkg.engines.dsh, `>=${TARGET_DSH_VERSION} <0.4.0-0`);
 assert.equal(pkg.dsh.engines, undefined, 'DSH reads engines.dsh at the package root');
 for (const [name, version] of Object.entries(pkg.devDependencies)) {
@@ -368,19 +370,9 @@ const rootServices = {
   slots,
   locale,
   layout,
-  remote: {
-    schedule: { async catalog() { return { ok: true, value: [] }; } },
-    pluginManager: { async listBundles() { return { ok: true, value: [] }; } },
-    $on() { return () => {}; },
-  },
+  remote: { $on() { return () => {}; } },
   theme: { overrideTokens() { paletteLayers++; return () => { paletteLayers--; }; } },
   uiWorkspace: { startSession() {} },
-  uiSession: {
-    sessionStatus: {
-      getSnapshot: () => new Map(),
-      subscribe: () => () => {},
-    },
-  },
   configForms,
   sessions,
   workspaces: {
@@ -407,6 +399,10 @@ function injectService(dependencies, mount) {
     scope = 'model';
     release = mount({ slots });
     modelScopes += 1;
+  } else if (names === 'remote.schedule') {
+    scope = 'schedule';
+    const schedule = { async catalog() { return { ok: true, value: [] }; } };
+    release = mount({ get: name => name === 'remote.schedule' ? schedule : rootCtx.get(name), on: rootCtx.on });
   } else if (names === 'slots') {
     scope = 'pet';
     release = mount({ slots });

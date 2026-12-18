@@ -47,7 +47,7 @@ test('availability requires the optional runtime, a repository and a committed H
 function hostFixture() {
   let handler!: (request: Request) => Promise<Response>;
   let calls = 0;
-  let history = false;
+  const history: { type: string }[] = [];
   let source = '/repo';
   let enabled = true;
   let failure = false;
@@ -61,13 +61,12 @@ function hostFixture() {
     workspaceRegistry: { get: (id: string) => id === 'w1' ? { path: '/repo', sessionIds: ['s1', 's2'] } : undefined },
     sessionController: {
       resolveAgent: async () => ({ agent: {
-        session: { header: { cwd: source } },
+        session: { header: { cwd: source }, readEvents: async () => history },
         async runMaintenance(task: (signal: AbortSignal) => Promise<unknown>) {
           maintenance = true;
           try { return await task(new AbortController().signal); } finally { maintenance = false; }
         },
       } }),
-      events: async () => ({ records: history ? [{ type: 'event' }] : [], hasMore: false, cursor: 0 }),
     },
     worktrees: { async create(_agent: unknown, request: unknown) {
       assert.equal(maintenance, true);
@@ -87,7 +86,7 @@ function hostFixture() {
     post: (body: unknown) => handler(new Request(`http://host${WORKTREE_PATH}`, { method: 'POST', body: JSON.stringify(body) })),
     calls: () => calls,
     requested: () => requested,
-    history: () => { history = true; },
+    history: (type = 'user/message') => { history.push({ type }); },
     source: () => { source = '/other'; },
     disable: () => { enabled = false; },
     fail: (value: boolean) => { failure = value; },
@@ -118,6 +117,23 @@ test('Host passes the staged base to the native runtime without switching the so
   assert.equal(response.status, 200);
   assert.deepEqual(fixture.requested(), { from: 'feature/base' });
   assert.equal((await fixture.post({ workspace: 'w1', session: 's2', from: 123 })).status, 400);
+});
+
+test('model and preset choices before the first message still allow a worktree', async () => {
+  const fixture = hostFixture();
+  fixture.history('model/selection');
+  fixture.history('agent-preset/selected');
+  const response = await fixture.post({ workspace: 'w1', session: 's1' });
+  assert.equal(response.status, 200);
+  assert.equal(fixture.calls(), 1);
+});
+
+test('a started turn blocks worktree creation even without a user message', async () => {
+  const fixture = hostFixture();
+  fixture.history('turn/start');
+  fixture.history('model/selection');
+  assert.equal((await fixture.post({ workspace: 'w1', session: 's1' })).status, 409);
+  assert.equal(fixture.calls(), 0);
 });
 
 test('Host refuses existing conversations, changed project identity and disabled runtime', async () => {

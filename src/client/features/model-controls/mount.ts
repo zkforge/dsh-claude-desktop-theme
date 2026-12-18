@@ -48,12 +48,7 @@ export function mountModelControls(ctx: Context, environment: FeatureEnvironment
             const selection = effortSelection(directory.store.getSnapshot(), route, effort);
             if (selection) void directory.select(selection).catch(() => {});
           },
-          // 0.3's seat owns badge localization and requires the entry; this seat
-          // renders no provider badges, so the page's own language decides.
-          resolveText: (text: string | Record<string, string | undefined>): string => {
-            if (typeof text === 'string') return text;
-            return text[document.documentElement.lang] ?? text['en'] ?? '';
-          },
+          resolveText: text => ctx.locale.resolveText(text),
         };
       },
     }, ModelControls));

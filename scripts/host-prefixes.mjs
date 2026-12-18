@@ -105,7 +105,8 @@ function pair(prefixes, reference, target) {
   // which still need an older archive as the reference when pairing those prefixes.
   // Shared frontend selectors are versioned independently of this table.
   const referenceId = buildId(reference.identity);
-  const id = ['dsh-0.2.1-rc.5-d4db512a', 'dsh-0.2.2-rc.1-c59d10af', 'dsh-0.2.2-rc.2-a6b1b85f'].includes(referenceId)
+  const id = ['dsh-0.2.1-rc.5-d4db512a', 'dsh-0.2.2-rc.1-c59d10af', 'dsh-0.2.2-rc.2-a6b1b85f',
+    'dsh-0.2.2-rc.5-3f85d888', 'dsh-0.3.0-rc.4-63fc956a'].includes(referenceId)
     ? 'dsh-0.2.1-rc.3-be72761e' : referenceId;
   const registered = HOST_BUILDS.find(build =>
     (build.id === id || build.id === `${id}-win32`)

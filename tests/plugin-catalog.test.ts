@@ -5,11 +5,11 @@ import { pluginCatalogPort } from '../src/client/compat/plugin-catalog.ts';
 
 test('plugin catalog uses host versions, localized titles and official optional membership', async () => {
   const ctx = {
-    remote: { pluginManager: { listBundles: async () => ({ ok: true, value: [
+    get: () => ({ listBundles: async () => ({ ok: true, value: [
       { name: 'third-party', version: '1.2.3', meta: { title: { zh: '第三方' } } },
       { name: 'official', official: true, optional: true },
       { name: 'unknown-version' }, null, { name: 42 },
-    ] }) } },
+    ] }) }),
     locale: { resolveText: (text: { zh: string }) => text.zh },
   } as unknown as Context;
   assert.deepEqual(await pluginCatalogPort(ctx).read(), [
@@ -20,7 +20,7 @@ test('plugin catalog uses host versions, localized titles and official optional 
 });
 
 test('failed catalog reads reject instead of inventing versions', async () => {
-  const ctx = { remote: { pluginManager: { listBundles: async () => ({ ok: false }) } } } as unknown as Context;
+  const ctx = { get: () => ({ listBundles: async () => ({ ok: false }) }) } as unknown as Context;
   await assert.rejects(pluginCatalogPort(ctx).read(), /unavailable/u);
 });
 

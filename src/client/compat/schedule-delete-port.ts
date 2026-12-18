@@ -26,9 +26,9 @@ interface ScheduleRemote {
 
 /** The optional schedule package is present in the pinned host but not its SDK. */
 export function hostSchedule(ctx: Context): ScheduleRemote {
-  const remote = ctx.get('remote' as never) as unknown as { schedule?: ScheduleRemote };
-  if (!remote?.schedule) throw new Error('当前宿主未提供定时任务接口');
-  return remote.schedule;
+  const schedule: ScheduleRemote | undefined = ctx.get('remote.schedule');
+  if (!schedule) throw new Error('当前宿主未提供定时任务接口');
+  return schedule;
 }
 
 export function scheduleDeletePort(ctx: Context): ScheduleDeletePort {

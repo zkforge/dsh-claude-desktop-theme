@@ -100,14 +100,12 @@ function fixture(rootStatus: boolean) {
   const working = new Element();
   working.setAttribute('aria-hidden', 'true'); working.setAttribute('data-state', 'ongoing');
   a.append(working);
-  const services = { uiSession: rootStatus ? { sessionStatus: store(statuses, 0) } : {}, sessions: { list: store({ byId: {
-    a: { id: 'a', running: true }, b: { id: 'b', running: false },
-  } }, 1) } };
-  // Property reads stay for the injected services; `peek` additionally needs
-  // `ctx.get`, the only lookup that does not require `inject`.
+  const status = rootStatus ? store(statuses, 0) : undefined;
   const ctx = {
-    ...services,
-    get: (name: string) => services[name as keyof typeof services],
+    get: (name: string) => name === 'uiSession.sessionStatus' ? status : undefined,
+    sessions: { list: store({ byId: {
+      a: { id: 'a', running: true }, b: { id: 'b', running: false },
+    } }, 1) },
   } as unknown as Context;
   const events = new Set<string>();
   const doc = {

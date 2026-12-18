@@ -14,7 +14,7 @@ findChrome();
 // Native SidebarRoot's structure: preserve each button, shortcut and slot.
 const nativeSvg = '<svg viewBox="0 0 16 16" width="16" height="16"><path d="M2 8H14"/></svg>';
 const fixture = `<main data-slot="root"><div class="_6Qf49G_frame"><div data-slot="sidebar"><div class="_3WPZCG_root">
-<button id="new" class="_3WPZCG_newSession" aria-label="新建会话" aria-keyshortcuts="Meta+N"><span class="_3WPZCG_newSessionLabelMask"><span class="_3WPZCG_newSessionContent">${nativeSvg}<span class="_3WPZCG_newSessionLabel">新会话</span></span></span><span class="_3WPZCG_newSessionShortcut">⌘N</span></button>
+<div class="_3WPZCG_newSessionRow"><button id="new" class="_3WPZCG_newSession" aria-label="新建会话" aria-keyshortcuts="Meta+N"><span class="_3WPZCG_newSessionLabelMask"><span class="_3WPZCG_newSessionContent">${nativeSvg}<span class="_3WPZCG_newSessionLabel">新会话</span></span></span><span class="_3WPZCG_newSessionShortcut">⌘N</span></button></div>
 <nav class="_3WPZCG_panelList">${[['plugins', '插件'], ['routines', '自动化任务'], ['other', '其他插件']].map(([id, label]) => `<button id="${id}" class="_3WPZCG_panelRow" aria-label="${label}"><span class="_3WPZCG_panelGlyph" aria-hidden="true"><div data-slot="sidebar.panellist" style="display:contents">${nativeSvg}</div></span><span class="_3WPZCG_panelTitle">${label}</span></button>`).join('')}</nav>
 </div></div></div></main>`;
 
@@ -32,7 +32,8 @@ test('sidebar navigation survives host rerenders, locales and rail mode, then re
   const styles = (await Promise.all([
     'src/client/theme/tokens.css', 'src/client/features/sidebar/sidebar.css', 'src/client/features/sidebar/navigation.css',
   ].map(path => readFile(join(root, path), 'utf8')))).join('\n');
-  const nativeStyles = `body{margin:0;background:var(--ccd-sidebar);font-family:system-ui}main{height:200px;width:264px;padding-top:16px}button{font:inherit;cursor:pointer}._3WPZCG_root{height:100%;box-sizing:border-box;display:flex;flex-direction:column}._3WPZCG_newSession{display:flex;align-items:center;position:relative;container-type:inline-size}._3WPZCG_newSessionLabelMask{flex:1;min-width:0}._3WPZCG_newSessionContent{display:flex;align-items:center;width:100cqw}._3WPZCG_newSessionShortcut{display:none}._3WPZCG_panelList{display:flex;flex-direction:column}._3WPZCG_panelRow{display:flex;align-items:center;gap:8px;background:transparent;border:0;font:inherit}._3WPZCG_panelGlyph{display:inline-flex;align-items:center;justify-content:center}._3WPZCG_collapsed ._3WPZCG_newSession,._3WPZCG_collapsed ._3WPZCG_panelRow{justify-content:center;width:36px;height:36px;padding:0}._3WPZCG_collapsed ._3WPZCG_panelTitle{display:none}`;
+  // DSH 0.3.0-rc.4 macOS (63fc956a) adds 6px below the New Session wrapper.
+  const nativeStyles = `._3WPZCG_newSessionRow{display:flex;margin-bottom:6px}body{margin:0;background:var(--ccd-sidebar);font-family:system-ui}main{height:200px;width:264px;padding-top:16px}button{font:inherit;cursor:pointer}._3WPZCG_root{height:100%;box-sizing:border-box;display:flex;flex-direction:column}._3WPZCG_newSession{display:flex;align-items:center;position:relative;container-type:inline-size}._3WPZCG_newSessionLabelMask{flex:1;min-width:0}._3WPZCG_newSessionContent{display:flex;align-items:center;width:100cqw}._3WPZCG_newSessionShortcut{display:none}._3WPZCG_panelList{display:flex;flex-direction:column}._3WPZCG_panelRow{display:flex;align-items:center;gap:8px;background:transparent;border:0;font:inherit}._3WPZCG_panelGlyph{display:inline-flex;align-items:center;justify-content:center}._3WPZCG_collapsed ._3WPZCG_newSession,._3WPZCG_collapsed ._3WPZCG_panelRow{justify-content:center;width:36px;height:36px;padding:0}._3WPZCG_collapsed ._3WPZCG_panelTitle{display:none}`;
   for (const buildInfo of [PINNED_BUILD, WINDOWS_BUILD]) {
     const profile = await mkdtemp(join(tmpdir(), 'ccd-sidebar-navigation-test-'));
     try {
@@ -49,6 +50,12 @@ test('sidebar navigation survives host rerenders, locales and rail mode, then re
         assert.equal(await page.evaluate(`document.querySelectorAll('[data-ccd-nav-glyph]').length`), 3);
         assert.equal(await page.evaluate(`document.querySelector('#other').hasAttribute('data-ccd-nav')`), false);
         assert.equal(await page.evaluate(`document.querySelector('#new').getAttribute('aria-keyshortcuts')`), 'Meta+N');
+        assert.equal(await page.evaluate(`(() => {
+          const first = document.querySelector('#new');
+          const next = document.querySelector('#plugins');
+          return next.getBoundingClientRect().top - first.getBoundingClientRect().bottom
+            - parseFloat(getComputedStyle(first).getPropertyValue('--ccd-nav-gap'));
+        })()`), 0, 'the wrapper does not add a second gap below New Session');
         const navigationMargin = await page.evaluate(aliasHostClasses(
           `getComputedStyle(document.querySelector('._3WPZCG_panelList')).marginBottom`,
           buildInfo,

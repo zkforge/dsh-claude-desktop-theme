@@ -1,6 +1,6 @@
 # 安装指南
 
-环境：DeepSeek Harness Desktop `>=0.3.0-rc.4 <0.4.0-0`。0.3 改变了插件契约，本版本按宿主构建读取 CSS Module 前缀，并改用 0.3 的会话、文件与 worktree API；声明范围之外不保证可用。Windows 10 及以上（64 位）已在 `0.3.0-rc.4` 上完成实机验证，macOS（Apple 芯片）构建尚未在本轮验证。首次安装前启动一次 DSH，初始化 desktop profile。源码构建另需 Node.js `>=22.18.0`、npm 和 Git。
+环境为 DeepSeek Harness Desktop `>=0.3.0-rc.4 <0.4.0-0`。本版使用 0.3 的会话、文件与工作树接口，不支持 0.2。macOS（Apple 芯片）已在 `0.3.0-rc.4` 通过[实机验收](docs/host-compatibility.md)。Windows 10 及以上（64 位）已在同版确认安装与主题加载，完整桌面交互尚未验收。首次安装前请先启动一次 DSH，初始化 desktop profile。源码构建另需 Node.js `>=22.18.0`、npm 和 Git。
 
 ## 从 npm 安装（推荐）
 

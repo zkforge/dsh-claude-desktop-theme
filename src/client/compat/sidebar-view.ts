@@ -32,7 +32,7 @@ export function fileAddress(sessionId: string, root: string | undefined, path: s
   const absolute = path.startsWith('/') || windows;
   const joined = absolute || root === undefined || root === ''
     ? path
-    : `${root.replace(/[/\\]+$/u, '')}${windows && root.includes('\\') ? '\\' : '/'}${path.replace(/^(?:\.?[/\\])+/u, '')}`;
+    : `${root.replace(/[/\\]+$/u, '')}/${path.replace(/^(?:\.?[/\\])+/u, '')}`;
   // The host strips `./` after resolution, then encodes each segment.
   const resolved = joined.replaceAll('\\', '/').replace(/^(?:\.\/)+/u, '');
   return `dsh-resource://file/session/${encode(sessionId)}/${resolved.split('/').map(encode).join('/')}`;

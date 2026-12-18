@@ -75,10 +75,9 @@ const FEATURES = [
  * a service that is not declared here, so the dependency is named rather than
  * discovered at the point of use.
  */
-// Remote namespaces (`remote.commands`, `remote.schedule`, `remote.pluginManager`) are
-// chosen per Client assembly, so they are probed at call time instead of being injected:
-// an unresolvable inject entry would keep the whole plugin pending and register nothing.
-export const inject = ['slots', 'theme', 'locale', 'uiWorkspace', 'configForms', 'sessions', 'workspaces', 'uiSession', 'uiConversation', 'conversation', 'remote', 'layout'];
+// Optional services use ctx.get with their full Cordis name. Injecting the
+// parent alone does not authorize reading a child through its proxy.
+export const inject = ['slots', 'theme', 'locale', 'uiWorkspace', 'configForms', 'sessions', 'workspaces', 'uiConversation', 'conversation', 'remote', 'layout'];
 
 /**
  * The only assembly point allowed to import multiple feature domains.
@@ -138,8 +137,12 @@ export function apply(ctx: Context): void {
         const scheduleDraft = mountScheduleDraft(ctx, document, error => logger.error('schedule: draft preparation failed', error));
         scope.add(scheduleDraft.dispose);
         scope.add(mountSchedulePage(document, error => logger.error('schedule: page enhancement failed', error), scheduleDraft.prepare));
-        scope.add(mountScheduleCardMenus(document, scheduleDeletePort(ctx), error => logger.error('schedule: card menu failed', error)));
-        scope.add(mountScheduleDetail(document, scheduleDetailPort(ctx), error => logger.error('schedule: task detail failed', error)));
+        const schedule = ctx.inject(['remote.schedule'], child => {
+          const menus = mountScheduleCardMenus(document, scheduleDeletePort(child), error => logger.error('schedule: card menu failed', error));
+          const detail = mountScheduleDetail(document, scheduleDetailPort(child), error => logger.error('schedule: task detail failed', error));
+          return () => { detail(); menus(); };
+        });
+        scope.add(() => { void schedule.dispose(); });
         /* Composer menus are placed from the assembly layer: the rule spans both
            pages that render the Composer, and the theme layer may not reach the
            compatibility layer. */

@@ -8,10 +8,10 @@ function fixture() {
   const requests: unknown[] = [];
   let records = [task, { ...task, id: 'task-b', sessionId: 'session-b' }];
   let outcome = { ok: true, value: { id: task.id, deleted: true } };
-  const ctx = { get: () => ({ schedule: {
+  const ctx = { get: () => ({
     catalog: async () => ({ ok: true, value: records }),
     delete: async (request: unknown) => { requests.push(request); return outcome; },
-  } }) } as unknown as Context;
+  }) } as unknown as Context;
   return { port: scheduleDeletePort(ctx), requests,
     setRecords(value: typeof records) { records = value; },
     fail() { outcome = { ok: false, value: { id: task.id, deleted: false } }; },

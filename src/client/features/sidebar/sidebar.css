@@ -262,9 +262,10 @@ html[data-dsh-ccd-style="true"] ._3WPZCG_root:not(._3WPZCG_collapsed) [data-slot
   height: auto;
 }
 
-/* Match the inline edges of Search and the panel entries. */
+/* In 0.3 the wrapper adds its own bottom margin. The button owns the row gap. */
 html[data-dsh-ccd-style="true"] ._3WPZCG_root:not(._3WPZCG_collapsed) ._3WPZCG_newSessionRow {
   margin-inline: 0;
+  margin-bottom: 0;
 }
 
 /* "+ New": a flat navigation row rather than a raised button. Its trailing gap

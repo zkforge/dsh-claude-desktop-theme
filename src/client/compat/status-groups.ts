@@ -5,7 +5,6 @@ import type {} from '@deepseek-ai/dsh-client-ui-workspace/client';
 import type { Disposer } from '../contracts/ports.ts';
 import { hostSelectors } from './host-dom.ts';
 import { recordsIntroduce, recordsTouch } from './mutation-scope.ts';
-import { peek } from './service-lookup.ts';
 
 export type SessionGroup = 'input' | 'working' | 'ended';
 export interface SessionStatus {
@@ -38,14 +37,12 @@ function readCollapsed(storage: Storage | undefined): Set<SidebarGroup> {
  * Present the host's flat rows in status sections. React-owned rows never leave
  * their parents: flex order and reading-flow supply visual and accessible order.
  * Native selection, hover cards, menus and rename handlers remain on those rows.
- * uiSession.sessionStatus is the root observable provided by ui-session in the
- * pinned app.asar; it does not acquire or activate any listed Session.
+ * Without the optional status store the host's StateDot and session catalog
+ * still describe the row without opening its session.
  */
 export function mountStatusGroups(document: Document, ctx: Context,
   report: (error: unknown) => void): Disposer {
-  // 0.3 dropped `uiSession.sessionStatus`; the lookup stays optional so a host
-  // without that observable keeps the rows ungrouped instead of throwing.
-  const status = peek<{ readonly sessionStatus?: StatusStore }>(ctx, 'uiSession')?.sessionStatus;
+  const status: StatusStore | undefined = ctx.get('uiSession.sessionStatus');
   if (!ctx.sessions?.list) return () => {};
   const workspaces = ctx.workspaces?.list;
   const host = hostSelectors(document);

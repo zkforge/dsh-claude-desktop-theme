@@ -21,14 +21,12 @@ test('status grouping follows native pin changes and keeps native drag events', 
       const store=value=>({getSnapshot:()=>value,subscribe:fn=>{listeners.add(fn);return()=>listeners.delete(fn);}});
       const workspace={pinnedSessionIds:['a','b']};
       const statuses=new Map([['a',{running:true}],['b',{}],['c',{}]]);
-      const services={sessions:{list:store({byId:{
+      const ctx={sessions:{list:store({byId:{
         a:{id:'a',displayTitle:'输入框居中对齐问题',running:true},b:{id:'b',displayTitle:'圆形按钮收起状态显示问题'},c:{id:'c',displayTitle:'Thinking 与工具调用同行滚动'},
         child:{id:'child',origin:'subagent',parentId:'a',displayTitle:'检查布局',running:true}
-      }})},workspaces:{list:store(workspace)},uiSession:{sessionStatus:store(statuses)},uiWorkspace:{
+      }})},workspaces:{list:store(workspace)},get:name=>name==='uiSession.sessionStatus'?store(statuses):undefined,uiWorkspace:{
         openSession:id=>window.opens.push(id),
       }};
-      // peek reads through ctx.get; the fixture keeps plain properties too.
-      const ctx=Object.assign({get:name=>services[name]},services);
       window.pins=ids=>{workspace.pinnedSessionIds=ids;for(const row of document.querySelectorAll('[data-row-key]')){const badge=row.querySelector('[data-fixture-pin]');if(badge)badge.hidden=!ids.includes(row.dataset.rowKey.slice(8));}listeners.forEach(fn=>fn());};
       window.setStatus=(id,value)=>{statuses.set(id,value);listeners.forEach(fn=>fn());};
       window.errors=[];window.opens=[];window.native=[];

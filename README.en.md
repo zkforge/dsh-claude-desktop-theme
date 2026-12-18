@@ -75,7 +75,7 @@ Custom background colours apply in light mode. The default font stacks begin wit
 
 ## Requirements
 
-The DSH Desktop version range is `>=0.3.0-rc.4 <0.4.0-0`. DSH 0.3 changed the plugin contract: this release reads CSS Module prefixes per host build and uses the 0.3 session, file and worktree APIs, so versions outside that range are not supported. The Windows 10 and later (64-bit) build was verified on `0.3.0-rc.4`; the macOS Apple silicon build has not been verified in this round. Building from source requires Node.js 22.18.0 or newer.
+This version requires DSH Desktop `>=0.3.0-rc.4 <0.4.0-0` and uses the 0.3 session, file and worktree APIs. The [desktop smoke tests](docs/host-compatibility.md) passed on macOS (Apple silicon) with `0.3.0-rc.4`. On Windows 10 and later (64-bit), installation and theme activation were checked on the same release. Full Windows desktop interaction tests are still pending. Building from source requires Node.js 22.18.0 or newer.
 
 Fully quit and reopen DSH after upgrading to load host interfaces and session projections.
 
