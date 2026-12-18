@@ -62,7 +62,7 @@ html[data-dsh-ccd-style="true"] .ST7X_W_root[data-phase="hero"] .bocITq_titleGro
 html[data-dsh-ccd-style="true"] .ST7X_W_root[data-phase="hero"] .bocITq_previewBadge {
   height: 20px;
   padding: 0 6px;
-  border-radius: 6px;
+  border-radius: var(--ccd-radius-compact);
   color: var(--ccd-text-secondary);
   font-size: 11px;
   line-height: 20px;

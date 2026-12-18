@@ -8,6 +8,33 @@ import { sessionInfoDemo, mountSessionInfoDemo } from '../scripts/lib/session-in
 
 findChrome();
 
+test('expanding the tool list keeps the information columns fixed when scrollbars appear', { timeout: 30000 }, async () => {
+  const demo = await sessionInfoDemo();
+  const profile = await mkdtemp(join(tmpdir(), 'ccd-session-info-gutter-'));
+  try {
+    await withPage({ url: 'about:blank', width: 1392, height: 932, profile, hideScrollbars: false }, async page => {
+      await mountSessionInfoDemo(page, demo);
+      const read = () => page.evaluate(`(() => {
+        const card=document.querySelector('.ccd-info-surface'), row=card.querySelector('.ccd-info-headline');
+        return { scrolls:card.scrollHeight>card.clientHeight, width:row.getBoundingClientRect().width };
+      })()`);
+      await page.evaluate(`(() => {
+        const card=document.querySelector('.ccd-info-surface');
+        card.style.maxHeight=[...card.children].reduce((height,section)=>height+section.offsetHeight,0)+8+'px';
+        const style=document.createElement('style');
+        style.textContent='.ccd-info-surface{scrollbar-width:auto}.ccd-info-surface::-webkit-scrollbar{width:12px}';
+        document.head.append(style);
+      })()`);
+      const before = await read();
+      await page.evaluate(`document.querySelector('.ccd-info-group summary').click()`);
+      const after = await read();
+      assert.equal(before.scrolls, false);
+      assert.equal(after.scrolls, true);
+      assert.equal(after.width, before.width);
+    });
+  } finally { await rm(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); }
+});
+
 test('retained right panels from inactive sessions do not cover the active transcript', {
   timeout: 30000,
 }, async () => {
@@ -91,12 +118,11 @@ test('session cards follow data, overlay chat beside tools, reorder and clean up
       assert.equal(await page.evaluate(`document.querySelector('${toggle}').hasAttribute('title')`), false);
       const geometry = await page.evaluate(`(()=>{const b=document.querySelector('${toggle}'),t=document.querySelector('[data-ccd-header-view="terminal"]');
         const s=getComputedStyle(b),r=b.getBoundingClientRect(),other=t.getBoundingClientRect(),divider=getComputedStyle(b,'::after');
-        return {width:r.width,otherWidth:other.width,height:r.height,otherHeight:other.height,bg:s.backgroundColor,divider:divider.width,gap:other.left-r.right};})()`);
+        return {width:r.width,otherWidth:other.width,height:r.height,otherHeight:other.height,bg:s.backgroundColor,divider:divider.content};})()`);
       assert.equal(geometry.width, geometry.otherWidth);
       assert.equal(geometry.height, geometry.otherHeight);
-      assert.notEqual(geometry.bg, 'rgba(0, 0, 0, 0)');
-      assert.equal(geometry.divider, '1px');
-      assert.ok(geometry.gap >= 12);
+      assert.equal(geometry.bg, 'rgb(233, 233, 233)');
+      assert.equal(geometry.divider, 'none');
       await page.evaluate(`document.querySelector('${toggle}').click()`); await pause();
       assert.equal(await text(), '');
       assert.equal(await page.evaluate(`document.querySelector('${toggle}').getAttribute('aria-pressed')`), 'false');
@@ -108,10 +134,20 @@ test('session cards follow data, overlay chat beside tools, reorder and clean up
       assert.equal(await page.evaluate(`getComputedStyle(document.getElementById('chat')).paddingRight`), '316px');
       const railGeometry = await page.evaluate(`(()=>{const rail=document.querySelector('[data-ccd-session-cards]'),card=rail.firstElementChild,scroll=document.querySelector('[data-conversation-scroll]');
         const r=rail.getBoundingClientRect(),c=card.getBoundingClientRect(),s=scroll.getBoundingClientRect(),body=document.getElementById('chat').getBoundingClientRect();
-        return{gutter:rail.offsetWidth-rail.clientWidth,shadowLeft:c.left-r.left,shadowRight:r.right-c.right,scrollRight:s.right- r.right,edge:body.right-s.right,width:c.width};})()`);
-      assert.equal(railGeometry.shadowLeft, 10);
-      assert.equal(railGeometry.shadowRight, 10 + railGeometry.gutter);
-      assert.equal(railGeometry.width, 288 - railGeometry.gutter, 'the rail reserves only padding and the platform scrollbar gutter');
+        return{top:c.top-body.top,bottom:body.bottom-c.bottom,insetLeft:c.left-r.left,insetRight:r.right-c.right,scrollRight:s.right-r.right,
+          edge:body.right-s.right,width:c.width,shadow:getComputedStyle(card).boxShadow};})()`);
+      assert.equal(railGeometry.top, 0);
+      assert.equal(railGeometry.bottom, 0);
+      assert.equal(railGeometry.insetLeft, 0);
+      assert.equal(railGeometry.insetRight, 0);
+      assert.equal(railGeometry.width, 308);
+      assert.equal(railGeometry.shadow, 'none');
+      const sections = await page.evaluate(`[...document.querySelector('.ccd-info-surface').children].map(section=>({
+        divider:getComputedStyle(section,'::before').height, border:getComputedStyle(section).borderTopWidth
+      }))`);
+      assert.deepEqual(sections, [
+        { divider: 'auto', border: '0px' }, { divider: '1px', border: '0px' }, { divider: '1px', border: '0px' },
+      ], 'one outer surface with two section dividers');
       assert.equal(railGeometry.scrollRight, 6, 'the native chat scrollbar is beyond the cards');
       assert.equal(railGeometry.edge, 2);
       assert.match(await text(), /MCP 工具/);
@@ -138,7 +174,7 @@ test('session cards follow data, overlay chat beside tools, reorder and clean up
       await page.evaluate(`document.querySelectorAll('.ccd-info-group').forEach(group=>{group.open=false})`); await pause();
       await page.evaluate(`document.querySelector('.ccd-info-grip').dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowDown',bubbles:true}))`); await pause();
       assert.match(await page.evaluate(`document.querySelector('.ccd-info-toggle').textContent`), /上下文/);
-      const drag = await page.evaluate(`(()=>{const rail=document.querySelector('[data-ccd-session-cards]'),card=rail.querySelector('[data-ccd-info-card="usage"]'),label=card.querySelector('.ccd-info-value > span'),r=label.getBoundingClientRect(),first=rail.firstElementChild.getBoundingClientRect();window.dragCard=card;
+      const drag = await page.evaluate(`(()=>{const surface=document.querySelector('.ccd-info-surface'),card=surface.querySelector('[data-ccd-info-card="usage"]'),label=card.querySelector('.ccd-info-value > span'),r=label.getBoundingClientRect(),first=surface.firstElementChild.getBoundingClientRect();window.dragCard=card;
         return {x:r.left+r.width/2,y:r.top+r.height/2,destination:first.top+30,top:card.getBoundingClientRect().top};})()`);
       await page.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: drag.x, y: drag.y });
       await page.send('Input.dispatchMouseEvent', { type: 'mousePressed', x: drag.x, y: drag.y, button: 'left', buttons: 1, clickCount: 1 });
@@ -146,22 +182,24 @@ test('session cards follow data, overlay chat beside tools, reorder and clean up
       await pause();
       const moved = await page.evaluate(`({moving:window.dragCard.hasAttribute('data-ccd-info-moving'),top:window.dragCard.getBoundingClientRect().top,same:window.dragCard===document.querySelector('[data-ccd-info-card="usage"]')})`);
       assert.equal(moved.moving, true);
-      assert.equal(moved.same, true, 'the actual whole card follows the pointer');
+      assert.equal(moved.same, true, 'the actual section follows the pointer');
       assert.ok(Math.abs(moved.top - drag.top - (drag.destination - drag.y)) < 2);
       await page.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: drag.x + 24, y: drag.destination, button: 'left', buttons: 0, clickCount: 1 });
       await pause();
-      assert.equal(await page.evaluate(`document.querySelector('[data-ccd-session-cards]').firstElementChild.getAttribute('data-ccd-info-card')`), 'usage');
+      assert.equal(await page.evaluate(`document.querySelector('.ccd-info-surface').firstElementChild.getAttribute('data-ccd-info-card')`), 'usage');
       const cancel = await page.evaluate(`(()=>{const r=document.querySelector('[data-ccd-info-card="usage"] .ccd-info-header').getBoundingClientRect();return{x:r.left+20,y:r.top+16}})()`);
       await page.send('Input.dispatchMouseEvent', { type: 'mousePressed', x: cancel.x, y: cancel.y, button: 'left', buttons: 1, clickCount: 1 });
       await page.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: cancel.x, y: cancel.y + 150, buttons: 1 });
       await page.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape' });
       await page.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: cancel.x, y: cancel.y + 150, button: 'left', buttons: 0, clickCount: 1 });
       await pause();
-      assert.equal(await page.evaluate(`document.querySelector('[data-ccd-info-dragging]')===null&&document.querySelector('[data-ccd-session-cards]').firstElementChild.getAttribute('data-ccd-info-card')==='usage'`), true,
+      assert.equal(await page.evaluate(`document.querySelector('[data-ccd-info-dragging]')===null&&document.querySelector('.ccd-info-surface').firstElementChild.getAttribute('data-ccd-info-card')==='usage'`), true,
         'Escape restores the order and removes drag geometry');
       await page.evaluate(`document.getElementById('chat').style.width='750px'`); await pause();
       assert.equal(await text(), '');
       assert.equal(await page.evaluate(`document.getElementById('chat').hasAttribute('data-ccd-session-info')`), false);
+      await page.evaluate(`document.querySelector('${toggle}').click()`); await pause();
+      assert.equal(await page.evaluate("document.getElementById('chat').dataset.ccdSessionInfo"), 'overlay', 'the narrow toggle opens without shrinking the transcript');
       await page.evaluate(`document.getElementById('chat').style.width='1100px'`); await pause();
       assert.match(await text(), /会话用量/);
       await page.evaluate(`const panel=document.createElement('aside');panel.id='native-rightbar';panel.setAttribute('data-sidebar-right-session','demo');panel.setAttribute('data-sidebar-right-panel','push');panel.setAttribute('data-sidebar-right-open','');document.body.append(panel);document.getElementById('chat').style.width='750px'`); await pause();
@@ -169,10 +207,12 @@ test('session cards follow data, overlay chat beside tools, reorder and clean up
        const overlay = await page.evaluate(`(()=>{const chat=document.getElementById('chat'),rail=document.querySelector('[data-ccd-session-cards]'),card=rail.firstElementChild;
          const r=rail.getBoundingClientRect(),b=chat.getBoundingClientRect(),c=card.getBoundingClientRect(),s=document.querySelector('[data-conversation-scroll]').getBoundingClientRect();
          return {mode:chat.getAttribute('data-ccd-session-info'),padding:getComputedStyle(chat).paddingRight,scrollWidth:s.width,chatWidth:b.width,
+           edges:[c.top-b.top,b.bottom-c.bottom,getComputedStyle(card).borderRadius,getComputedStyle(card).boxShadow],
            inside:r.left>=b.left&&r.right<=b.right,above:document.elementFromPoint(c.left+15,c.top+15)?.closest('[data-ccd-session-cards]')===rail};})()`);
        assert.equal(overlay.mode, 'overlay');
        assert.equal(overlay.padding, '0px', 'overlay does not reserve another column');
        assert.equal(overlay.scrollWidth, overlay.chatWidth, 'chat keeps its full width beside tools');
+       assert.deepEqual(overlay.edges, [0,0,'0px','none']);
        assert.equal(overlay.inside, true);
        assert.equal(overlay.above, true, 'cards receive pointer input above chat');
        await page.evaluate(`document.querySelector('${toggle}').click()`); await pause();
@@ -191,6 +231,73 @@ test('session cards follow data, overlay chat beside tools, reorder and clean up
       assert.doesNotMatch(await text(), /75\.0 tok\/s/);
       await page.evaluate(`window.demo.dispose()`); await pause();
       assert.equal(await page.evaluate(`document.querySelector('[data-ccd-session-info]')===null&&window.demo.listeners.size===0`), true);
+    });
+  } finally { await rm(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); }
+});
+
+test('native session sections replace the fallback rail only for their owning session', { timeout: 30000 }, async t => {
+  const demo = await sessionInfoDemo();
+  const profile = await mkdtemp(join(tmpdir(), 'ccd-session-native-'));
+  try {
+    await withPage({ url: 'about:blank', width: 1392, height: 932, profile }, async page => {
+      await mountSessionInfoDemo(page, demo);
+      const expectSections = expected => t.waitFor(async () => {
+        assert.equal(await page.evaluate("document.querySelectorAll('.ccd-native-info').length"), expected);
+      });
+      await page.evaluate(`
+        const scroll = document.querySelector('[data-conversation-scroll]');
+        const frame = document.createElement('div');
+        frame.dataset.slot = 'conversation.hero.frame';
+        frame.style.display = 'contents';
+        scroll.before(frame);
+        frame.append(scroll);
+        scroll.style.cssText='display:flex;flex-direction:column;overflow:auto;--dsh-conversation-viewport-height:780px;--dsh-composer-height:152px';
+        scroll.insertAdjacentHTML('beforeend',
+          '<aside data-chat-aside><div data-session-panel="docked"></div></aside><div data-conversation-overscroll="none"></div><div data-composer-seat style="margin-top:auto;height:88px;position:sticky;bottom:0;z-index:9"></div>');
+        window.panel = document.querySelector('[data-session-panel]');
+        panel.parentElement.style.cssText='position:sticky;top:0;height:0';
+        document.head.insertAdjacentHTML('beforeend','<style>@property --dsh-conversation-viewport-width{syntax:"<length>";inherits:false;initial-value:0px}[data-session-panel]{box-sizing:border-box;position:absolute;top:12px;right:8px;max-height:calc(var(--dsh-conversation-viewport-height) - var(--dsh-composer-height) - 24px);width:308px;overflow-y:auto}</style>');
+        window.demo.native(panel);
+      `);
+      await expectSections(3);
+      assert.deepEqual(await page.evaluate(`[
+        !!document.querySelector('.ccd-session-info-toggle,.ccd-session-cards,[data-ccd-session-info]'),
+        getComputedStyle(panel).borderLeftWidth, getComputedStyle(panel).boxShadow, getComputedStyle(panel).borderRadius
+      ]`), [false,'1px','none','0px']);
+      assert.deepEqual(await page.evaluate(`(() => {
+        const {top,right,bottom}=panel.getBoundingClientRect();
+        const chat=document.getElementById('chat').getBoundingClientRect();
+        return [top-chat.top, chat.right-right, chat.bottom-bottom];
+      })()`), [0,0,0], 'dock joins the header, window edge and bottom even with a composer');
+      await page.evaluate("panel.dataset.sessionPanelMotion='exit'");
+      await expectSections(0);
+      await page.evaluate("delete panel.dataset.sessionPanelMotion;panel.dataset.sessionPanel='overlay'");
+      await expectSections(3);
+      // DSH 0.3 switches to overlay at the 1000px chat width of a 1280px window.
+      const edges = () => page.evaluate(`(() => {
+        const {top,right,bottom,left}=panel.getBoundingClientRect();
+        const chat=document.getElementById('chat').getBoundingClientRect();
+        const composer=document.querySelector('[data-composer-seat]').getBoundingClientRect();
+        const transcript=document.querySelector('[data-conversation-overscroll]').getBoundingClientRect();
+        const style=getComputedStyle(panel);
+        return [top-chat.top,chat.right-right,chat.bottom-bottom,style.borderRadius,style.boxShadow,
+          style.borderLeftWidth,composer.right===transcript.right && composer.right<=left, panel.contains(document.elementFromPoint(left+1,bottom-1))];
+      })()`);
+      await page.evaluate(`document.getElementById('chat').style.cssText='width:1000px;--dsh-conversation-viewport-width:1000px'`);
+      assert.deepEqual(await edges(), [0,0,0,'0px','none','1px',true,true]);
+      assert.deepEqual(await page.evaluate(`[getComputedStyle(panel.parentElement).marginInlineEnd,
+        getComputedStyle(document.querySelector('[data-conversation-scroll]')).paddingInlineEnd]`), ['0px','0px'],
+        'opening the drawer leaves the native width probe and its scroll container unchanged');
+      await page.evaluate(`document.getElementById('chat').style.cssText='width:520px;--dsh-conversation-viewport-width:520px'`);
+      assert.deepEqual(await edges(), [0,0,0,'0px','none','1px',false,true]);
+
+      await page.evaluate('window.demo.changeSession()');
+      await expectSections(0);
+      await page.evaluate('panel.remove();window.demo.native(null)');
+      await t.waitFor(async () => {
+        assert.equal(await page.evaluate("document.querySelectorAll('.ccd-session-info-toggle').length"), 1);
+      });
+      await page.evaluate('window.demo.dispose()');
     });
   } finally { await rm(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); }
 });

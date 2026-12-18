@@ -47,7 +47,7 @@ const drag = (page, key, delta, { up = true, pointer = 7 } = {}) => page.evaluat
 })()`);
 
 async function bundleAndSheet() {
-  const sheet = (await Promise.all(['src/client/theme/tokens.css', 'src/client/theme/base.css'].map(path => readFile(join(root,path),'utf8')))).join('\n');
+  const sheet = (await Promise.all(['src/client/theme/tokens.css', 'src/client/theme/menus.css', 'src/client/theme/base.css'].map(path => readFile(join(root,path),'utf8')))).join('\n');
   const bundle = await build({ stdin: { resolveDir: root, contents: `
 import { mountRightPanel } from './src/client/features/right-panel/mount.ts';
 import { mountRightPanes } from './src/client/compat/right-panes.ts';
@@ -76,13 +76,13 @@ const sidebar={close:id=>window.closeTab(id),openTabs:{getSnapshot:()=>window.ta
   node.prepend(header);node.querySelector('[data-dockkit-float-close]').onclick=()=>window.closeTab(id);
   window.notify();
  },dock:id=>window.calls.dock.push(id),focus:id=>{window.focused=id;document.querySelectorAll('[data-dockkit-float-active]').forEach(node=>node.removeAttribute('data-dockkit-float-active'));document.querySelector('[data-dockkit-content="'+id+'"]')?.setAttribute('data-dockkit-float-active','')},
- openTab:kind=>{window.calls.open.push(kind);window.add(kind==='files'?'auto-files':'auto-'+kind+'-'+window.calls.open.length,kind)},
+ openTab:(kind,options)=>{window.openPlacement=options;window.calls.open.push(kind);window.add(kind==='files'?'auto-files':'auto-'+kind+'-'+window.calls.open.length,kind)},
  toggleExpanded:()=>{window.calls.toggle++;const node=document.querySelector('[data-sidebar-right-session="'+window.session()+'"] .panel');node.toggleAttribute('data-sidebar-right-open')}
 };
 document.addEventListener('click',event=>{if(event.target.closest('[data-sidebar-right-toggle]'))sidebar.toggleExpanded()});
-const ctx={inject:(names,fn)=>({
+const ctx={get:name=>name==='shortcuts'?{catalog:{getSnapshot:()=>[{id:'files',keys:['⇧','⌘','F'],aria:'Shift+Meta+F'}]}}:undefined,inject:(names,fn)=>({
  dispose:window.legacy && names.includes('sidebarRightTabs') ? ()=>{} : fn({sidebarRight:sidebar,
- sidebarRightTabs:{guide:()=>['files','browser','files'].map(kind=>({kind,title:()=>kind}))}})
+ sidebarRightTabs:{guide:()=>['files','browser','files'].map(kind=>({kind,commandId:kind,title:()=>kind}))}})
 })};
 window.mount=(features={})=>{
  const scope=new CleanupScope(error=>window.errors.push(String(error)));
@@ -424,7 +424,7 @@ test('browser address occupies the second row; capture delegates to the guest an
   await click(page,'[data-ccd-pane-more]');await wait(page);
   assert.equal(await page.evaluate("document.querySelector('[data-ccd-browser-menu]').textContent"),'保存截图');
   assert.equal(await page.evaluate("document.querySelector('[data-ccd-browser-save-screenshot]').disabled"),true);
-  assert.equal(await page.evaluate("document.querySelector('[data-ccd-browser-menu]').getBoundingClientRect().width"),130);
+  assert.equal(await page.evaluate("document.querySelector('[data-ccd-browser-menu]').getBoundingClientRect().width"),200);
   const shot=await page.send('Page.captureScreenshot',{format:'png'});await writeFile('/tmp/ccd-browser-capture-menu.png',Buffer.from(shot.data,'base64'));
   await page.evaluate("document.querySelector('[data-ccd-browser-menu]').hidePopover()");await wait(page);
   await page.evaluate("document.querySelector('[data-ccd-browser-toolbar] input').focus()");await wait(page);
@@ -568,17 +568,30 @@ test('single card docks restored floats and opens registered tools from the keyb
   assert.deepEqual(await page.evaluate('window.calls.dock'), ['restored-pane']);
   assert.equal(await page.evaluate("document.querySelector('[data-dockkit-tab=files]').hasAttribute('data-ccd-files-tab-kind')"), true);
   await click(page, '[data-dockkit-add-tab]');
-  assert.deepEqual(await page.evaluate("[...document.querySelectorAll('[data-ccd-right-add-kind]')].map(button=>button.textContent)"), ['files','browser']);
+  assert.deepEqual(await page.evaluate("[...document.querySelectorAll('[data-ccd-right-add-label]')].map(button=>button.textContent)"), ['files','browser']);
+  assert.deepEqual(await page.evaluate(`(() => {
+    const menu = document.querySelector('[data-ccd-right-add-menu]');
+    const row = menu.querySelector('button');
+    return [menu.offsetWidth, getComputedStyle(menu).borderRadius, row.offsetHeight,
+      getComputedStyle(row).fontSize, row.querySelector('svg').getBoundingClientRect().width,
+      row.getAttribute('aria-keyshortcuts'), menu.querySelectorAll('kbd').length, row.querySelector('kbd').textContent];
+  })()`), [200,'16px',28,'14px',16,'Shift+Meta+F',1,'⇧ ⌘ F']);
   await page.evaluate("document.dispatchEvent(new KeyboardEvent('keydown',{key:'End',bubbles:true})); document.activeElement.click()");
   assert.deepEqual(await page.evaluate('window.calls.open'), ['browser']);
+  assert.deepEqual(await page.evaluate('window.openPlacement'), {paneId:'second'}, 'open in the pane whose plus was clicked');
   await click(page, '[data-dockkit-add-tab]');
   await page.evaluate("document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))");
   assert.equal(await page.evaluate("document.activeElement.hasAttribute('data-dockkit-add-tab')"), true);
+  assert.equal(await page.evaluate("document.activeElement.getAttribute('aria-expanded')"), 'false');
+  await click(page, '[data-dockkit-add-tab]');
+  await page.evaluate("document.querySelector('[data-sidebar-right-session]').hidden=true");
+  await wait(page);
+  assert.equal(await page.evaluate("document.querySelector('[data-ccd-right-add-menu]')"), null, 'no stale picker after a session switch');
   await page.evaluate('window.release()');
   assert.equal(await page.evaluate("document.querySelector('[data-ccd-files-tab-kind],[data-ccd-right-add-menu]')"), null);
 }, `
   window.add('files','files');
   document.querySelector('[data-dockkit-tab]').setAttribute('data-dockkit-tab','files');
   document.querySelector('[data-dockkit-content=files]').setAttribute('data-dockkit-float','restored-pane');
-  document.querySelector('[data-dockkit-strip]').insertAdjacentHTML('beforeend','<button data-dockkit-add-tab>+</button>');
+  document.querySelector('[data-dockkit-strip]').insertAdjacentHTML('beforeend','<button data-dockkit-add-tab="second" aria-expanded="false">+</button>');
 `, false));

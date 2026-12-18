@@ -36,7 +36,7 @@ async function withControls(split, run) {
     bundle: true, write: false, format: 'iife', jsx: 'automatic',
   });
   const styles = (await Promise.all([
-    'src/client/theme/tokens.css', 'src/client/features/model-controls/controls.css', 'src/client/features/model-controls/effort.css',
+    'src/client/theme/tokens.css', 'src/client/theme/menus.css', 'src/client/features/model-controls/controls.css', 'src/client/features/model-controls/effort.css',
   ].map(path => readFile(join(root, path), 'utf8')))).join('\n');
   const profile = await mkdtemp(join(tmpdir(), 'ccd-model-menu-'));
   try {

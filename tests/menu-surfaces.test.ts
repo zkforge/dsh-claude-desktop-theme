@@ -3,32 +3,6 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-/*
- * Host popup contract (DESIGN.md §6.7).
- *
- * Every menu the host draws is built from one card — `ui-primitives`'
- * `MenuSurface`, which tags itself `data-menu-material` — and from the rows of
- * whichever primitive renders inside it: `Menu`'s `button[role="menuitem"]`
- * (workspace ⋯, session ⋯, view options, permission, the hero pickers) or the
- * Composer command palette's `button[role="option"]`. `theme/menus.css` is the
- * one sheet that draws that family, so these rules are pinned here rather than
- * per menu: a card that is 12px with a 1px outline, the hairline three-layer
- * shadow and the card fill; a 24px cell per row with a 6px corner and no
- * leading icon seat; one hover fill, the fill plus §七's ring for keyboard
- * focus.
- *
- * Two facts decide how the rules are written, and both are asserted:
- * - the seat and the card are matched through the primitive's own hooks —
- *   `data-menu-material`, `[role="menuitem"]`, `[role="option"]` and the pinned
- *   `_4ub78_` / `_ri079_` neighbourhood — never through a menu of one feature,
- *   so a later menu cannot arrive with the host's 16px material while the rest
- *   of the interface is flat;
- * - the signed-in account card is the one exception the design document names:
- *   its rows and leading glyphs are its reference's own
- *   (`features/sidebar/account-menu.css`), so every row rule carries
- *   `:not([data-ccd-account-menu])` while the card rule covers it too.
- */
-
 const read = (path: string): string =>
   readFileSync(fileURLToPath(new URL(path, import.meta.url)), 'utf8');
 
@@ -54,89 +28,42 @@ const menus = rules(read('../src/client/theme/menus.css'));
 const composer = rules(read('../src/client/theme/composer.css'));
 const tokens = read('../src/client/theme/tokens.css');
 
-/** Rules that draw a row: the ones naming a row role. */
-const rowRules = menus.filter(rule => rule.selector.includes('[role="menuitem"]')
-  || rule.selector.includes('[role="option"]'));
-
-test('one card rule draws every host popup surface', () => {
-  const cards = menus.filter(rule => rule.selector === `${MARKER} [data-menu-material]`);
-  assert.equal(cards.length, 1, 'menus.css should draw exactly one popup card');
-  const body = cards[0]?.body ?? '';
-  assert.match(body, /box-sizing:\s*border-box/u);
-  assert.match(body, /border:\s*1px solid var\(--ccd-border\)/u);
-  assert.match(body, /border-radius:\s*var\(--ccd-radius-panel\)/u);
-  assert.match(body, /background:\s*var\(--ccd-card\)/u);
-  assert.match(body, /box-shadow:\s*var\(--ccd-effort-shadow\)/u);
-  /* The fill is replaced through the token the material layer reads, and the
-     blur is withdrawn with it: naming `.material` would pin a second hash. */
-  assert.match(body, /--dsw-menu-surface-fill:\s*var\(--ccd-card\)/u);
-  assert.match(body, /--dsw-menu-backdrop-filter:\s*none/u);
-  /* The card is reached by the surface's own tag, not by an expanded chip:
-     every menu that opens anywhere in the window takes it. */
-  assert.ok(!cards[0]?.selector.includes(':has('), cards[0]?.selector ?? '');
-  /* The host's card values stay the host's. */
-  for (const property of ['padding:', 'min-width', 'max-height', 'overflow']) {
-    assert.ok(!body.includes(property), `${property} is the host's`);
+test('one shared surface draws the host, standalone actions and pickers', () => {
+  const cards = menus.filter(rule => rule.body.includes('box-shadow: var(--ccd-view-menu-shadow)'));
+  assert.equal(cards.length, 1);
+  const {selector, body} = cards[0]!;
+  for (const target of ['[data-menu-material]', '[role="menu"]', '.ccd-model-panel', '.ccd-settings-menu']) {
+    assert.ok(selector.includes(target), target);
   }
+  for (const token of ['--ccd-border', '--ccd-menu-radius', '--ccd-card']) assert.ok(body.includes(token));
+  assert.ok(body.includes('--dsw-menu-backdrop-filter: none'));
+  assert.equal(composer.filter(rule => rule.selector.includes('[data-menu-material]')).length, 0);
 });
 
-test('the card is drawn in one place, not copied per menu', () => {
-  assert.equal(composer.filter(rule => rule.selector.includes('[data-menu-material]')).length, 0,
-    'composer.css should no longer draw a popup card of its own');
-});
-
-test('both row families are the document’s 24px cell', () => {
-  const cells = rowRules.filter(rule => rule.selector.includes(`${MARKER} [data-menu-material]${ACCOUNT} [role="menuitem"]`) && rule.body.includes('min-height: 24px'));
-  assert.equal(cells.length, 1, 'menus.css should draw exactly one row cell');
-  const rule = cells[0] as Rule;
-  for (const role of ['[role="menuitem"]', '[role="option"]']) {
-    assert.ok(rule.selector.includes(`${MARKER} [data-menu-material]${ACCOUNT} ${role}`), rule.selector);
+test('host rows and plugin pickers share dimensions and interaction states', () => {
+  const rows = menus.filter(rule => rule.body.includes('min-height: var(--ccd-menu-row-height)'));
+  assert.equal(rows.length, 1);
+  const states = menus.filter(rule => rule.body.includes('background: var(--ccd-tool-hover)'));
+  assert.equal(states.length, 1);
+  for (const rule of [rows[0]!, states[0]!]) {
+    for (const role of ['menuitem', 'menuitemradio', 'menuitemcheckbox', 'option']) {
+      assert.ok(rule.selector.includes('[role="' + role + '"]'), role);
+    }
+    assert.ok(rule.selector.includes('.ccd-model-options'));
+    assert.ok(rule.selector.includes('.ccd-model-pin'));
   }
-  assert.match(rule.body, /box-sizing:\s*border-box/u);
-  assert.match(rule.body, /min-height:\s*24px/u);
-  assert.match(rule.body, /padding-block:\s*2px/u);
-  assert.match(rule.body, /border-radius:\s*var\(--ccd-table-radius\)/u);
-  /* The host's own type, x and gap are what keep the label's measure and its
-     8px start padding; none of them travels with the height. */
-  for (const property of ['font-size', 'line-height', 'gap', 'padding:', 'padding-inline']) {
-    assert.ok(!rule.body.includes(property), `${property} is the host's`);
+  for (const state of [':hover', ':focus-visible', ':disabled', 'aria-selected', 'aria-expanded']) {
+    assert.ok(states[0]!.selector.includes(state), state);
   }
+  assert.match(states[0]!.body, /outline: none/u);
 });
 
-test('no popup row leads with an icon seat', () => {
-  const seats = menus.filter(rule => rule.body.includes('display: none')
-    && rule.selector.includes('._itemIcon_4ub78_148'));
-  assert.equal(seats.length, 1, 'menus.css should hide exactly one kind of icon seat');
-  const selector = seats[0]?.selector ?? '';
-  /* `Menu`'s seat, and the command palette's decorative first child span —
-     the palette's class prefix is pinned nowhere, so its seat is told by
-     `aria-hidden`, which is what makes it a seat rather than content. */
-  assert.ok(selector.includes(`${MARKER} [data-menu-material]${ACCOUNT} [role="menuitem"] > ._itemIcon_4ub78_148`), selector);
-  assert.ok(selector.includes(`${MARKER} [data-menu-material]${ACCOUNT} [role="option"] > span[aria-hidden="true"]:first-child`), selector);
-  assert.equal((seats[0]?.body ?? '').trim(), 'display: none;');
-});
-
-test('the pointer and the keyboard share one fill, and no row draws a ring', () => {
-  const hover = rowRules.filter(rule => rule.body.includes('background: var(--ccd-hover)'));
-  assert.equal(hover.length, 1, 'menus.css should draw exactly one hover fill');
-  const hoverSelector = hover[0]?.selector ?? '';
-  /* Every state the host fills for itself: pointer and keyboard on a `Menu`
-     row, pointer and the listbox keyboard cursor on a palette row. */
-  assert.ok(hoverSelector.includes('[role="menuitem"]:hover:not(:disabled)'), hoverSelector);
-  assert.ok(hoverSelector.includes('[role="menuitem"]:focus-visible:not(:disabled)'), hoverSelector);
-  assert.ok(hoverSelector.includes('[role="option"]:hover'), hoverSelector);
-  assert.ok(hoverSelector.includes('[role="option"][aria-selected="true"]'), hoverSelector);
-  assert.match(hover[0]?.body ?? '', /background:\s*var\(--ccd-hover\)/u);
-
-  /* No emphasis ring on a popup row: the fill is the one indication, and the
-     rule that states it says `none` rather than leaving it to the host. */
-  const outlines = rowRules.filter(rule => rule.selector.includes(`${MARKER} [data-menu-material]${ACCOUNT} [role="menuitem"]:focus-visible`)).flatMap(rule => [...rule.body.matchAll(/outline[^;]*;/gu)].map(([text]) => text.trim()));
-  assert.deepEqual(outlines, ['outline: none;'], 'the popup family states no ring and nothing else');
-  const noRing = rowRules.filter(rule => rule.selector.includes(`${MARKER} [data-menu-material]${ACCOUNT} [role="menuitem"]:focus-visible`) && rule.body.includes('outline: none'));
-  assert.equal(noRing.length, 1, 'menus.css should state the row has no ring');
-  const noRingSelector = noRing[0]?.selector ?? '';
-  assert.ok(noRingSelector.includes(`${MARKER} [data-menu-material]${ACCOUNT} [role="menuitem"]:focus-visible`), noRingSelector);
-  assert.ok(noRingSelector.includes(`${MARKER} [data-menu-material]${ACCOUNT} [role="option"][aria-selected="true"]`), noRingSelector);
+test('leading icons stay visible and only empty seats collapse', () => {
+  const icons = menus.filter(rule => rule.selector.includes('._itemIcon_4ub78_148'));
+  assert.ok(icons.some(rule => rule.body.includes('var(--ccd-menu-icon-size)')));
+  for (const rule of icons.filter(rule => rule.body.includes('display: none'))) {
+    assert.ok(rule.selector.includes(':empty'));
+  }
 });
 
 test('the card’s non-option rows keep the same 24px rhythm', () => {
@@ -157,10 +84,10 @@ test('the card’s non-option rows keep the same 24px rhythm', () => {
   assert.match(rule.body, /color:\s*var\(--ccd-text-secondary\)/u);
 });
 
-test('the card’s internal hairlines take the soft line', () => {
+test('group lines use a single inset hairline', () => {
   const separator = menus.filter(rule => rule.selector.includes('[role="separator"]'));
   assert.equal(separator.length, 1, 'one separator rule');
-  assert.match(separator[0]?.body ?? '', /background:\s*var\(--ccd-border-soft\)/u);
+  assert.match(separator[0]?.body ?? '', /margin: 4px 8px/u);
   const footer = menus.filter(rule => rule.selector.includes('._footer_4ub78_62'));
   assert.equal(footer.length, 1, 'one footer rule');
   assert.match(footer[0]?.body ?? '', /border-top-color:\s*var\(--ccd-border-soft\)/u);

@@ -11,46 +11,16 @@ html[data-dsh-ccd-style="true"] [data-sidebar-right-panel] [data-dockkit-divider
   transition: none;
 }
 
-/*
- * The right panel is a floating card (its interior is `right-panel.css`).
- *
- * The occupant draws a full-height panel against the column's right edge and
- * the host sizes it inline; padding on that panel insets every box inside it —
- * the DockKit surface, and with it the tab strip, the panes and the split
- * divider — from the column's top, right and bottom edges. The inset therefore
- * holds at every width (it is not part of the width the host writes), mid-drag
- * (the width changes per frame, the padding does not) and in the full-screen
- * state, where the panel is `100vw` wide and the same 8px reads as the window's
- * own four sides. The drag handle keeps its own coordinates: it is a sibling of
- * the panel, drawn on the column's left edge.
- *
- * The fill, outline and shadow go on the DockKit surface rather than on the
- * panel box, because the surface is the one box that holds every column of a
- * split panel: two panes share one card and their divider stays a hairline
- * inside it. They are scoped to the open state — a collapsed panel keeps the
- * track's full height while hidden, and a card painted there would hang
- * over the centre column.
- */
-html[data-dsh-ccd-style="true"] [data-sidebar-right-panel] {
-  box-sizing: border-box;
-  padding: var(--ccd-right-panel-inset);
-}
-
+/* The open dock fills the host track. Only the side adjoining chat has an edge. */
 html[data-dsh-ccd-style="true"] [data-sidebar-right-panel][data-sidebar-right-open] [data-dockkit-surface] {
-  background: var(--ccd-card);
-  border: 1px solid var(--ccd-right-panel-border);
-  border-radius: var(--ccd-right-panel-radius);
-  box-shadow: var(--ccd-right-panel-shadow);
-  /* The card's corner clips the rows and fills of its columns. Floating panes
-     are `position: fixed` children of the surface and escape this, which is the
-     host's own treatment for them. */
-  overflow: hidden;
+  background: var(--ccd-canvas);
 }
 
-/* A dock column gives up its own fill: the card is the surface, and the host
-   fills each pane and empty column with the canvas token — the colour of the
-   frame around the card. Column 0's hairline is the column's outer edge, not
-   the card's, so it goes too. */
+html[data-dsh-ccd-style="true"] [data-sidebar-right-panel="push"][data-sidebar-right-open] [data-dockkit-surface] {
+  border-left: 0.5px solid var(--ccd-border);
+}
+
+/* The surface supplies the shared fill and edge when either pane is empty. */
 html[data-dsh-ccd-style="true"] [data-sidebar-right-panel] [data-dockkit-pane],
 html[data-dsh-ccd-style="true"] [data-sidebar-right-panel] [data-dockkit-empty] {
   background: transparent;
@@ -58,13 +28,6 @@ html[data-dsh-ccd-style="true"] [data-sidebar-right-panel] [data-dockkit-empty] 
 
 html[data-dsh-ccd-style="true"] [data-sidebar-right-panel] [data-dockkit-column="0"] > [data-dockkit-pane] {
   border-left: 0;
-}
-
-
-html[data-dsh-ccd-style="true"] [data-side="rightbar"] {
-  translate: var(--ccd-right-panel-inset) 0;
-  top: var(--ccd-right-panel-inset);
-  bottom: var(--ccd-right-panel-inset);
 }
 
 /* Keep the session mounted while the fullscreen dock takes the reading area. */
@@ -75,9 +38,42 @@ html[data-dsh-ccd-style="true"] [data-rightbar-fullscreen] .ccd-session-cards {
 
 html[data-dsh-ccd-style="true"] [data-sidebar-right-panel="fullscreen"][data-sidebar-right-open] {
   background: var(--ccd-canvas);
+  max-width: none;
+}
+
+/* Keep the left sidebar's live grid track when maximizing the dock. The
+   narrow window's sidebar is a native drawer above this grid. */
+html[data-dsh-ccd-style="true"] ._6Qf49G_frame[data-rightbar-fullscreen]:not([data-sidebar-collapsed], [data-sidebar-drawer])
+  > ._6Qf49G_rightbarCol {
+  grid-area: 1 / 2 / 2 / -1;
+}
+
+html[data-dsh-ccd-style="true"] ._6Qf49G_frame[data-rightbar-fullscreen]:not([data-sidebar-collapsed], [data-sidebar-drawer])
+  > ._6Qf49G_rightbarCol [data-sidebar-right-panel="fullscreen"] {
+  width: 100% !important;
+}
+
+html[data-dsh-ccd-style="true"][data-platform="darwin"] [data-sidebar-collapsed] [data-sidebar-right-panel="fullscreen"]
+  [data-dockkit-column="0"] [data-dockkit-strip] {
+  padding-inline-start: max(var(--dsh-dockkit-strip-inline-start, 10px), var(--dsh-frame-leading-clearance, 0px));
 }
 
 html[data-dsh-ccd-style="true"][data-platform="darwin"] [data-sidebar-right-panel="fullscreen"]
-  [data-dockkit-host="dock"][data-dockkit-column="0"] [data-dockkit-strip] {
-  padding-inline-start: max(var(--dsh-dockkit-strip-inline-start, 10px), var(--dsh-frame-leading-clearance, 0px));
+  [data-dockkit-column="0"] {
+  --dsh-dockkit-strip-inline-start: 10px;
+}
+
+/* The maximized DockKit cells sit at layer 40. Keep the shell above its
+   controls and leave the leading strip padding outside the macOS drag area. */
+html[data-dsh-ccd-style="true"][data-platform="darwin"] [data-rightbar-fullscreen][data-sidebar-collapsed] [data-shell-leading] {
+  z-index: 50;
+}
+
+html[data-dsh-ccd-style="true"][data-platform="darwin"] [data-rightbar-fullscreen][data-sidebar-collapsed] [data-dockkit-strip] {
+  -webkit-app-region: no-drag;
+}
+
+html[data-dsh-ccd-style="true"][data-platform="darwin"] [data-rightbar-fullscreen][data-sidebar-collapsed] [data-dockkit-strip-fill] {
+  align-self: stretch;
+  -webkit-app-region: drag;
 }

@@ -1,3 +1,4 @@
+import { Icon } from '../../compat/Icon.tsx';
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type { KeyboardEvent as ReactKeyboardEvent, ReactElement } from 'react';
 import type { ViewOptionsGroup, ViewOptionsGroupRead, ViewOptionsPort } from '../../contracts/ports.ts';
@@ -72,26 +73,6 @@ function optionsOf(group: ViewOptionsGroupRead, index: number, copy: Copy): read
 function valueOf(group: ViewOptionsGroupRead, index: number, copy: Copy): string {
   if (index === FILTER_GROUP) return copy.filters[group.selected] ?? '';
   return group.labels[group.selected] ?? '';
-}
-
-/** One row's trailing disclosure mark, drawn at the family's 16px. */
-function Chevron(): ReactElement {
-  return (
-    <svg className="ccd-view-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor"
-      strokeWidth="1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M6.25 3.5L10.75 8L6.25 12.5" />
-    </svg>
-  );
-}
-
-/** The selected mark: the same accent check the host's own rows draw. */
-function Check(): ReactElement {
-  return (
-    <svg className="ccd-view-check" viewBox="0 0 16 16" fill="none" stroke="currentColor"
-      strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M3 8.5L6.4 11.9L13 4.6" />
-    </svg>
-  );
 }
 
 export interface ViewOptionsCardProps {
@@ -342,9 +323,10 @@ export function ViewOptionsCard({
                   // ArrowUp/Down and Tab bubble to the card's single handler.
                 }}
               >
+                <Icon name={index === FILTER_GROUP ? 'Filter' : index === 0 ? 'Group' : 'Sort'} />
                 <span className="ccd-view-row-label">{index === FILTER_GROUP ? copy.status : group.label}</span>
                 <span className="ccd-view-row-value">{index === 0 && groupByStatus ? copy.groupByStatus : valueOf(group, index, copy)}</span>
-                <Chevron />
+                <Icon name="CaretRight" className="ccd-view-chevron" />
               </button>
               {openRow === index && (
                 <div
@@ -368,7 +350,7 @@ export function ViewOptionsCard({
                         if (event.key === 'ArrowLeft') { event.preventDefault(); closeFlyout(index); }
                       }}>
                       <span className="ccd-view-row-label">{copy.groupByStatus}</span>
-                      {groupByStatus && <Check />}
+                      {groupByStatus && <Icon name="Check" className="ccd-view-check" />}
                     </button>
                   )}
                   {options.map(option => (
@@ -390,7 +372,7 @@ export function ViewOptionsCard({
                       }}
                     >
                       <span className="ccd-view-row-label">{option.label}</span>
-                      {option.host === group.selected && <Check />}
+                      {option.host === group.selected && <Icon name="Check" className="ccd-view-check" />}
                     </button>
                   ))}
                 </div>
@@ -414,8 +396,9 @@ export function ViewOptionsCard({
           setShowEmptyGroups(next);
         }}
       >
+        <Icon name="Folder" />
         <span className="ccd-view-row-label">{copy.showEmptyGroups}</span>
-        {on && <Check />}
+        {on && <Icon name="Check" className="ccd-view-check" />}
       </button>
       {filtersOff && (
         <>
@@ -435,6 +418,7 @@ export function ViewOptionsCard({
               })();
             }}
           >
+            <Icon name="ArrowClockwise" />
             <span className="ccd-view-row-label">{copy.clearFilters}</span>
           </button>
         </>

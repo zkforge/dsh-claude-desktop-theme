@@ -269,7 +269,7 @@ try {
       const menu = getComputedStyle(document.querySelector('[data-ccd-sidebar-more-menu]'));
       return {
         radius: menu.borderRadius,
-        expectedRadius: menu.getPropertyValue('--ccd-radius-panel').trim(),
+        expectedRadius: menu.getPropertyValue('--ccd-menu-radius').trim(),
         shadow: menu.boxShadow,
         visibleBacking: [...document.querySelectorAll('[data-menu-backing]')]
           .some(node => getComputedStyle(node).display !== 'none'),

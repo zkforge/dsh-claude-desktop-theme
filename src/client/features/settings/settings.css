@@ -112,7 +112,7 @@
   display: inline-flex;
   align-items: center;
   padding: 1px;
-  border-radius: 9px;
+  border-radius: var(--ccd-radius-tab, 9px);
   background: var(--ccd-track, var(--dsw-alias-interactive-bg-hover));
 }
 
@@ -125,7 +125,7 @@
   height: 30px;
   padding: 0;
   border: 1px solid transparent;
-  border-radius: 8px;
+  border-radius: var(--ccd-radius-row, 8px);
   background: none;
   color: var(--dsw-alias-label-secondary);
   cursor: pointer;
@@ -257,7 +257,7 @@
   box-sizing: border-box;
   padding: 4px;
   border: 1px solid var(--ccd-border-soft, var(--dsw-alias-border-l2));
-  border-radius: 12px;
+  border-radius: var(--ccd-radius-panel, 12px);
   overflow: hidden;
   background: var(--ccd-card, var(--dsw-alias-bg-layer-1));
   box-shadow: var(--ccd-view-menu-shadow, var(--dsw-elevation-prominent));
@@ -333,7 +333,7 @@
   height: 34px;
   padding: 0 12px;
   border: 1px solid var(--dsw-alias-border-l2);
-  border-radius: 8px;
+  border-radius: var(--ccd-radius-row, 8px);
   background: none;
   color: var(--dsw-alias-label-primary);
   font: var(--dsw-font-xs-13);
@@ -356,7 +356,7 @@
   height: 34px;
   padding: 0 12px;
   border: 1px solid var(--dsw-alias-border-l2);
-  border-radius: 8px;
+  border-radius: var(--ccd-radius-row, 8px);
   background: var(--dsw-alias-bg-layer-1);
   color: var(--dsw-alias-label-primary);
   font: inherit;
@@ -393,7 +393,7 @@
   gap: 6px;
   padding: 8px;
   border: 1px solid var(--dsw-alias-border-l2);
-  border-radius: 14px;
+  border-radius: var(--ccd-radius-panel, 14px);
   background: var(--dsw-alias-bg-layer-2);
   color: var(--dsw-alias-label-primary);
   font: var(--dsw-font-s-14);
@@ -439,10 +439,10 @@
   align-items: center;
   gap: 8px;
   width: 100%;
-  min-height: 36px;
-  padding: 7px 12px;
+  min-height: var(--ccd-menu-row-height, 28px);
+  padding: 4px 8px;
   border: 0;
-  border-radius: 9px;
+  border-radius: var(--ccd-radius-tab, 9px);
   background: none;
   color: var(--dsw-alias-label-primary);
   font: var(--dsw-font-s-14);
@@ -481,17 +481,9 @@
   list-style: none;
 }
 
-/* Font-menu reference at @2x: 28px rows, 6px outer / 12px inner
-   horizontal insets, a 36px search band and a softly frosted 14px shell. */
 .ccd-settings-font-menu {
-  --ccd-font-menu-surface: var(--ccd-card, var(--dsw-alias-bg-layer-2));
   gap: 0;
-  padding: 0;
   overflow: hidden;
-  border-color: color-mix(in srgb, var(--dsw-alias-border-l2) 70%, transparent);
-  background: color-mix(in srgb, var(--ccd-font-menu-surface) 96%, transparent);
-  box-shadow: var(--ccd-font-menu-shadow, var(--dsw-elevation-prominent));
-  backdrop-filter: blur(20px) saturate(1.2);
 }
 
 .ccd-settings-font-search {
@@ -507,7 +499,7 @@
   height: 27px;
   padding: 0 12px;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--ccd-radius-row, 8px);
   background: transparent;
   appearance: none;
 }
@@ -541,19 +533,8 @@
   box-sizing: border-box;
   min-height: 0;
   max-height: none;
-  padding: 4px 6px 6px;
+  padding: 4px 0 0;
   scroll-padding-block: 4px;
-}
-
-.ccd-settings-font-menu .ccd-settings-menu-item {
-  min-height: 28px;
-  padding: 4px 12px;
-  border-radius: 8px;
-  line-height: 20px;
-}
-
-.ccd-settings-font-menu .ccd-settings-menu-item:is([aria-selected='true'], [data-active='true'], :hover, :focus-visible) {
-  background: var(--ccd-font-menu-selected, var(--dsw-alias-interactive-bg-hover));
 }
 
 .ccd-settings-font-menu .ccd-settings-menu-check {
@@ -580,7 +561,7 @@
   height: 34px;
   padding: 0 14px;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--ccd-radius-row, 8px);
   background: var(--dsw-alias-brand-primary);
   color: var(--dsw-alias-label-primary-foreground);
   font: var(--dsw-font-xs-strong-13);
@@ -599,7 +580,7 @@
 }
 
 html[data-dsh-ccd-style="true"] [data-shortcut-modal="settings"] .Dws9Sa_actions button {
-  border-radius: 8px;
+  border-radius: var(--ccd-radius-row, 8px);
 }
 
 @media (max-width: 620px) {
@@ -759,13 +740,13 @@ html[data-dsh-ccd-style="true"] [data-shortcut-modal="settings"] .Dws9Sa_actions
 }
 
 .ccd-theme-panel .ccd-settings-segmented {
-  border-radius: 8px;
+  border-radius: var(--ccd-radius-row, 8px);
 }
 
 .ccd-theme-panel .ccd-settings-segment {
   width: 26px;
   height: 26px;
-  border-radius: 7px;
+  border-radius: var(--ccd-radius-row, 7px);
 }
 
 .ccd-theme-panel .ccd-settings-button-quiet {
@@ -786,7 +767,7 @@ html[data-dsh-ccd-style="true"] [data-shortcut-modal="settings"] .Dws9Sa_actions
 .ccd-theme-panel .ccd-settings-text {
   height: 28px;
   border-color: var(--ccd-border-soft, var(--dsw-alias-border-l2));
-  border-radius: 8px;
+  border-radius: var(--ccd-radius-row, 8px);
   background: var(--ccd-card, var(--dsw-alias-bg-layer-1));
 }
 

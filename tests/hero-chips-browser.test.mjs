@@ -291,7 +291,7 @@ test('a short directory name uses only its own content width', {
 
 test('narrow hero columns stack workspace chips below the control row without overlapping model or ring', {
   timeout: 20000,
-}, async () => {
+}, async t => {
   const bundle = await build({
     stdin: {
       resolveDir: root, loader: 'ts', contents: `
@@ -360,8 +360,10 @@ test('narrow hero columns stack workspace chips below the control row without ov
       })()`);
       await devtools.evaluate(bundle.outputFiles[0].text);
       await devtools.evaluate('window.mountNarrow()');
-      const pause = () => devtools.evaluate('new Promise(resolve => setTimeout(resolve, 80))');
-      await pause();
+      const waitForStack = expected => t.waitFor(async () => {
+        assert.equal(await devtools.evaluate('document.querySelector(".ST7X_W_composerHero").hasAttribute("data-ccd-hero-stacked")'), expected);
+      });
+      await waitForStack(true);
       const readLayout = () => devtools.evaluate(`(() => {
         const box = s => { const r = document.querySelector(s).getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, width: r.width }; };
         return {
@@ -384,7 +386,7 @@ test('narrow hero columns stack workspace chips below the control row without ov
       assert.ok(narrow.hero.top >= narrow.perm.bottom - 1, 'hero workspace row sits cleanly below the control row');
 
       await devtools.evaluate('document.getElementById("col").style.width = "760px"');
-      await pause();
+      await waitForStack(false);
       const wide = await readLayout();
       assert.equal(wide.stacked, false, 'widening the column returns hero controls to a single line');
       assert.ok(Math.abs(wide.hero.top - wide.perm.top) < 6, 'hero row realigns with the control row when wide');

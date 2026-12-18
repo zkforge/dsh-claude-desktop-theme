@@ -1,3 +1,4 @@
+import { iconMarkup, type IconName } from './icons.ts';
 import type { Disposer } from '../contracts/ports.ts';
 
 /** ui-settings-account's pinned Menu items are Settings, Contact, Sign in/out. */
@@ -22,17 +23,18 @@ export function mountAccountMore(menu: HTMLElement): Disposer {
   let forwarding = false;
   let timer = 0;
 
-  const icon = (paths: string) => {
+  const icon = (name: IconName) => {
     const span = document.createElement('span');
     span.setAttribute('aria-hidden', 'true');
-    span.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${paths}</svg>`;
+    span.setAttribute('data-ccd-menu-icon', '');
+    span.innerHTML = iconMarkup(name);
     return span;
   };
-  const moreIcon = icon('<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/>');
-  const linkIcon = () => icon('<path d="M14 3h7v7M21 3l-10 10M10 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5"/>');
+  const moreIcon = icon('Info');
+  const linkIcon = () => icon('WindowNew');
   const label = document.createElement('span');
   label.textContent = title;
-  const chevron = icon('<path d="m9 6 6 6-6 6"/>');
+  const chevron = icon('CaretRight');
   chevron.setAttribute('data-ccd-account-more-chevron', '');
   for (const cell of original) cell.setAttribute('data-ccd-account-more-original', '');
   contact.append(moreIcon, label, chevron);

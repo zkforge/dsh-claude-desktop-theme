@@ -1,16 +1,11 @@
+import { iconMarkup } from './icons.ts';
 import type { Disposer } from '../contracts/ports.ts';
 import { hostSelectors } from './host-dom.ts';
 import { recordsInTranscript } from './mutation-scope.ts';
 
 const MENU = '[data-trigger-menu]';
 const COMMAND = '[role="option"][id^="dsh-slash-option-command-"]';
-// Reference: a continuous paperclip, a square slash key, and a two-pin plug
-// angled toward the upper right. Keep the geometry independent of host icons.
-const GLYPHS = {
-  file: '<path d="m20 10-8.5 8.5a5 5 0 0 1-7-7L13 3a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L14 6"/>',
-  slash: '<rect x="3.5" y="3.5" width="17" height="17" rx="2"/><path d="m14.5 7.5-5 9"/>',
-  plugin: '<g transform="rotate(45 12 12)"><path d="M9 3v5m6-5v5M6 8h12m-11 0v4a5 5 0 0 0 10 0V8m-5 9v4"/></g>',
-};
+const GLYPHS = { file: 'Attach', slash: 'Slash', plugin: 'Plugin' } as const;
 
 /** Split the add launcher from the native command picker without replacing its
  * candidates, filtering, selection, or command dispatch. */
@@ -88,14 +83,10 @@ export function mountComposerCommandMenu(document: Document, report: (error: unk
       const row = document.createElement('button');
       row.type = 'button';
       row.setAttribute('role', 'menuitem');
-      const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-      icon.setAttribute('viewBox', '0 0 24 24');
-      icon.setAttribute('aria-hidden', 'true');
-      // Bundled icon paths only; labels are assigned as text.
-      icon.innerHTML = GLYPHS[entry.glyph];
+      row.innerHTML = iconMarkup(GLYPHS[entry.glyph]);
       const label = document.createElement('span');
       label.textContent = entry.label;
-      row.append(icon, label);
+      row.append(label);
       row.addEventListener('click', () => {
         close(true);
         try { entry.run(); } catch (error) { report(error); }

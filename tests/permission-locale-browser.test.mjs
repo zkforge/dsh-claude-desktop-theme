@@ -45,13 +45,14 @@ test('permission and Agent menus follow live native locale updates and retain na
             '包含标准模式的所有能力，更适合批量调用工具，并对结果进行筛选、整理、去重、统计或汇总的任务。',
             'Agent 使用终端和图片读取工具，并支持上下文压缩，适合测试和对比其基础表现。',
             '用对话定制 DSH：让 Agent 编写插件，添加新功能或界面；也能组合工具和提示词，创建自己的模式。']};
-        const permissionRows=names.en.map((name,i)=>'<button role="menuitem" data-native-permission="'+i+'"><span class="_itemLabel_4ub78_190">'+
+        const permissionRows=names.en.map((name,i)=>'<button role="menuitem" data-native-permission="'+i+'"><span class="_itemIcon_4ub78_148"><svg width="14" height="14"></svg></span><span class="_itemLabel_4ub78_190">'+
           (i===3?'<span class="wXeviG_optionLabel"><span class="wXeviG_optionLabelText">'+name+'</span><span class="wXeviG_badge">EXP</span></span>':name)+
           '</span></button>').join('');
         const agentRows=agentNames.en.map((name,i)=>'<button role="menuitem" data-native-agent="'+i+'"><span class="_itemLabel_4ub78_190"><span style="display:flex;flex-direction:column"><span>'+name+'</span><span class="native-description">'+nativeDescriptions.en[i]+'</span></span></span></button>').join('');
         document.body.innerHTML='<section data-conversation-session="session-a"><button class="wXeviG_trigger"><span class="wXeviG_triggerLabel">Full access</span></button></section>'+
           '<div id="permission" role="menu" data-menu-material><div class="_viewport_4ub78_19">'+permissionRows+'</div></div>'+
           '<div id="agent" role="menu" data-menu-material><div class="_viewport_4ub78_19">'+agentRows+'</div></div>';
+        document.querySelector('[data-native-permission="3"]').insertAdjacentHTML('beforeend','<span class="_check_4ub78_179">✓</span>');
         window.originalPermissions=[...document.querySelectorAll('[data-native-permission]')];
         window.originalDescriptions=[...document.querySelectorAll('.native-description')];
         window.originalAgentLabels=[...document.querySelectorAll('[data-native-agent] ._itemLabel_4ub78_190')];
@@ -95,6 +96,14 @@ test('permission and Agent menus follow live native locale updates and retain na
             visible:originalDescriptions.every(e=>getComputedStyle(e).display!=='none'&&e.getClientRects().length>0),
             ownDescriptions:document.querySelectorAll('[data-ccd-agent-desc]').length};
         })()`);
+        const positions = await page.evaluate(`[...document.querySelectorAll('#permission [data-ccd-permission-mode]')].map(row=>{
+          const rect=selector=>row.querySelector(selector)?.getBoundingClientRect();
+          const label=rect('._itemLabel_4ub78_190'), icon=rect('._itemIcon_4ub78_148'), check=rect('._check_4ub78_179');
+          const desc=rect('[data-ccd-permission-desc]'), hint=rect('[data-ccd-permission-shortcut]');
+          return [row.offsetHeight, label.left===desc.left, !icon || (icon.right<label.left && icon.bottom<=desc.top),
+            !check || (check.right<hint.left && check.bottom<=desc.top), label.left];
+        })`);
+        for(const row of positions) assert.deepEqual(row,[40,true,true,true,positions[0][4]], language);
         assert.deepEqual(state.order, ['auto', 'read-only', 'workspace-write', 'plan', 'danger-full-access']);
         assert.deepEqual(state.labels, chinese ? ['自动', '手动', '接受编辑', '计划', '跳过权限确认']
           : ['Auto', 'Manual', 'Accept edits', 'Plan', 'Bypass permissions']);

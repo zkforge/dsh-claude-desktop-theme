@@ -2,10 +2,9 @@ import type { Disposer } from '../contracts/ports.ts';
 import { hostSelectors } from './host-dom.ts';
 import { recordsInTranscript } from './mutation-scope.ts';
 
-/** Identify the two shared Claude actions; unknown/localized actions keep host art. */
+/** Preserve the workspace popup's artwork and the legacy session hints. */
 export function mountSidebarSessionIcons(document: Document): Disposer {
   const host = hostSelectors(document);
-  const attribute = 'data-ccd-sidebar-session-icon';
   const shortcutAttribute = 'data-ccd-sidebar-session-shortcut';
   const workspaceAttribute = 'data-ccd-sidebar-workspace-menu';
   const sync = (): void => {
@@ -27,16 +26,12 @@ export function mountSidebarSessionIcons(document: Document): Disposer {
       const label = [...row.querySelectorAll('span')]
         .filter(span => span.children.length === 0)
         .map(span => span.textContent?.trim() ?? '');
-      const icon = label.some(text => /^(置顶会话|Pin session)$/u.test(text)) ? 'pin'
-        : label.some(text => /^(重命名|重命名会话|Rename|Rename session)$/u.test(text)) ? 'rename' : null;
       const shortcut = label.some(text => /^(置顶会话|取消置顶|Pin session|Unpin session)$/u.test(text)) ? 'P'
         : label.some(text => /^(重命名|重命名会话|Rename|Rename session)$/u.test(text)) ? 'R'
         : label.some(text => /^(分叉会话|分支会话|创建分支|Fork session)$/u.test(text)) ? 'F'
         : label.some(text => /^(归档会话|取消归档|Archive session|Unarchive session)$/u.test(text)) ? 'A' : null;
       if (shortcut === null) row.removeAttribute(shortcutAttribute);
       else if (row.getAttribute(shortcutAttribute) !== shortcut) row.setAttribute(shortcutAttribute, shortcut);
-      if (icon === null) row.removeAttribute(attribute);
-      else if (row.getAttribute(attribute) !== icon) row.setAttribute(attribute, icon);
     }
   };
   const observer = new MutationObserver(records => { if (!recordsInTranscript(records)) sync(); });
@@ -45,7 +40,6 @@ export function mountSidebarSessionIcons(document: Document): Disposer {
   return () => {
     observer.disconnect();
     for (const row of document.querySelectorAll(`[${shortcutAttribute}]`)) row.removeAttribute(shortcutAttribute);
-    for (const row of document.querySelectorAll(`[${attribute}]`)) row.removeAttribute(attribute);
     for (const menu of document.querySelectorAll(`[${workspaceAttribute}]`)) menu.removeAttribute(workspaceAttribute);
   };
 }

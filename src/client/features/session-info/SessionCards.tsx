@@ -1,6 +1,7 @@
+import { Icon } from '../../compat/Icon.tsx';
 import { useState, useSyncExternalStore } from 'react';
 import type { ReactNode } from 'react';
-import type { SessionInfoPort } from '../../contracts/session-info.ts';
+import type { SessionInfoPort, SessionInfoSnapshot } from '../../contracts/session-info.ts';
 import type { ContextProjectionRead } from '../../contracts/ports.ts';
 import { InfoText } from './InfoText.tsx';
 import { useCardDrag } from './useCardDrag.ts';
@@ -22,7 +23,7 @@ const COPY = {
     restart: '需重启 DSH', restartHint: '请完整退出并重新打开 DSH，以加载环境查询接口；仅重载窗口不会更新宿主。',
     detached: '分离 HEAD', noRepo: '非 Git 仓库', unavailable: '暂不可用', retry: '重试', loading: '读取中…',
     estimate: '分类与明细为估算值；总占用与输入框圆环一致',
-    reorder: '拖动排序，或使用上下方向键移动卡片',
+    reorder: '拖动排序，或使用上下方向键移动分区',
     rows: { mcp: 'MCP 工具', tools: '系统工具', system: '系统提示词', skills: '技能', memory: '指令文件', messages: '对话消息', autocompact: '自动压缩余量', free: '空闲空间' },
   },
   en: {
@@ -47,20 +48,13 @@ function ValueRow({ label, value, hint, tooltip = true, onOpen }: { label: strin
     ? tooltip ? <InfoText text={String(value)} {...(hint === undefined ? {} : { hint })} {...(onOpen === undefined ? {} : { onOpen })} /> : <span className="ccd-info-text">{value}</span> : <span>{value}</span>}</div>;
 }
 
-const CHEVRON = <svg className="ccd-info-chevron" viewBox="0 0 12 12" aria-hidden="true">
-  <path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
-</svg>;
+const CHEVRON = <Icon name="CaretDown" className="ccd-info-chevron" />;
 
-const ENVIRONMENT_ICONS = {
-  local: <><rect x="2" y="2.5" width="12" height="8.5" rx="1.5" /><path d="M8 11v2.5M5.5 13.5h5" /></>,
-  path: <path d="M2 4.5c0-.8.7-1.5 1.5-1.5h2.6c.4 0 .8.2 1 .5l.8 1h4.6c.8 0 1.5.7 1.5 1.5v5.5c0 .8-.7 1.5-1.5 1.5h-9C2.7 13 2 12.3 2 11.500Z" />,
-  branch: <><circle cx="4.5" cy="3.5" r="1.5" /><circle cx="4.5" cy="12.5" r="1.5" /><circle cx="11.5" cy="5" r="1.5" /><path d="M4.5 5v6M11.5 6.500c0 2.5-7 1.5-7 4" /></>,
-  worktree: <><path d="M8 2.5 14 5.5 8 8.5 2 5.500Z" /><path d="m2 8.5 6 3 6-3M2 11 8 14l6-3" /></>,
-};
+const ENVIRONMENT_ICONS = { local: 'Laptop', path: 'Folder', branch: 'Branch', worktree: 'Worktree' } as const;
 
 function EnvironmentRow({ icon, label, value, hint = `${label}：${value}`, onOpen }: { icon: keyof typeof ENVIRONMENT_ICONS; label: string; value: string; hint?: string; onOpen?: () => void }) {
   return <div className="ccd-info-environment">
-    <svg viewBox="0 0 16 16" role="img" aria-label={label} fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round">{ENVIRONMENT_ICONS[icon]}</svg>
+    <Icon name={ENVIRONMENT_ICONS[icon]} label={label} />
     <InfoText text={value} hint={hint} {...(onOpen === undefined ? {} : { onOpen })} />
   </div>;
 }
@@ -114,6 +108,45 @@ function ContextReading({ source, zh, opener }: { source: ContextProjectionRead 
   </>;
 }
 
+function SectionContent({ id, port, state }: { id: SessionCardId; port: SessionInfoPort; state: SessionInfoSnapshot }) {
+  const copy = state.zh ? COPY.zh : COPY.en;
+  const metric = (value: number | null) => value === null ? '—' : formatTokens(value);
+  const environment = state.environment;
+  const cwd = environment?.cwd ?? state.cwd;
+  const branch = state.environmentState === 'restart' ? copy.restart : state.environmentState === 'loading' ? copy.loading : environment?.git === 'not-repo' ? copy.noRepo
+    : environment?.git === 'ready' ? `${environment.branch ?? '—'}${environment.detached ? ` (${copy.detached})` : ''}` : copy.unavailable;
+  const opener = (group: string, name: string) => {
+    if (group === 'skills') return () => port.openSkill(name);
+    if (group !== 'memory') return null;
+    const path = instructionFilePath(name, cwd, environment?.homes ?? {});
+    return path === null ? null : () => port.openFile(path);
+  };
+  if (id === 'context') return <ContextReading key={state.session} source={state.context} zh={state.zh} opener={opener} />;
+  if (id === 'environment') return <>
+    <EnvironmentRow icon="local" label={copy.local} value={state.workspace || '—'}
+      {...(state.layout === 'native' && cwd ? { onOpen: port.openFilesView } : {})} />
+    {state.layout !== 'native' && <EnvironmentRow icon="path" label={copy.path} value={cwd || '—'} {...(cwd === '' ? {} : { onOpen: port.openFilesView })} />}
+    <EnvironmentRow icon="branch" label={copy.branch} value={branch} {...(state.environmentState === 'restart' ? { hint: copy.restartHint } : {})} />
+    {environment?.worktree !== null && environment?.worktree !== undefined
+      && <EnvironmentRow icon="worktree" label={copy.worktreeLabel} value={environment.worktree ? copy.worktree : copy.checkout} hint={`${environment.worktree ? copy.worktree : copy.checkout}：${cwd}`} />}
+    {(state.environmentState === 'error' || environment?.git === 'error')
+      && <button type="button" className="ccd-info-retry" onClick={() => port.retry()}>{copy.retry}</button>}
+  </>;
+  return <>
+    <ValueRow label={copy.input} value={metric(state.metrics.input)} tooltip={false} />
+    <ValueRow label={copy.output} value={metric(state.metrics.output)} tooltip={false} />
+    <ValueRow label={copy.cache} value={state.metrics.cacheHit === null ? '—' : `${(state.metrics.cacheHit * 100).toFixed(1)}%`} tooltip={false} />
+    <ValueRow label={copy.prompts} value={state.metrics.prompts === null ? '—' : state.metrics.prompts.toLocaleString(state.zh ? 'zh-CN' : 'en-US')} tooltip={false} />
+    <ValueRow label={copy.tps} value={state.metrics.tps === null ? '—' : `${state.metrics.tps.toFixed(1)} tok/s`} tooltip={false} />
+  </>;
+}
+
+export function NativeSessionSection({ port, id, ownerSession }: { port: SessionInfoPort; id: SessionCardId; ownerSession: string }) {
+  const state = useSyncExternalStore(port.subscribe, port.getSnapshot, port.getSnapshot);
+  if (!state.visible || state.layout !== 'native' || state.session !== ownerSession) return null;
+  return <div className="ccd-native-info"><SectionContent id={id} port={port} state={state} /></div>;
+}
+
 export function SessionCards({ port, contextEnabled }: { port: SessionInfoPort; contextEnabled: boolean }) {
   const state = useSyncExternalStore(port.subscribe, port.getSnapshot, port.getSnapshot);
   const [preferences, setPreferences] = useState(readPreferences);
@@ -131,63 +164,35 @@ export function SessionCards({ port, contextEnabled }: { port: SessionInfoPort; 
   const drag = useCardDrag(state.session, state.visible, ids => update({
     ...preferences, order: [...ids, ...preferences.order.filter(id => !ids.includes(id))],
   }));
-  if (!state.visible) return null;
-  const metric = (value: number | null) => value === null ? '—' : formatTokens(value);
-  const environment = state.environment;
-  const cwd = environment?.cwd ?? state.cwd;
-  const branch = state.environmentState === 'restart' ? copy.restart : state.environmentState === 'loading' ? copy.loading : environment?.git === 'not-repo' ? copy.noRepo
-    : environment?.git === 'ready' ? `${environment.branch ?? '—'}${environment.detached ? ` (${copy.detached})` : ''}` : copy.unavailable;
+  if (!state.visible || state.layout === 'native') return null;
   const summaries: Record<SessionCardId, string> = {
     context: state.context === null ? '—' : `${Math.min(100, Math.round(state.context.used / state.context.window * 100))}%`,
-    environment: state.workspace || cwd.split(/[\\/]/u).filter(Boolean).at(-1) || '—',
+    environment: state.workspace || (state.environment?.cwd ?? state.cwd).split(/[\\/]/u).filter(Boolean).at(-1) || '—',
     usage: state.metrics.tps === null ? '—' : `${state.metrics.tps.toFixed(1)} tok/s`,
   };
-  const opener = (group: string, name: string) => {
-    if (group === 'skills') return () => port.openSkill(name);
-    if (group !== 'memory') return null;
-    const path = instructionFilePath(name, cwd, environment?.homes ?? {});
-    return path === null ? null : () => port.openFile(path);
-  };
-  const contents: Record<SessionCardId, ReactNode> = {
-    context: <ContextReading key={state.session} source={state.context} zh={state.zh} opener={opener} />,
-    environment: <>
-      <EnvironmentRow icon="local" label={copy.local} value={state.workspace || '—'} />
-      <EnvironmentRow icon="path" label={copy.path} value={cwd || '—'} {...(cwd === '' ? {} : { onOpen: port.openFilesView })} />
-      <EnvironmentRow icon="branch" label={copy.branch} value={branch} {...(state.environmentState === 'restart' ? { hint: copy.restartHint } : {})} />
-      {environment?.worktree !== null && environment?.worktree !== undefined
-        && <EnvironmentRow icon="worktree" label={copy.worktreeLabel} value={environment.worktree ? copy.worktree : copy.checkout} hint={`${environment.worktree ? copy.worktree : copy.checkout}：${cwd}`} />}
-      {(state.environmentState === 'error' || environment?.git === 'error')
-        && <button type="button" className="ccd-info-retry" onClick={() => port.retry()}>{copy.retry}</button>}
-    </>,
-    usage: <>
-      <ValueRow label={copy.input} value={metric(state.metrics.input)} tooltip={false} />
-      <ValueRow label={copy.output} value={metric(state.metrics.output)} tooltip={false} />
-      <ValueRow label={copy.cache} value={state.metrics.cacheHit === null ? '—' : `${(state.metrics.cacheHit * 100).toFixed(1)}%`} tooltip={false} />
-      <ValueRow label={copy.prompts} value={state.metrics.prompts === null ? '—' : state.metrics.prompts.toLocaleString(state.zh ? 'zh-CN' : 'en-US')} tooltip={false} />
-      <ValueRow label={copy.tps} value={summaries.usage} tooltip={false} />
-    </>,
-  };
-  return <aside className="ccd-session-cards" data-ccd-session-cards="" aria-label={state.zh ? '会话信息' : 'Session information'}
+  return <aside className="ccd-session-cards" data-ccd-session-cards="" data-layout={state.layout} aria-label={state.zh ? '会话信息' : 'Session information'}
     style={{ left: state.left, top: state.top, maxHeight: state.height }} onClickCapture={drag.onClickCapture} onDragStart={event => event.preventDefault()}>
-    {preferences.order.filter(id => contextEnabled || id !== 'context').map(id => {
-      const collapsed = preferences.collapsed.includes(id);
-      return <section className="ccd-info-card" key={id} data-ccd-info-card={id} onPointerDown={event => drag.onPointerDown(event, id)}>
-        <div className="ccd-info-header">
-          <button type="button" className="ccd-info-toggle" aria-expanded={!collapsed} aria-controls={`ccd-info-${id}`}
-            onClick={() => update({ ...preferences, collapsed: collapsed ? preferences.collapsed.filter(item => item !== id) : [...preferences.collapsed, id] })}>
-            <span data-open={!collapsed}>{copy[id]}{CHEVRON}</span>
-            {collapsed && <span className="ccd-info-summary" title={id === 'usage' ? undefined : summaries[id]}>{summaries[id]}</span>}
-          </button>
-          <button type="button" className="ccd-info-grip" aria-label={`${copy[id]}: ${copy.reorder}`} onKeyDown={event => {
-              if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
-              event.preventDefault();
-              const visible = preferences.order.filter(item => contextEnabled || item !== 'context');
-              const target = visible[visible.indexOf(id) + (event.key === 'ArrowUp' ? -1 : 1)];
-              if (target !== undefined) move(id, target);
-            }}>⠿</button>
-        </div>
-        {!collapsed && <div className="ccd-info-content" id={`ccd-info-${id}`}>{contents[id]}</div>}
-      </section>;
-    })}
+    <div className="ccd-info-surface">
+      {preferences.order.filter(id => contextEnabled || id !== 'context').map(id => {
+        const collapsed = preferences.collapsed.includes(id);
+        return <section className="ccd-info-section" key={id} data-ccd-info-card={id} onPointerDown={event => drag.onPointerDown(event, id)}>
+          <div className="ccd-info-header">
+            <button type="button" className="ccd-info-toggle" aria-expanded={!collapsed} aria-controls={`ccd-info-${id}`}
+              onClick={() => update({ ...preferences, collapsed: collapsed ? preferences.collapsed.filter(item => item !== id) : [...preferences.collapsed, id] })}>
+              <span data-open={!collapsed}>{copy[id]}{CHEVRON}</span>
+              {collapsed && <span className="ccd-info-summary" title={id === 'usage' ? undefined : summaries[id]}>{summaries[id]}</span>}
+            </button>
+            <button type="button" className="ccd-info-grip" aria-label={`${copy[id]}: ${copy.reorder}`} onKeyDown={event => {
+                if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
+                event.preventDefault();
+                const visible = preferences.order.filter(item => contextEnabled || item !== 'context');
+                const target = visible[visible.indexOf(id) + (event.key === 'ArrowUp' ? -1 : 1)];
+                if (target !== undefined) move(id, target);
+              }}>⠿</button>
+          </div>
+          {!collapsed && <div className="ccd-info-content" id={`ccd-info-${id}`}><SectionContent id={id} port={port} state={state} /></div>}
+        </section>;
+      })}
+    </div>
   </aside>;
 }

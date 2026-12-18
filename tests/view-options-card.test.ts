@@ -60,8 +60,7 @@ test('the card is the family’s surface, in the reference’s box', () => {
   const box = ruleFor(sheet, '.ccd-view-options', true);
   assert.match(box.body, /min-width:\s*200px/u);
   assert.match(box.body, /max-width:\s*320px/u);
-  assert.match(box.body, /padding:\s*4px/u);
-  assert.match(box.body, /font:\s*13px\/20px\s+var\(--ccd-font-ui\)/u);
+  assert.doesNotMatch(box.body, /padding:|font:|border-radius:|box-shadow:/u);
   /* The UA hides a closed popover with `display: none`, so the card's own
      display may only apply while it is open. */
   const open = ruleFor(sheet, '.ccd-view-options:popover-open');
@@ -70,33 +69,13 @@ test('the card is the family’s surface, in the reference’s box', () => {
     && /display:/u.test(rule.body)).length, 1, 'only the open state states a display');
 });
 
-test('a row is the family’s 24px cell with a value column and a mark', () => {
-  const row = ruleFor(sheet, '.ccd-view-row', true);
-  assert.match(row.body, /min-height:\s*24px/u);
-  assert.match(row.body, /padding:\s*2px 8px/u);
-  assert.match(row.body, /border-radius:\s*var\(--ccd-table-radius\)/u);
-  assert.match(row.body, /grid-template-columns:\s*minmax\(0, 1fr\) auto auto/u);
-  assert.match(row.body, /column-gap:\s*12px/u);
-  /* A row with no value column — the switch, and every option in the flyout —
-     drops it: an empty `auto` column still takes the 12px column gap, which
-     would hold the trailing mark off the edge. */
-  const narrow = sheet.filter(rule => rule.selector.includes('data-ccd-view-switch')
-    || rule.selector.includes('.ccd-view-submenu .ccd-view-row'));
-  assert.equal(narrow.length, 1, 'one rule drops the third column');
-  assert.match(narrow[0]?.body ?? '', /grid-template-columns:\s*minmax\(0, 1fr\) auto/u);
-  const fill = sheet.filter(rule => rule.body.includes('background: var(--ccd-view-menu-hover)'));
-  assert.equal(fill.length, 1, 'one fill for every row state');
-  const fillSelector = fill[0]?.selector ?? '';
-  assert.ok(fillSelector.includes('.ccd-view-row:hover'), fillSelector);
-  assert.ok(fillSelector.includes('.ccd-view-row:focus-visible'), fillSelector);
-  assert.ok(fillSelector.includes(".ccd-view-row[aria-expanded='true']"), fillSelector);
+test('view rows reuse the common radio and checkbox menu styles', () => {
+  assert.ok(!sheet.some(rule => rule.selector === '.ccd-view-row'));
+  assert.match(ruleFor(sheet, '.ccd-view-row-label').body, /flex: 1/u);
 });
 
 test('the value column is one step down, and the marks are the family’s', () => {
   const value = ruleFor(sheet, '.ccd-view-row-value');
-  assert.match(value.body, /font-size:\s*12px/u);
-  assert.match(value.body, /line-height:\s*16px/u);
-  assert.match(value.body, /color:\s*var\(--ccd-view-menu-muted\)/u);
   assert.match(value.body, /max-width:\s*160px/u);
   assert.match(value.body, /text-overflow:\s*ellipsis/u);
   const marks = ruleFor(sheet, '.ccd-view-chevron, .ccd-view-check');
@@ -107,13 +86,10 @@ test('the value column is one step down, and the marks are the family’s', () =
 });
 
 test('the separators and the flyout keep the family’s geometry', () => {
-  const separator = ruleFor(sheet, '.ccd-view-separator');
-  assert.match(separator.body, /height:\s*1px/u);
-  assert.match(separator.body, /margin:\s*4px 8px/u);
-  assert.match(separator.body, /background:\s*var\(--ccd-view-menu-separator\)/u);
+  assert.match(card, /className="ccd-view-separator" role="separator"/u);
   const flyout = ruleFor(sheet, '.ccd-view-submenu');
   assert.match(flyout.body, /position:\s*absolute/u);
-  assert.match(flyout.body, /padding:\s*4px/u);
+  assert.doesNotMatch(flyout.body, /padding:|box-shadow:/u);
   /* The supplied reference has a 1px gap with a matching hit bridge. */
   assert.match(read('../src/client/features/view-options/ViewOptionsCard.tsx'), /SUBMENU_GAP = 1/u);
   const bridge = ruleFor(sheet, '.ccd-view-submenu::before');

@@ -4,6 +4,7 @@ import type { SessionEnvironment, SessionMetrics } from '../../shared/session-in
 export interface SessionInfoSnapshot {
   readonly session: string | null;
   readonly visible: boolean;
+  readonly layout: 'native' | 'rail' | 'overlay';
   readonly left: number;
   readonly top: number;
   readonly height: number;
@@ -19,6 +20,7 @@ export interface SessionInfoSnapshot {
 export interface SessionInfoPort {
   getSnapshot(): SessionInfoSnapshot;
   subscribe(listener: () => void): Disposer;
+  setNativePanel(available: boolean): void;
   toggle(): void;
   retry(): void;
   /** Preview one file in the right column; `path` is absolute or Session-relative. */

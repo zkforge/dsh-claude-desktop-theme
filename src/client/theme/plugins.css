@@ -269,7 +269,7 @@ html[data-dsh-ccd-style="true"] [data-ccd-plugin-part="market-search"] {
   min-height: var(--ccd-management-search-height);
   padding: 0 10px;
   border: 1px solid var(--ccd-border);
-  border-radius: 8px;
+  border-radius: var(--ccd-radius-row);
   background: var(--ccd-card);
   color: var(--ccd-text-muted);
   box-shadow: none;
@@ -333,7 +333,7 @@ html[data-dsh-ccd-style="true"] :is([data-ccd-plugin-part="manager-card"], [data
   padding: 0;
   border: 0;
   border-bottom: 1px solid var(--ccd-border-soft);
-  border-radius: 8px;
+  border-radius: var(--ccd-radius-row);
   background: transparent;
 }
 html[data-dsh-ccd-style="true"] :is([data-ccd-plugin-part="manager-card"], [data-ccd-plugin-part="market-card"]):hover {
@@ -344,7 +344,7 @@ html[data-dsh-ccd-style="true"] :is([data-ccd-plugin-part="manager-card"], [data
    across its top or bottom edge. Its transparent border keeps rows stationary. */
 html[data-dsh-ccd-style="true"] :is([data-ccd-plugin-part="manager-cards"], [data-ccd-plugin-part="market-cards"]):has(> :first-child:hover) { border-top-color: transparent; }
 html[data-dsh-ccd-style="true"] :is([data-ccd-plugin-part="manager-card"], [data-ccd-plugin-part="market-card"]):has(+ :hover) { border-bottom-color: transparent; }
-html[data-dsh-ccd-style="true"] :is([data-ccd-plugin-part="manager-cardTitle"], [data-ccd-plugin-part="market-cardOpen"])::after { border-radius: 8px; }
+html[data-dsh-ccd-style="true"] :is([data-ccd-plugin-part="manager-cardTitle"], [data-ccd-plugin-part="market-cardOpen"])::after { border-radius: var(--ccd-radius-row); }
 html[data-dsh-ccd-style="true"] [data-ccd-plugin-part="manager-cardHead"],
 html[data-dsh-ccd-style="true"] [data-ccd-plugin-part="market-card"] {
   display: grid;
@@ -376,7 +376,7 @@ html[data-dsh-ccd-style="true"] :is([data-ccd-plugin-part="manager-cardIcon"], [
   width: 24px;
   height: 24px;
   border: 1px solid var(--ccd-border-soft);
-  border-radius: 6px;
+  border-radius: var(--ccd-radius-compact);
   background: var(--ccd-card);
   color: var(--ccd-text-muted);
   box-shadow: var(--ccd-shadow-segment);

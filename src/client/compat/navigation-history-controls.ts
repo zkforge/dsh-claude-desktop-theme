@@ -1,3 +1,4 @@
+import { iconMarkup } from './icons.ts';
 import type { Disposer } from '../contracts/ports.ts';
 import { hostSelectors } from './host-dom.ts';
 import { createNavigationHistory, type NavigationHistoryPort } from './navigation-history.ts';
@@ -15,7 +16,7 @@ export function mountNavigationHistory(document: Document, port: NavigationHisto
     button.type = 'button';
     button.setAttribute('data-ccd-history-direction', direction === -1 ? 'back' : 'forward');
     // Bundled SVG; no user or host HTML is interpolated.
-    button.innerHTML = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${direction === -1 ? 'M19 12H5m7-7-7 7 7 7' : 'M5 12h14m-7-7 7 7-7 7'}"/></svg>`;
+    button.innerHTML = iconMarkup(direction === -1 ? 'CaretLeft' : 'CaretRight');
     button.addEventListener('click', () => history.go(direction));
     group.append(button);
     return button;

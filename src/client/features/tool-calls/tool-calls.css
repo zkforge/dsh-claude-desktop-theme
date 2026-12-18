@@ -256,7 +256,7 @@ html[data-dsh-ccd-style="true"] [data-chat-flow-kind="tool-call"] [data-terminal
   margin: 0;
   padding: 4px 8px;
   border: 1px solid var(--ccd-border);
-  border-radius: 9px;
+  border-radius: var(--ccd-radius-tab);
   background: var(--ccd-card);
   max-height: 150px;
 }
@@ -385,7 +385,7 @@ html[data-dsh-ccd-style="true"] [data-chat-flow-kind="tool-call"] :is([data-read
   position: relative;
   padding: 5px 9px 9px;
   border: 1px solid var(--ccd-border);
-  border-radius: 9px;
+  border-radius: var(--ccd-radius-tab);
   background: var(--ccd-card);
   font: 13px/18px var(--ccd-font-code);
 }
@@ -566,7 +566,7 @@ html[data-dsh-ccd-style="true"] [data-chat-flow-kind="tool-call"] [data-search="
 html[data-dsh-ccd-style="true"] [data-chat-flow-kind="tool-call"] [data-search="matches"] > div + div {
   padding: 5px 9px;
   border: 1px solid var(--ccd-border);
-  border-radius: 9px;
+  border-radius: var(--ccd-radius-tab);
   background: var(--ccd-card);
   color: var(--ccd-text);
   font: inherit;
@@ -622,7 +622,7 @@ html[data-dsh-ccd-style="true"] [data-chat-flow-kind="tool-call"] [data-tool] [c
   margin: 6px 0 2px;
   padding: 0;
   border: 1px solid var(--ccd-border);
-  border-radius: 9px;
+  border-radius: var(--ccd-radius-tab);
   background: var(--ccd-card);
   color: var(--ccd-text);
   font: 13px/18px var(--ccd-font-code);
@@ -681,7 +681,7 @@ html[data-dsh-ccd-style="true"] [data-chat-flow-kind="tool-call"] [data-tool="jo
 html[data-dsh-ccd-style="true"] [data-chat-flow-kind="tool-call"] [data-tool="job_output"] [data-code-wrap] {
   margin: 0;
   border: 1px solid var(--ccd-border);
-  border-radius: 9px;
+  border-radius: var(--ccd-radius-tab);
   background: var(--ccd-card);
   color: var(--ccd-text-secondary);
   overflow: hidden;
@@ -824,7 +824,7 @@ html[data-dsh-ccd-style="true"] [data-variant="think"] [data-disclosure-header] 
   margin: 6px 0 2px;
   padding: 8px 10px;
   border: 1px solid var(--ccd-border);
-  border-radius: 9px;
+  border-radius: var(--ccd-radius-tab);
   background: var(--ccd-card);
   color: var(--ccd-text-secondary);
   font: 13px/20px var(--ccd-font-ui);
@@ -861,7 +861,7 @@ html[data-dsh-ccd-style="true"] [data-chat-flow-kind="tool-call"] [data-tool="as
   margin: 6px 0 2px;
   padding: 8px 10px;
   border: 1px solid var(--ccd-border);
-  border-radius: 9px;
+  border-radius: var(--ccd-radius-tab);
   background: var(--ccd-card);
   color: var(--ccd-text);
   font: 13px/20px var(--ccd-font-ui);
@@ -893,7 +893,7 @@ html[data-dsh-ccd-style="true"] [data-chat-flow-kind="tool-call"] [class*="_ioCa
   margin: 6px 0 2px;
   padding: 0;
   border: 1px solid var(--ccd-border);
-  border-radius: 9px;
+  border-radius: var(--ccd-radius-tab);
   background: var(--ccd-card);
   color: var(--ccd-text);
   font: 13px/18px var(--ccd-font-code);

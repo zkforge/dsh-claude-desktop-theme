@@ -1,3 +1,5 @@
+import { Icon } from '../../compat/Icon.tsx';
+import type { IconName } from '../../compat/icons.ts';
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import type { KeyboardEvent as ReactKeyboardEvent, MouseEvent as ReactMouseEvent, ReactElement, ReactNode } from 'react';
 import type { PaletteScheduleRuns, SearchPaletteOpener, SearchPalettePort } from '../../contracts/ports.ts';
@@ -22,18 +24,15 @@ const CONTENT_DELAY_MS = 180;
 /** Rough `…` menu row pitch, for flipping the menu above a low row. */
 const MENU_ROW = 30;
 
-const stroke = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.2, strokeLinecap: 'round', strokeLinejoin: 'round' } as const;
-const Glyph = ({ children, size = 16 }: { readonly children: ReactNode; readonly size?: number }) => (
-  <svg viewBox="0 0 16 16" width={size} height={size} aria-hidden="true" focusable="false">{children}</svg>
-);
-const CodeIcon = () => <Glyph><path {...stroke} d="M5.25 4.75 2 8l3.25 3.25M10.75 4.75 14 8l-3.25 3.25M9.1 3.25 6.9 12.75" /></Glyph>;
-const ClockIcon = () => <Glyph><circle {...stroke} cx="8" cy="8" r="6" /><path {...stroke} d="M8 4.9V8l2.1 1.3" /></Glyph>;
-const FolderIcon = () => <Glyph><path {...stroke} d="M1.9 4.4c0-.6.5-1.1 1.1-1.1h3l1.4 1.5H13c.6 0 1.1.5 1.1 1.1v6.2c0 .6-.5 1.1-1.1 1.1H3c-.6 0-1.1-.5-1.1-1.1z" /></Glyph>;
-const ChatPlusIcon = () => <Glyph><path {...stroke} d="M8.4 13.6H3.1l1-1.6A5.6 5.6 0 1 1 13.6 8" /><path {...stroke} d="M12.4 10.4v4M10.4 12.4h4" /></Glyph>;
-const SearchIcon = () => <Glyph><circle {...stroke} cx="7" cy="7" r="4.6" /><path {...stroke} d="m10.4 10.4 3.6 3.6" /></Glyph>;
-const CloseIcon = () => <Glyph><path {...stroke} strokeWidth={1.3} d="m3.5 3.5 9 9M12.5 3.5l-9 9" /></Glyph>;
-const MoreIcon = () => <Glyph><circle cx="4.5" cy="8" r="1" fill="currentColor" /><circle cx="8" cy="8" r="1" fill="currentColor" /><circle cx="11.5" cy="8" r="1" fill="currentColor" /></Glyph>;
-const EnterIcon = () => <Glyph><path {...stroke} d="M12.5 4.25v3.5c0 .83-.67 1.5-1.5 1.5H4M6.25 7 4 9.25l2.25 2.25" /></Glyph>;
+const ACTION_ICONS: Record<PaletteAction['id'], IconName> = {
+  open: 'WindowNew', pin: 'Pin', unpin: 'Unpin', fork: 'Branch', archive: 'Archive',
+  unarchive: 'Unarchive', 'new-session': 'ChatPlus', 'copy-path': 'Copy', 'open-session': 'Enter',
+};
+
+const CodeIcon = () => <Icon name="Code" />;
+const ClockIcon = () => <Icon name="Clock" />;
+const FolderIcon = () => <Icon name="Folder" />;
+const SearchIcon = () => <Icon name="Search" />;
 
 const TAB_ICONS: Readonly<Record<PaletteTab, () => ReactElement>> = {
   all: SearchIcon, session: CodeIcon, project: FolderIcon, schedule: ClockIcon,
@@ -358,7 +357,7 @@ function PaletteBody({ port, copy, language, close, report }: BodyProps): ReactE
           onChange={event => { setQuery(event.target.value); reset(); }}
         />
         <button type="button" className="ccd-search-palette-close" aria-label={copy.close} tabIndex={-1} onMouseDown={preventFocus} onClick={close}>
-          <CloseIcon />
+          <Icon name="X" />
         </button>
       </div>
       <div className="ccd-search-palette-tabs" role="tablist" aria-label={copy.hints.tabs}>
@@ -390,6 +389,7 @@ function PaletteBody({ port, copy, language, close, report }: BodyProps): ReactE
               onPointerEnter={() => setMenu({ ...menu, index: position })}
               onClick={() => perform(menuOwner, action.id)}
             >
+              <Icon name={ACTION_ICONS[action.id]} />
               <span>{action.label}</span>
               {action.primary ? <kbd aria-hidden="true">↵</kbd> : null}
             </button>
@@ -451,7 +451,7 @@ function PaletteRow({ id, entry, recent, active, menuOpen, copy, language, runs,
       title = entry.schedule.prompt;
       break;
     case 'action':
-      icon = <ChatPlusIcon />;
+      icon = <Icon name="ChatPlus" />;
       label = copy.newSession;
       secondary = entry.prompt === '' ? null : `“${entry.prompt}”`;
       break;
@@ -492,9 +492,9 @@ function PaletteRow({ id, entry, recent, active, menuOpen, copy, language, runs,
             tabIndex={-1}
             onMouseDown={preventFocus}
             onClick={event => { event.stopPropagation(); onMore(); }}
-          ><MoreIcon /></button>
+          ><Icon name="More" /></button>
         ) : null}
-        {active ? <span className="ccd-search-palette-enter" aria-hidden="true"><EnterIcon /></span> : null}
+        {active ? <span className="ccd-search-palette-enter" aria-hidden="true"><Icon name="Enter" /></span> : null}
       </span>
     </div>
   );

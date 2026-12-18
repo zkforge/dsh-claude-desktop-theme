@@ -1,5 +1,6 @@
+import { navigatePaneMenu, paneMenuItem } from './pane-menu.ts';
 import { mountBrowserMenus, type BrowserPopupLayout } from './browser-menu.ts';
-import { paneIcon, type PaneIcon } from './pane-icons.ts';
+import { iconMarkup, type IconName } from './icons.ts';
 import { paneLabels, paneLanguage } from './pane-labels.ts';
 import { relativeFilePath } from './relative-file-path.ts';
 
@@ -54,7 +55,7 @@ export function mountPaneChrome(node: HTMLElement): PaneChrome | null {
   controls.setAttribute('data-ccd-pane-controls', '');
   const closeIcon = document.createElement('span');
   closeIcon.setAttribute('data-ccd-pane-close-icon', '');
-  closeIcon.innerHTML = paneIcon('X');
+  closeIcon.innerHTML = iconMarkup('X');
   grip.querySelector('[data-ccd-pane-controls]')?.remove();
   grip.querySelector('[data-ccd-pane-caption]')?.remove();
   close.querySelector('[data-ccd-pane-close-icon]')?.remove();
@@ -106,12 +107,12 @@ export function mountPaneChrome(node: HTMLElement): PaneChrome | null {
     const height = content.getBoundingClientRect().height;
     if (rect.bottom + 6 + height > window.innerHeight - 8) content.style.setProperty('--ccd-menu-top', `${Math.max(8, rect.top - height - 6)}px`);
   };
-  const button = (parent: HTMLElement, label: string, attribute: string, icon: PaneIcon, action: (button: HTMLButtonElement) => void) => {
+  const button = (parent: HTMLElement, label: string, attribute: string, icon: IconName, action: (button: HTMLButtonElement) => void) => {
     const element = document.createElement('button');
     element.type = 'button';
     element.setAttribute(attribute, '');
     element.setAttribute('aria-label', label);
-    element.innerHTML = paneIcon(icon);
+    element.innerHTML = iconMarkup(icon);
     element.addEventListener('pointerdown', event => event.stopPropagation());
     element.addEventListener('click', () => action(element));
     parent.append(element);
@@ -126,30 +127,22 @@ export function mountPaneChrome(node: HTMLElement): PaneChrome | null {
   const openMenu = (anchor: HTMLElement) => {
     const content = document.createElement('div');
     content.setAttribute('role', 'menu');
-    content.addEventListener('keydown', event => {
-      const items = [...content.querySelectorAll<HTMLButtonElement>('button')];
-      const index = items.indexOf(document.activeElement as HTMLButtonElement);
-      const next = event.key === 'ArrowDown' ? (index + 1) % items.length : event.key === 'ArrowUp' ? (index - 1 + items.length) % items.length : event.key === 'Home' ? 0 : event.key === 'End' ? items.length - 1 : -1;
-      if (next >= 0) { event.preventDefault(); items[next]?.focus(); }
-    });
-    const item = (label: string, action: () => void) => {
-      const row = document.createElement('button');
-      row.type = 'button'; row.setAttribute('role', 'menuitem'); row.textContent = label;
-      row.addEventListener('click', () => { dismiss(); action(); }); content.append(row);
-    };
+    content.addEventListener('keydown', event => navigatePaneMenu(content, event));
+    const item = (icon: IconName, label: string, action: () => void) =>
+      paneMenuItem(content, label, icon, () => { dismiss(); action(); });
     const files = options.filesRoot;
     const nativeToggle = node.querySelector<HTMLButtonElement>('[data-files-navigator-toggle]');
     if (files || nativeToggle) {
-      item((nativeToggle ? nativeToggle.getAttribute('aria-expanded') !== 'true' : files?.hasAttribute('data-ccd-files-tree')) ? labels.files.show : labels.files.hide, () => (nativeToggle ?? files?.querySelector<HTMLButtonElement>('[data-ccd-files-toggle]'))?.click());
-      item(labels.chrome.refresh, () => files?.querySelector<HTMLButtonElement>('[data-files-reload]')?.click());
+      item('Files', (nativeToggle ? nativeToggle.getAttribute('aria-expanded') !== 'true' : files?.hasAttribute('data-ccd-files-tree')) ? labels.files.show : labels.files.hide, () => (nativeToggle ?? files?.querySelector<HTMLButtonElement>('[data-ccd-files-toggle]'))?.click());
+      item('ArrowClockwise', labels.chrome.refresh, () => files?.querySelector<HTMLButtonElement>('[data-files-reload]')?.click());
       const open = files?.querySelector<HTMLButtonElement>('[data-slot="sidebar.right.tab.files.actions"] button');
-      if (open) item(open.getAttribute('aria-label') ?? labels.chrome.openFolder, () => open.click());
+      if (open) item('Folder', open.getAttribute('aria-label') ?? labels.chrome.openFolder, () => open.click());
     }
-    for (const file of options.files) item(`${file.selected ? '✓ ' : ''}${file.title}`, () => options.onSelect(file.id));
-    item(options.zoomed ? labels.chrome.restore : labels.chrome.expand, options.onZoom);
+    for (const file of options.files) item('Files', `${file.selected ? '✓ ' : ''}${file.title}`, () => options.onSelect(file.id));
+    item(options.zoomed ? 'Collapse' : 'Expand', options.zoomed ? labels.chrome.restore : labels.chrome.expand, options.onZoom);
     const collapse = options.panel.querySelector<HTMLButtonElement>('[data-sidebar-right-toggle]');
-    if (collapse) item(labels.chrome.hideSidebar, () => collapse.click());
-    item(labels.chrome.close, () => close.click());
+    if (collapse) item('SidebarClose', labels.chrome.hideSidebar, () => collapse.click());
+    item('X', labels.chrome.close, () => close.click());
     popup(anchor, content);
     content.querySelector('button')?.focus();
   };

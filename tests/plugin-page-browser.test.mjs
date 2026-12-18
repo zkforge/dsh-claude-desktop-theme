@@ -206,7 +206,7 @@ test('back and More share one ghost button, and the More list opens like a detai
       await page.evaluate(bundle.outputFiles[0].text);
       const styles = await page.evaluate(`[document.querySelector('.host_moreBack'),document.querySelector('.host_groupMore')].map(node=>{const s=getComputedStyle(node);return [s.height,s.fontSize,s.fontWeight,s.color,s.backgroundColor,s.borderRadius,getComputedStyle(node.querySelector('svg')).width].join('|');})`);
       assert.equal(styles[0], styles[1]);
-      assert.match(styles[0], /^26px\|13px\|400\|.*\|rgba\(0, 0, 0, 0\)\|7px\|16px$/);
+      assert.match(styles[0], /^26px\|13px\|400\|.*\|rgba\(0, 0, 0, 0\)\|8px\|16px$/);
       assert.equal(await page.evaluate(`getComputedStyle(document.querySelector('.host_moreBack'),'::after').content`), '"自定义"');
       assert.equal(await page.evaluate(`document.querySelector('.host_moreBack').getAttribute('aria-label')`), '返回插件');
       const layout = await page.evaluate(`(()=>{const back=document.querySelector('.host_moreBack').getBoundingClientRect(),title=document.querySelector('.host_pageTitle').getBoundingClientRect();return {back:back.top,bottom:back.bottom,title:title.top,left:title.left-back.left};})()`);

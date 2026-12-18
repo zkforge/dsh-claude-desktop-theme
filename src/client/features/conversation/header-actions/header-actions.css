@@ -1,22 +1,3 @@
-/*
- * The conversation header's trailing cluster: the three right-panel views this
- * plugin adds — terminal, browser, then the project folder — plus the
- * reference's own adaptations to the host controls of the same row (issue 16).
- * The corner seat past the cluster is retired, so these three are the whole of
- * the row's own additions.
- *
- * The views' 28px box, hover surface, spacing and compact width all come from
- * the cluster rules in `features/conversation/conversation.css`, so these
- * buttons sit in exactly the same rhythm as the native controls beside them.
- * Their artwork is declared here: masks over DSH's own 16px glyph geometry,
- * taken from the packages that draw them (see theme/tokens.css).
- *
- * The host classes named below are the pinned ones of `compat/host-dom.ts`:
- * `ST7X_W_` for the header and its two trailing seats, `iq4beG_` for the
- * open-in-app control (`openTargetAnchor`／`openTargetSplit`) and `Da3aKq_` for
- * the native session menu (`sessionMoreButton`). `compat/dom.ts` rewrites each
- * prefix for the build actually on screen, through `compat/host-builds.ts`.
- */
 .ccd-header-action {
   display: inline-flex;
   align-items: center;
@@ -47,11 +28,6 @@ html[data-dsh-ccd-style="true"] .ST7X_W_headerCorner [data-sidebar-right-expand]
   color: var(--ccd-header-icon-color);
 }
 
-html[data-dsh-ccd-style="true"] .ST7X_W_headerCorner [data-sidebar-right-expand]:hover:not(:disabled) {
-  background: var(--ccd-hover);
-  color: var(--ccd-text-strong);
-}
-
 /* Blank Sessions omit utilities but retain the native corner slot. */
 html[data-dsh-ccd-style="true"] .ST7X_W_headerBlank .ST7X_W_headerCorner:has(.ccd-blank-header-actions) {
   order: 3;
@@ -76,21 +52,6 @@ html[data-dsh-ccd-style="true"] .ccd-blank-header-actions > .ccd-header-action {
 /* The host's own blank state selects exactly one cluster, including on send. */
 html[data-dsh-ccd-style="true"] .ST7X_W_header:not(.ST7X_W_headerBlank) .ST7X_W_headerCorner:has(.ccd-blank-header-actions) {
   display: none;
-}
-
-@container ccd-conversation (max-width: 520px) {
-  html[data-dsh-ccd-style="true"] .ccd-blank-header-actions > .ccd-header-action {
-    width: var(--ccd-header-action-compact);
-    height: var(--ccd-header-action-compact);
-  }
-}
-
-/* The hover/focus signal is the host's own fill; the ink keeps its full
-   strength in every state, exactly as the native ghost buttons beside this one
-   behave. */
-.ccd-header-action:hover:not(:disabled),
-.ccd-header-action:focus-visible {
-  background: var(--dsw-alias-interactive-bg-hover);
 }
 
 .ccd-header-action:disabled {
@@ -144,54 +105,29 @@ html[data-dsh-ccd-style="true"] .ST7X_W_headerUtilities .iq4beG_menuAnchor {
   display: none;
 }
 
-/*
- * One ink for the trailing cluster (16).
- *
- * Every control in the utilities seat is an icon-only ghost button:
- * the native session menu (`Da3aKq_moreButton`, the "More actions" menu), the
- * three views this plugin adds and the scheduled-tasks entry while a Session
- * has records. The host paints each with its own secondary label grey; the
- * reference draws them at full strength,
- * so the cluster takes one token — pure black on the light canvas, its white
- * mirror on the dark one (theme/tokens.css) — and every state the host owns
- * stays its own.
- *
- * The seat is named in the selector rather than only the group:
- * `conversation.css` paints this group's buttons with the secondary ink as well,
- * and that sheet mounts after this one, so an equal-specificity rule here would
- * lose the cascade. Naming the seat lifts this above it without `!important`,
- * and keeps the reach at controls: the header's text, its View switcher and the
- * leading Agent-preset／team chrome are not in this seat.
- *
- * Naming the button and its `svg` covers both a glyph that inherits
- * `currentColor` (the session menu's ellipsis) and one a later build might paint
- * with a fill of its own. Hover, active and keyboard focus keep the host's
- * translucent fills, disabled keeps the button's own dimmed opacity, so this ink
- * never lands on a fill of its own lightness.
- */
-html[data-dsh-ccd-style="true"] .ST7X_W_headerUtilities > [data-slot] button,
-html[data-dsh-ccd-style="true"] .ST7X_W_headerUtilities > [data-slot] button svg {
+/* List entries may be wrapped in display:contents anchors. Leave text views
+   and the native running-task count free to use their intrinsic width. */
+html[data-dsh-ccd-style="true"] .ST7X_W_header :is(
+  .ccd-header-action, [data-session-panel-toggle], [data-sidebar-right-expand],
+  .Da3aKq_moreButton, .ST7X_W_headerMenuButton,
+  .ST7X_W_headerUtilities > [data-slot-factory="contextMenu.button"] button
+) {
+  box-sizing: border-box;
+  min-width: var(--ccd-header-action-size);
+  height: var(--ccd-header-action-size);
+  padding: 0;
+  border: 0;
+  border-radius: var(--ccd-radius-row);
   color: var(--ccd-header-icon-color);
+  background: transparent;
+  box-shadow: none;
+  &:not([data-running]) { width: var(--ccd-header-action-size); }
+  &:is(:hover, :focus-visible, [aria-pressed="true"], [aria-expanded="true"]):not(:disabled, [aria-disabled="true"]) {
+    background: var(--ccd-tool-hover);
+  }
+  &:active:not(:disabled, [aria-disabled="true"]) { background: var(--ccd-tool-active); }
 }
 
-html[data-dsh-ccd-style="true"] .ST7X_W_headerUtilities > [data-slot] .ccd-header-action[aria-pressed="true"] {
-  color: var(--ccd-files-chip-ink);
-  background: var(--ccd-right-panel-glyph-bg);
-}
-
-/*
- * The session menu's mark, stacked (16).
- *
- * The host draws `IconEllipsisOutlineRegular` (`ui-primitives`, MIT) as three
- * 2px dots on one horizontal line — circles at (3, 8), (8, 8) and (13, 8) of
- * its 16px box. The reference stacks them, so the host's own glyph steps aside
- * and the same geometry, transposed to (8, 3), (8, 8) and (8, 13), is painted as
- * a mask over the button's `currentColor` (theme/tokens.css, `--ccd-icon-more`).
- *
- * The current host renders a context-menu trigger directly. Older hosts use
- * the Menu anchor; the same square fits both. Center the artwork in the
- * button itself, including when the native Button keeps an icon wrapper.
- */
 html[data-dsh-ccd-style="true"] .ST7X_W_headerUtilities :is(.Da3aKq_moreButton, .ST7X_W_headerMenuButton) {
   box-sizing: border-box;
   position: relative;
@@ -223,5 +159,6 @@ html[data-dsh-ccd-style="true"] .ST7X_W_headerUtilities :is(.Da3aKq_moreButton, 
   width: var(--ccd-header-icon-size);
   height: var(--ccd-header-icon-size);
   background-color: currentColor;
+  transform: rotate(90deg);
   mask: var(--ccd-icon-more) center / var(--ccd-header-icon-size) var(--ccd-header-icon-size) no-repeat;
 }

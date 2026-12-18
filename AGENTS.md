@@ -24,6 +24,8 @@
 
 ## 工作流程
 
+能复用的样式、组件和逻辑必须复用，禁止逐个功能重复实现。弹出菜单统一使用[菜单样式](src/client/theme/menus.css)和[主题变量](src/client/theme/tokens.css)，各入口只处理内容、定位和必要的交互差异。自有图标复用[线条图标库](src/client/compat/icons.ts)，同一操作在各处使用同一图形。
+
 跨会话或包含多个依赖步骤的工作先在 `docs/exec-plans/active/` 写执行计划，并从 [索引](docs/index.md) 链接；完成后移入 `completed/`，未完成事项进入 [待处理事项](docs/exec-plans/tech-debt.md)。
 
 行为变化时同步更新所属文档，直接替换旧规则。架构文档保留边界与理由，视觉文档保留设计取舍；数值与默认配置以代码为准。提交前通过合并门禁，并核对修改涉及的文档语义与当前行为一致。

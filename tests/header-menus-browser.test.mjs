@@ -11,7 +11,7 @@ import { aliasHostClasses, PINNED_BUILD, WINDOWS_BUILD } from '../src/client/com
 const root = fileURLToPath(new URL('../', import.meta.url));
 findChrome();
 const css = (await Promise.all([
-  'src/client/theme/tokens.css',
+  'src/client/theme/tokens.css', 'src/client/theme/menus.css',
   'src/client/features/conversation/conversation.css',
   'src/client/features/conversation/header-actions/header-menus.css',
 ].map(path => readFile(join(root, path), 'utf8')))).join('\n');
@@ -92,6 +92,27 @@ test('macOS sidebar collapse preserves the session title and its actions', { tim
       await mkdir(join(root, 'artifacts'), { recursive: true });
       await writeFile(join(root, 'artifacts/collapsed-session-title.png'), Buffer.from(shot.data, 'base64'));
       await page.evaluate('release()');
+      const native = await page.evaluate(`(() => {
+        const main = document.querySelector('main');
+        const line = phase => {
+          main.dataset.phase = phase;
+          return getComputedStyle(main.querySelector('header')).borderBottomWidth;
+        };
+        const borders = [line('hero'), line('active')];
+        let provider;
+        const stop = mount(document, {
+          read:()=>({title:'问候'}), subscribe:()=>()=>{}, openApps:async()=>[],
+          connectMenu:use=>use({
+            register:entry=>{ provider=entry; return ()=>{}; },
+            active:{subscribe:()=>()=>{},getSnapshot:()=>null}
+          })
+        },error=>errors.push(String(error)));
+        const icons=provider.resolve({sessionId:'s1'}).map(item=>item.icon?.key);
+        stop();
+        return {borders,icons};
+      })()`);
+      assert.deepEqual(native.borders, ['0px','0.5px'], 'only new sessions omit the header line');
+      assert.deepEqual(native.icons, ['workspace.rename','workspace.fork','workspace.archive'], 'session header actions reuse registered workspace icons');
     });
   } finally { await rm(profile, { recursive: true, force: true, maxRetries: 6, retryDelay: 150 }); }
 });
@@ -126,7 +147,7 @@ test('header reference menus: geometry, real actions, keyboard, boundaries and c
         await click('[data-ccd-session-trigger]');
         assert.deepEqual(await page.evaluate(`Array.from(document.querySelectorAll('${menu} button')).map(node=>node.querySelector('[data-ccd-header-row-label]').textContent)`), ['打开方式', '重命名', '创建分支', '归档']);
         const session = await geometry(menu);
-        assert.equal(session.w, 160); assert.equal(session.h, 124); assert.deepEqual(session.rows, Array(4).fill(24));
+        assert.equal(session.w, 200); assert.equal(session.h, 144); assert.deepEqual(session.rows, Array(4).fill(28));
         const trigger = await geometry('[data-ccd-session-trigger]');
         assert.equal(session.x, trigger.x); assert.equal(session.y, trigger.y + trigger.h + 6);
         assert.equal(await page.evaluate(`document.querySelector('${menu}').matches(':popover-open')`), true);

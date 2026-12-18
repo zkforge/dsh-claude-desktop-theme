@@ -9,7 +9,7 @@ html[data-dsh-ccd-style="true"] ._mask_o6lrb_18::after {
 
 html[data-dsh-ccd-style="true"] ._dialog_o6lrb_33 {
   gap: 16px;
-  border-radius: 12px;
+  border-radius: var(--ccd-radius-panel);
   background: var(--ccd-card);
   box-shadow: var(--ccd-dialog-shadow);
 }
@@ -38,7 +38,7 @@ html[data-dsh-ccd-style="true"] ._confirmation_cjd8z_1 ._body_o6lrb_115 {
 html[data-dsh-ccd-style="true"] ._footer_o6lrb_123 > button {
   min-height: 32px;
   padding: 4px 12px;
-  border-radius: 8px;
+  border-radius: var(--ccd-radius-row);
   font: 400 14px/20px var(--ccd-font-ui);
 }
 

@@ -215,8 +215,8 @@ test('the corner control paints the project folder, once', () => {
 
 test('the utilities seat sizes controls, never the tooltip bubble beside one', () => {
   const seats = conversation.filter(rule => rule.selector.includes('headerUtilities > [data-slot] > *'));
-  assert.equal(seats.length, 1, 'the same box rule applies at both cluster widths');
-  assert(conversation.some(rule => /--ccd-header-control-size:\s*var\(--ccd-header-action-compact\)/u.test(rule.body)));
+  assert.equal(seats.length, 1, 'one box rule applies at every width');
+  assert(conversation.some(rule => /--ccd-header-control-size:\s*var\(--ccd-header-action-size\)/u.test(rule.body)));
   for (const rule of seats) {
     /* `ui-primitives`' Tooltip renders its bubble as a sibling of the control it
        clones, so both nodes land in the seat: the box belongs to the control. */
@@ -256,12 +256,12 @@ test('the cluster ends on the Composer where the Composer fills the column', () 
   assert.match(edge[0]?.body ?? '', /var\(--dsh-composer-side-clearance/u);
   assert.doesNotMatch(edge[0]?.body ?? '', /var\(--dsh-scrollbar-width/u);
   const alignment = header.filter(rule => /padding-right:\s*min\(/u.test(rule.body));
-  assert.equal(alignment.length, 2, 'both cluster widths take the surface edge');
+  assert.equal(alignment.length, 1, 'one alignment rule takes the surface edge');
   for (const rule of alignment) {
     assert.match(rule.body, /min\(\s*var\(--ccd-header-trailing-inset\),/u);
     assert.match(rule.body, /var\(--ccd-composer-trailing-edge\)/u);
   }
-  assert.equal(alignment.filter(rule => /--ccd-header-action-compact/u.test(rule.body)).length, 1);
+  assert.match(alignment[0]?.body ?? '', /--ccd-header-action-size/u);
   /* One inset, not two: the replaced `--ccd-header-trailing-inset-compact` is
      gone from the token sheet, so no rule can drift back to a second value. */
   assert.ok(!read('../src/client/theme/tokens.css').includes('--ccd-header-trailing-inset-compact'));

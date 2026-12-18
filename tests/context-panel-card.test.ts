@@ -44,7 +44,7 @@ test('the panel is the reference’s card, at the reference’s measurements', (
      at 349 CSS px, and the bar and the percentage column both end exactly where
      360 − 2 (outline) − 24 (padding) puts them. */
   assert.equal(token('ccd-context-panel-width'), '360px');
-  assert.equal(token('ccd-context-panel-radius'), '12px');
+  assert.equal(token('ccd-context-panel-radius'), 'var(--ccd-radius-panel)');
   assert.equal(token('ccd-context-panel-padding-block'), '8px');
   assert.equal(token('ccd-context-panel-padding-inline'), '12px');
   /* 8 device px of bar at @2x, 38 device px between value rows, 34 between

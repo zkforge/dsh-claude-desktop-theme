@@ -43,7 +43,7 @@
   width: 100%;
   padding: 12px;
   border: 1px solid var(--effort-outline);
-  border-radius: 10px;
+  border-radius: var(--ccd-radius-tab);
   background: var(--effort-surface);
   box-shadow:
     0 1px 2px var(--ccd-effort-color-11),
@@ -146,7 +146,7 @@
   padding: 2px;
   place-items: center;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--ccd-radius-compact);
   background: transparent;
   color: var(--effort-muted);
   cursor: help;
@@ -387,7 +387,7 @@
   appearance: none;
   -webkit-appearance: none;
   border: 1px solid var(--ccd-effort-color-33);
-  border-radius: 6px;
+  border-radius: var(--ccd-radius-compact);
   background: var(--ccd-effort-color-19);
   box-shadow:
     0 1px 2px var(--ccd-effort-color-34),
@@ -412,7 +412,7 @@
   width: var(--effort-thumb-w);
   height: var(--effort-thumb-h);
   border: 1px solid var(--ccd-effort-color-33);
-  border-radius: 6px;
+  border-radius: var(--ccd-radius-compact);
   background: var(--ccd-effort-color-19);
   box-shadow:
     0 1px 2px var(--ccd-effort-color-34),

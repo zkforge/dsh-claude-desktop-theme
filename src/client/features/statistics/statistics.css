@@ -34,7 +34,7 @@ html[data-dsh-ccd-style="true"] [data-ccd-stats-card] {
   margin: var(--ccd-hero-stats-margin, 20px 16px);
   padding: 8px 12px 12px;
   border: 1px solid var(--ccd-border-soft);
-  border-radius: 8px;
+  border-radius: var(--ccd-radius-row);
   background: var(--ccd-stats-panel);
   font-family: var(--ccd-font-ui);
   pointer-events: auto;
@@ -66,7 +66,7 @@ html[data-dsh-ccd-style="true"] [data-ccd-stats-card] .ccd-stats-seg-btn {
   height: 20px;
   padding: 0 6px;
   border: 0;
-  border-radius: 4px;
+  border-radius: var(--ccd-radius-badge);
   background: none;
   color: var(--ccd-stats-label);
   font-family: inherit;
@@ -113,7 +113,7 @@ html[data-dsh-ccd-style="true"] [data-ccd-stats-card] .ccd-stats-tile {
   gap: 2px;
   min-height: 44px;
   padding: 4px;
-  border-radius: 5px;
+  border-radius: var(--ccd-radius-compact);
   background: var(--ccd-stats-tile);
 }
 
@@ -375,7 +375,7 @@ html[data-dsh-ccd-style="true"] [data-ccd-stats-card] .ccd-stats-tooltip {
   display: none;
   max-width: 320px;
   padding: 4px 8px;
-  border-radius: 6px;
+  border-radius: var(--ccd-radius-compact);
   background: var(--ccd-stats-tip-bg);
   color: var(--ccd-stats-tip-fg);
   font-size: 13px;

@@ -244,10 +244,10 @@ test('the Files pane carries the reference’s filter, tree control, marks and l
 
       /* --- the header line: the filter's seat, and no rule under it --------- */
       const field = await measure(page, '[data-ccd-files-filter]');
-      assert.equal(field.height, 26, 'the field is the reference’s 26px box');
+      assert.equal(field.height, 28, 'the field is the reference’s 28px box');
       assert.equal(field.radius, '8px', 'and its 8px corner');
-      assert.equal(field.borderColor, BORDER, 'a hairline outline');
-      assert.equal(field.background, CARD_SURFACE, 'on the card’s own surface');
+      assert.equal(field.borderColor, TRANSPARENT, 'no idle outline');
+      assert.equal(field.background, 'rgb(245, 245, 245)', 'a quiet filter fill');
       assert.equal(await page.evaluate(`document.querySelector('[data-ccd-files-filter] > input').placeholder`),
         '搜索文件名…', 'the field leads with this plugin’s own copy, in the document’s language');
       assert.equal(await page.evaluate(`document.querySelector('[data-ccd-files-toggle]').getAttribute('aria-label')`),
@@ -256,7 +256,7 @@ test('the Files pane carries the reference’s filter, tree control, marks and l
         'the host’s root path gives its seat to the filter');
 
       const header = await measure(page, '[data-files-root] > div:not([data-files-body])');
-      assert.equal(header.height, 32, 'the header row is the reference’s 32px line');
+      assert.equal(header.height, 36, 'the header row is the reference’s 36px line');
       assert.equal(header.borderWidth, '0px', 'with no rule under it');
       assert.equal(header.paddingLeft, '8px', 'and the field 8px in from the card’s edge');
 
@@ -289,7 +289,7 @@ test('the Files pane carries the reference’s filter, tree control, marks and l
       const card = await measure(page, '#surface');
       assert.equal(Math.round(name.left - card.left), 33, 'the name lands on the reference’s 33px');
       const body = await measure(page, '[data-files-body]');
-      assert.equal(body.paddingTop, '8px', 'and the first row 8px under the header');
+      assert.equal(body.paddingTop, '4px', 'and the first row 4px under the header');
 
       /* --- the filter ------------------------------------------------------ */
       await type(page, 'co');
@@ -352,7 +352,7 @@ test('the Files pane carries the reference’s filter, tree control, marks and l
       assert.equal(await page.evaluate(`!!document.querySelector('[data-dockkit-tab][data-ccd-files-tab]')`), true,
         'the Files tab is the one marked');
       const glyph = await measure(page, '[data-ccd-files-tab] [data-dockkit-tab-title]', '::before');
-      assert.equal(glyph.computedHeight, '14px');
+      assert.equal(glyph.computedHeight, '16px');
       assert.match(glyph.mask, /url\("data:image\/svg\+xml/u);
       assert.equal(await page.evaluate(`getComputedStyle(document.querySelector('[data-dockkit-tab-title] > svg')).display`),
         'none', 'the host’s category-coloured folder gives up the seat');
@@ -365,10 +365,10 @@ test('the Files pane carries the reference’s filter, tree control, marks and l
           ink:getComputedStyle(buttons[0]).color,
           split:document.querySelector('[data-dockkit-split-button]').getBoundingClientRect().width};
       })()`);
-      assert.deepEqual(chrome.widths, [24, 24], 'both controls have the same seat');
-      assert.equal(chrome.pitch, 26, 'with a 2px gap');
-      assert.equal(chrome.ink, INK, 'in the pane’s own near-black');
-      assert.equal(chrome.split, 0, 'the single card omits the split control');
+      assert.deepEqual(chrome.widths, [28, 28], 'both controls use the shared header seat');
+      assert.equal(chrome.pitch, 30, 'with a 2px gap');
+      assert.equal(chrome.ink, 'rgb(0, 0, 0)', 'with the same ink as the conversation header');
+      assert.equal(chrome.split, 0, 'the native split control is hidden');
 
       /* --- the empty column ------------------------------------------------ */
       const empty = await measure(page, '[data-ccd-files-empty]');

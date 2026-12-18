@@ -58,7 +58,7 @@ test('the chip carries the reference box, not the control row it sits in', () =>
   /* 40 device px at @2x, the reference's 12-device-px corner, and the one
      inline padding the row's text chips and glyph buttons all take. */
   assert.equal(declared(tokensSheet, 'ccd-chip-height'), '20px');
-  assert.equal(declared(tokensSheet, 'ccd-chip-radius'), '6px');
+  assert.equal(declared(tokensSheet, 'ccd-chip-radius'), 'var(--ccd-radius-compact)');
   assert.equal(declared(tokensSheet, 'ccd-chip-padding-inline'), '7px');
   /* The row is what the dock, the ring's seat and the trailing cluster measure,
      so the chip shrinks to its own token rather than the row shrinking. */

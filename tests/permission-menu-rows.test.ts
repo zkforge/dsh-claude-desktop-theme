@@ -57,25 +57,6 @@ const menus = rules(read('../src/client/theme/menus.css'));
 const ROW = `${MARKER} [data-menu-material][data-ccd-permission-menu]`
   + ' [role="menuitem"][data-ccd-permission-mode]';
 
-/** Attribute selectors in one selector — what the cascade is decided on here. */
-const attributes = (selector: string): number => (selector.match(/\[[^\]]+\]/gu) ?? []).length;
-
-test('the two-line cell outranks the family’s 24px row on specificity', () => {
-  /* The family rule states the 24px floor and the 2px block padding at 0-4-1;
-     a rule that only tied with it would be decided by sheet order, which is not
-     a contract. The family rule names both row families, so the half this card's
-     rows would match is the `menuitem` one. */
-  const family = menus.find(rule => rule.body.includes('min-height: 24px'));
-  assert.ok(family !== undefined, 'the 24px cell is the family row rule');
-  const familyRow = family.selector.split(',')
-    .map(part => part.trim())
-    .find(part => part.endsWith('[role="menuitem"]'));
-  assert.ok(familyRow !== undefined, family.selector);
-  const cell = ruleFor(menus, '[data-ccd-permission-menu] [role="menuitem"][data-ccd-permission-mode]');
-  assert.ok(attributes(cell.selector) > attributes(familyRow),
-    `${cell.selector} (${attributes(cell.selector)}) must outrank ${familyRow} (${attributes(familyRow)})`);
-});
-
 test('one row is two lines: the name over its sentence, forty pixels', () => {
   const body = ruleFor(menus, '[data-ccd-permission-menu] [role="menuitem"][data-ccd-permission-mode]').body;
   /* Pinned against the box model: the page default is content-box, where the
@@ -90,17 +71,17 @@ test('one row is two lines: the name over its sentence, forty pixels', () => {
      mark in the second column spanning both. Auto-placement would fill the
      first row's two cells and push the check to a third line. */
   assert.match(body, /display:\s*grid/u);
-  assert.match(body, /grid-template-columns:\s*minmax\(0, 1fr\) 14px 10px/u);
-  assert.match(body, /row-gap:\s*0/u);
+  assert.match(body, /grid-template-columns:\s*auto minmax\(0, 1fr\) 22px 16px/u);
+  assert.match(body, /gap:\s*0/u);
   /* The corner and the one fill stay the family's: a row that restated them
      would drift from the rest of the popups. */
   assert.ok(!/border-radius|background/u.test(body), body);
 });
 
 test('the name, the sentence and the mark are placed by hand', () => {
-  assert.match(ruleFor(menus, `${ROW} > ._itemLabel_4ub78_190`).body, /grid-area:\s*1 \/ 1/u);
+  assert.match(ruleFor(menus, `${ROW} > ._itemLabel_4ub78_190`).body, /grid-area:\s*1 \/ 2/u);
   const description = ruleFor(menus, '[data-ccd-permission-menu] [data-ccd-permission-desc]').body;
-  assert.match(description, /grid-area:\s*2 \/ 1 \/ 3 \/ -1/u);
+  assert.match(description, /grid-area:\s*2 \/ 2 \/ 3 \/ -1/u);
   /* The document's 弱化墨: the reference measures its sentence at #898782, a
      clear step under the name it sits below. */
   assert.match(description, /color:\s*var\(--ccd-text-muted\)/u);
@@ -112,7 +93,7 @@ test('the name, the sentence and the mark are placed by hand', () => {
   assert.match(description, /white-space:\s*nowrap/u);
   assert.match(description, /text-overflow:\s*ellipsis/u);
   const check = ruleFor(menus.filter(rule => !rule.selector.includes('data-ccd-plan-active')), '[data-ccd-permission-mode] > ._check_4ub78_179').body;
-  assert.match(check, /grid-area:\s*1 \/ 2/u);
+  assert.match(check, /grid-area:\s*1 \/ 3/u);
   assert.match(check, /align-self:\s*center/u);
   /* Ink only: `theme/tokens.css` owns the check's colour and this cell must not
      restate it (`._check_4ub78_179` is not named here for that reason). */
@@ -135,7 +116,7 @@ test('the badge is the reference’s pill, on the rows and not on the chip', () 
   assert.match(body, /align-self:\s*center/u);
   assert.match(body, /margin-top:\s*0/u);
   assert.match(body, /padding:\s*0 5px/u);
-  assert.match(body, /border-radius:\s*4px/u);
+  assert.match(body, /border-radius:\s*var\(--ccd-radius-badge\)/u);
   assert.match(body, /font-size:\s*12px/u);
   assert.match(body, /line-height:\s*16px/u);
   /* The host's superscript type — 8px at weight 600 with letter-spacing — is
@@ -164,7 +145,7 @@ test('the group’s name sits above the rows, in the host’s own heading row', 
 
 test('every rule the card adds is scoped to the tag and to the popup family', () => {
   const added = menus.filter(rule => rule.selector.includes('data-ccd-permission'));
-  assert.equal(added.length, 13, 'the permission block includes card width and the shortcut column');
+  assert.ok(added.some(rule => rule.selector.includes('._itemIcon_4ub78_148') && rule.body.includes('grid-area: 1 / 1')));
   for (const rule of added) {
     assert.ok(rule.selector.startsWith(MARKER), rule.selector);
     assert.ok(rule.selector.includes('[data-menu-material]'), rule.selector);

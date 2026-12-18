@@ -82,7 +82,7 @@ test('the one control a Session row keeps is drawn from the reference', () => {
   /* Match the project menu button dimensions. */
   assert.match(box.body, /width:\s*22px;/u);
   assert.match(box.body, /height:\s*22px;/u);
-  assert.match(box.body, /border-radius:\s*6px;/u);
+  assert.match(box.body, /border-radius:\s*var\(--ccd-radius-compact\);/u);
   assert.match(box.body, /color:\s*var\(--ccd-text-secondary\);/u);
 
   /* A filled row is what the pointer leaves under it, so the control's own hover
@@ -97,15 +97,15 @@ test('the one control a Session row keeps is drawn from the reference', () => {
   assert.match(mark.body, /mask:\s*var\(--ccd-icon-more\) center \/ 14px 14px no-repeat;/u);
 });
 
-
-test('sidebar menu artwork never opts the whole row into header icon geometry', () => {
-  const module = read('../src/client/compat/sidebar-session-icons.ts');
-  const sheet = read('../src/client/features/sidebar/sidebar.css');
+test('session menus share a leading icon seat without changing the title icon', () => {
+  const menus = rules(read('../src/client/theme/menus.css'));
   const header = read('../src/client/features/conversation/header-actions/header-menus.css');
+  const icon = menus.find(rule => rule.selector.includes('._itemIcon_4ub78_148')
+    && rule.selector.includes('[data-ccd-header-row-icon]'));
   assert.ok(header.includes('[data-ccd-session-icon]'), 'header owns its existing icon marker');
-  assert.ok(module.includes("const attribute = 'data-ccd-sidebar-session-icon'"));
-  assert.ok(!module.includes("'data-ccd-session-icon'"));
-  assert.ok(!sheet.includes('[data-ccd-session-icon'));
-  assert.ok(sheet.includes('[data-ccd-sidebar-session-icon="pin"] > ._itemIcon_4ub78_148'));
-  assert.ok(sheet.includes('[data-ccd-sidebar-session-icon="rename"] > ._itemIcon_4ub78_148'));
+  assert.ok(icon);
+  assert.ok(icon.selector.includes('[role="menuitem"]'));
+  assert.match(icon.body, /display:\s*inline-flex;/u);
+  assert.ok(icon.body.includes('width: var(--ccd-menu-icon-size)'));
+  assert.match(icon.body, /color:\s*inherit;/u);
 });
