@@ -31,6 +31,8 @@
 
 ## Composer 与菜单
 
+[共享菜单样式](../src/client/theme/menus.css) 覆盖宿主 MenuSurface、独立菜单、模型和设置选择器。定位、焦点、事件和数据由各自入口管理。右栏「＋」从宿主工具目录与快捷键表读取内容，传入触发按钮所在的分栏，在切换会话时关闭。
+
 [ModelControls](../src/client/features/model-controls/ModelControls.tsx) 通过官方 ModelDirectory 提交选择。常用模型存在本机 localStorage，不写 profile；当前提交未完成时拦截重复选择，保留控件显示。
 
 权限与计划是不同的宿主事实。[permission-plan-port.ts](../src/client/compat/permission-plan-port.ts) 优先订阅活动会话 `projections.faceOf("plan")`，包含 pending 目标；只有没有活动绑定时才回退列表投影。实时值缺失不能用旧列表覆盖。缺少 `remote.commands` 时隐藏计划入口。切换计划通过宿主 `/plan` 命令，切回权限前先退出计划。输入 `/plan` 草稿不等于计划已经开启，模型回复也不决定计划状态。
@@ -47,11 +49,11 @@ Agent 预设的标题和说明保留宿主原文，插件只附加样式标记�
 
 空分组的展开态读渲染行；折叠态读权威会话和工作区成员。源未就绪时保留未知分组，临时空白会话不计作历史；树模式保留有历史的祖先。按状态分组保留原生行及其操作，置顶成员来自宿主集合。0.3 通过独立的 `uiSession.sessionStatus` 服务提供状态，缺失时从原生状态标记和会话目录读取。导航历史仅存当前挂载的有限访问记录，不改浏览器 history。
 
-右栏的当前装配是 [mount.ts](../src/client/features/right-panel/mount.ts) 与 [right-single-pane.ts](../src/client/compat/right-single-pane.ts)：将恢复的浮窗停靠为单卡片原生标签布局。旧 `right-panes` / `pane-tiles` 文件和回归仍存在，不能据此把它们写成当前启用的布局。
+右栏的当前装配是 [mount.ts](../src/client/features/right-panel/mount.ts) 与 [right-single-pane.ts](../src/client/compat/right-single-pane.ts)：将恢复的浮窗停靠回原生标签布局。旧 `right-panes` / `pane-tiles` 文件和回归仍存在，不能据此把它们写成当前启用的布局。
 
 Files 过滤只检索已加载行，保留匹配祖先。新版 preview 自带 navigator 时复用它；树关闭会卸载 navigator，重新搜索须等待树和过滤框挂载。查询和树折叠状态在同次挂载的节点替换后恢复，不另读未展开目录。
 
-会话信息卡的开关、卡片折叠和顺序在 localStorage；可见性还受当前会话、窗口尺寸和 right-panel / conversation 开关控制。读取右栏状态时排除后台会话的隐藏面板，防止其他会话改变当前布局。
+[会话信息](../src/client/features/session-info/mount.ts) 优先注入宿主的会话面板分区和环境行，沿用宿主的开关、折叠与排序。停靠栏和浮层均按会话视口的全高布局，输入框高度不影响分隔线。仅当前会话的可见面板显示读数。没有该插槽时才绘制独立按钮和分区，开关、折叠与顺序保存在 localStorage。
 
 ## 转录、动效与宿主代次
 

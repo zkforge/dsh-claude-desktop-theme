@@ -8,7 +8,7 @@ interface CardBox {
   readonly rect: DOMRect;
 }
 
-/** Move the actual card, keeping its original slot until the pointer commits a new order. */
+/** Move the section inside the card and commit its new order on release. */
 export function useCardDrag(session: string | null, visible: boolean, reorder: (ids: readonly SessionCardId[]) => void) {
   const finish = useRef<(() => void) | null>(null);
   const suppressClick = useRef(false);
@@ -35,12 +35,11 @@ export function useCardDrag(session: string | null, visible: boolean, reorder: (
     }));
     const source = cards.find(card => card.id === id);
     if (source === undefined) return;
-    const startX = event.clientX, startY = event.clientY, pointer = event.pointerId;
+    const startY = event.clientY, pointer = event.pointerId;
     const scrollTop = rail.scrollTop;
     const controller = new AbortController();
     const options = { signal: controller.signal };
     let active = false;
-    let scrollShift = 0;
     let order = cards.map(card => card.id);
     let ended = false;
     const end = (save: boolean) => {
@@ -61,21 +60,19 @@ export function useCardDrag(session: string | null, visible: boolean, reorder: (
     finish.current = cancel;
     document.addEventListener('pointermove', next => {
       if (next.pointerId !== pointer) return;
-      const dx = next.clientX - startX, dy = next.clientY - startY;
-      if (!active && Math.hypot(dx, dy) < 5) return;
+      const dy = next.clientY - startY;
+      if (!active && Math.abs(dy) < 5) return;
       next.preventDefault();
       if (!active) {
         active = true;
         suppressClick.current = true;
         rail.setAttribute('data-ccd-info-dragging', '');
-        scrollShift = node.getBoundingClientRect().top - source.rect.top;
         node.setAttribute('data-ccd-info-moving', '');
         node.setPointerCapture(pointer);
         window.getSelection()?.removeAllRanges();
       }
-      const x = Math.max(8 - source.rect.left, Math.min(dx, innerWidth - source.rect.right - 8));
       const y = Math.max(8 - source.rect.top, Math.min(dy, Math.max(8, innerHeight - source.rect.height - 8) - source.rect.top));
-      node.style.transform = `translate3d(${x}px, ${y - scrollShift}px, 0)`;
+      node.style.transform = `translateY(${y + rail.scrollTop - scrollTop}px)`;
       const center = source.rect.top + source.rect.height / 2 + y;
       const others = cards.filter(card => card !== source);
       const bounds = rail.getBoundingClientRect();
@@ -87,8 +84,8 @@ export function useCardDrag(session: string | null, visible: boolean, reorder: (
       order = preview.map(card => card.id);
       let top = cards[0]!.rect.top;
       for (const card of preview) {
-        if (card !== source) card.node.style.transform = `translateY(${top - card.rect.top - scrollShift}px)`;
-        top += card.rect.height + 12;
+        if (card !== source) card.node.style.transform = `translateY(${top - card.rect.top}px)`;
+        top += card.rect.height;
       }
     }, { ...options, passive: false });
     document.addEventListener('pointerup', next => { if (next.pointerId === pointer) end(true); }, options);

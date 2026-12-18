@@ -93,7 +93,7 @@ test('the context panel’s two states measure and dismiss like the reference', 
       const head = await rect('[data-ccd-context-head]');
       const surface = await page.evaluate(`(()=>{const s=getComputedStyle(document.querySelector('[data-ccd-context-panel]'));return{radius:s.borderRadius,border:s.borderTopWidth}})()`);
       assert.equal(panel.width, 360);
-      assert.equal(surface.radius, '12px');
+      assert.equal(surface.radius, '16px');
       assert.equal(surface.border, '1px');
       assert.equal(bar.height, 4);
       assert.equal(Math.round(panel.right - ring.right), 0, 'the card’s right edge is the ring’s');

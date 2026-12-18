@@ -23,7 +23,7 @@
   padding: 0;
   overflow: visible;
   border: .5px solid var(--ccd-border);
-  border-radius: 16px;
+  border-radius: var(--ccd-radius-panel);
   background: var(--ccd-card);
   box-shadow: var(--ccd-dialog-shadow);
   color: var(--ccd-text);
@@ -81,7 +81,7 @@
   height: 26px;
   padding: 0;
   border: 0;
-  border-radius: 7px;
+  border-radius: var(--ccd-radius-row);
   background: transparent;
   color: var(--ccd-text-secondary);
   cursor: pointer;
@@ -108,7 +108,7 @@
   height: 24px;
   padding: 0 8px;
   border: 0;
-  border-radius: 7px;
+  border-radius: var(--ccd-radius-row);
   background: transparent;
   color: var(--ccd-text);
   font: 400 var(--ccd-font-size-muted)/24px var(--ccd-font-ui);
@@ -152,7 +152,7 @@
   gap: 7px;
   height: 29px;
   padding: 0 8px 0 10px;
-  border-radius: 7px;
+  border-radius: var(--ccd-radius-row);
   color: var(--ccd-palette-row-ink);
   font-size: var(--ccd-font-size-muted);
   cursor: pointer;
@@ -239,7 +239,7 @@
   width: 20px;
   padding: 0;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--ccd-radius-compact);
   background: transparent;
   cursor: pointer;
 }
@@ -261,39 +261,7 @@
 .ccd-search-palette-menu {
   position: absolute;
   z-index: 1;
-  display: flex;
-  flex-direction: column;
-  min-width: 148px;
-  padding: 4px;
-  border: .5px solid var(--ccd-view-menu-border);
-  border-radius: var(--ccd-view-menu-radius);
-  background: var(--ccd-card);
-  box-shadow: var(--ccd-view-menu-shadow);
-}
-
-.ccd-search-palette-menu button {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  height: 26px;
-  padding: 0 8px;
-  border: 0;
-  border-radius: 6px;
-  background: transparent;
-  color: var(--ccd-text);
-  font: 400 var(--ccd-font-size-muted)/20px var(--ccd-font-ui);
-  text-align: left;
-  cursor: pointer;
-}
-
-.ccd-search-palette-menu button[data-active] {
-  background: var(--ccd-hover);
-}
-
-.ccd-search-palette-menu kbd {
-  color: var(--ccd-text-muted);
-  font: inherit;
+  min-width: min(var(--ccd-menu-width), calc(100vw - 24px));
 }
 
 .ccd-search-palette-notice {
@@ -337,7 +305,7 @@
   box-sizing: border-box;
   padding: 0 4px;
   border: 1px solid var(--ccd-border);
-  border-radius: 4px;
+  border-radius: var(--ccd-radius-badge);
   color: var(--ccd-text-secondary);
   font: 400 10px/13px var(--ccd-font-ui);
 }

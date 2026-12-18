@@ -1,5 +1,5 @@
 import type { Disposer } from '../contracts/ports.ts';
-import { paneIcon } from './pane-icons.ts';
+import { iconMarkup } from './icons.ts';
 import { hostSelectors } from './host-dom.ts';
 import { recordsIntroduce, recordsTouch } from './mutation-scope.ts';
 import { paneLabels, paneLanguage, type FilesPaneLabels, type PaneLanguage } from './pane-labels.ts';
@@ -151,7 +151,7 @@ function buildField(document: Document): { field: HTMLElement; input: HTMLInputE
   const search = document.createElement('span');
   search.setAttribute('data-ccd-files-search-icon', '');
   search.setAttribute('aria-hidden', 'true');
-  search.innerHTML = paneIcon('Search');
+  search.innerHTML = iconMarkup('Search');
   field.append(search, input, clear);
   return { field, input, clear };
 }
@@ -162,7 +162,7 @@ function buildEmpty(document: Document): HTMLElement {
   block.setAttribute(EMPTY_ATTRIBUTE, '');
   const mark = document.createElement('span');
   mark.setAttribute(EMPTY_MARK_ATTRIBUTE, '');
-  mark.innerHTML = paneIcon('Folder');
+  mark.innerHTML = iconMarkup('Folder');
   const title = document.createElement('p');
   title.setAttribute(EMPTY_TITLE_ATTRIBUTE, '');
   const body = document.createElement('p');

@@ -15,7 +15,7 @@ html[data-dsh-ccd-style="true"] [data-turn-tail] [data-changed-files] {
   display: flex;
   margin-top: 12px;
   border: 1px solid var(--ccd-border);
-  border-radius: 10px;
+  border-radius: var(--ccd-radius-tab);
   background: var(--ccd-card);
   color: var(--ccd-text);
   overflow: hidden;
@@ -106,7 +106,7 @@ html[data-dsh-ccd-style="true"] [data-turn-tail] [data-clock="end"] button[aria-
   justify-content: center;
   gap: 0;
   padding: 4px;
-  border-radius: 6px;
+  border-radius: var(--ccd-radius-compact);
 }
 
 html[data-dsh-ccd-style="true"] [data-turn-tail] [data-clock="end"] button[aria-haspopup="dialog"] > svg {
@@ -137,7 +137,7 @@ html[data-dsh-ccd-style="true"] [role="dialog"]:has(> [data-turn-usage-details])
   overflow: auto;
   padding: 14px 16px;
   border: .5px solid var(--ccd-view-menu-border);
-  border-radius: 12px;
+  border-radius: var(--ccd-radius-panel);
   background: var(--ccd-card);
   box-shadow: var(--ccd-view-menu-shadow);
   backdrop-filter: none;
@@ -183,20 +183,12 @@ html[data-dsh-ccd-style="true"] [data-turn-usage-details] > dd > span {
 html[data-dsh-ccd-style="true"] .ST7X_W_header {
   background: var(--ccd-canvas);
   color: var(--ccd-text);
-  /*
-   * The reference has no rule between the header and the transcript — the two
-   * read as one page. The host draws a hairline here (`border-bottom: .5px
-   * solid`), so it is painted out rather than removed: keeping the border's
-   * width leaves the header's own height untouched.
-   */
-  border-bottom-color: transparent;
-  /* Title, native View tabs and utilities share a single row. React's title
-     wrappers dissolve without moving their children. */
+  box-sizing: border-box;
+  border-bottom: 0.5px solid var(--ccd-border);
   display: flex;
   align-items: center;
-  /* Let the actual title controls and native tabs determine the height. */
-  min-height: 0;
-  padding: 10px var(--ccd-header-trailing-inset) 10px 12px;
+  min-height: var(--ccd-topbar-height);
+  padding: 2px var(--ccd-header-trailing-inset) 0 12px;
   /*
    * Where the Composer's input surface ends, measured from the column's right
    * edge in the numbers that draw it, for the narrow-column rules below: the
@@ -207,27 +199,16 @@ html[data-dsh-ccd-style="true"] .ST7X_W_header {
   --ccd-composer-trailing-edge: calc(var(--dsh-composer-side-clearance, 16px) + 2px);
 }
 
-html[data-dsh-ccd-style="true"] .ST7X_W_headerBlank {
-  /* Blank Sessions keep the single-row height they had as a grid row. */
-  min-height: 40px;
-  padding-bottom: 0;
+/* The hero merges the title bar into the new-session canvas. */
+html[data-dsh-ccd-style="true"] .ST7X_W_root[data-phase="hero"] .ST7X_W_header {
+  border-bottom: 0;
 }
 
-html[data-dsh-ccd-style="true"] .ST7X_W_root:not(:has([data-conversation-session])) .ST7X_W_header {
-  min-height: 50px;
-}
-
-/* Title controls and View tabs share the traffic lights' 25px centre line. */
 /* Only macOS shares the conversation header with the window drag surface.
    The host excludes its controls from dragging only on darwin; Windows has a
    separate caption strip, so making this row draggable swallows button clicks. */
 html[data-dsh-ccd-style="true"][data-platform="darwin"] .ST7X_W_header {
   -webkit-app-region: drag;
-}
-
-html[data-dsh-ccd-style="true"][data-platform="darwin"] .ST7X_W_root:has([data-conversation-session]) .ST7X_W_header {
-  min-height: 40px;
-  padding-bottom: 0;
 }
 
 html[data-dsh-ccd-style="true"] .ST7X_W_titleRow,
@@ -239,7 +220,7 @@ html[data-dsh-ccd-style="true"] .ST7X_W_crumbs {
   /* Long names yield space to the native View controls and window chrome. */
   flex: 0 1 auto;
   box-sizing: border-box;
-  max-width: calc(112px + max(0px, var(--dsh-frame-leading-clearance, 0px) - 12px));
+  max-width: calc(176px + max(0px, var(--dsh-frame-leading-clearance, 0px) - 12px));
   padding-inline-start: max(0px, calc(var(--dsh-frame-leading-clearance, 0px) - 12px));
 }
 
@@ -263,18 +244,7 @@ html[data-dsh-ccd-style="true"] .ST7X_W_headerUtilities {
   gap: var(--ccd-header-action-gap);
 }
 
-/*
- * The corner seat is retired, and the utilities group owns the trailing edge.
- *
- * That single cell's shipped occupant is `ui-sidebar-right`'s collapsed-panel
- * expand control, which this interface does not draw; the plugin shadows it with
- * the blank page's view buttons and keeps the expand action in the Session menu
- * instead. On active Sessions the corner is hidden, so the seat has no
- * box of its own to place — its own gap in front of the utilities would be 2px
- * of trailing space after the last control, and the reference measures the
- * cluster's inset from the header's own padding. Blank Sessions place their
- * three view buttons at the trailing edge through `header-actions.css`.
- */
+/* The corner owns the native re-entry control only when tools are closed. */
 html[data-dsh-ccd-style="true"] .ST7X_W_headerCorner {
   margin: 0;
 }
@@ -282,7 +252,7 @@ html[data-dsh-ccd-style="true"] .ST7X_W_headerCorner {
 /* DSH measures this row to choose which registered views fit. */
 html[data-dsh-ccd-style="true"] .ST7X_W_header .ST7X_W_tabs {
   order: 2;
-  flex: 1 0 118px;
+  flex: 1 0 104px;
   width: auto;
   min-width: 0;
   flex-wrap: nowrap;
@@ -404,23 +374,9 @@ html[data-dsh-ccd-style="true"] .ST7X_W_headerActions ._2tNPVa_trigger {
   padding-inline: 0;
 }
 
-/*
- * Trailing action cluster. Every control takes the same square hit box, so the
- * visible gaps between glyphs are equal rather than only the box gaps: the
- * previous build zeroed the host's `gap` and shrank single controls, which left
- * ~7px after the split button but ~14px after the 24px menu button. Geometry is
- * declared once in theme/tokens.css. The host's own 15px artwork stays native
- * inside these boxes; the plugin only paints the three glyphs below.
- *
- * The renderer wraps every list entry in a `display: contents` seat
- * (`[data-slot="conversation.session.header.utilities"]`), so the boxes are the
- * seat's children — the seat itself has no box to size. (The corner seat is
- * retired and holds nothing: see the rule above.)
- *
- * Native tooltips render beside their anchors in the same seat. Size only
- * the controls so suppressing those tooltips does not affect the row.
- */
-html[data-dsh-ccd-style="true"] .ST7X_W_headerUtilities > [data-slot] > *:not([role="tooltip"]) {
+/* Older hosts put controls directly inside a slot. Newer list wrappers
+   have display:contents and keep their own intrinsic geometry. */
+html[data-dsh-ccd-style="true"] .ST7X_W_headerUtilities > [data-slot] > *:not([role="tooltip"]):not([data-slot-item], [data-running]) {
   box-sizing: border-box;
   flex: none;
   width: var(--ccd-header-control-size);
@@ -505,19 +461,6 @@ html[data-dsh-ccd-style="true"] .ST7X_W_headerUtilities [data-ccd-open-mode="dir
     padding-right: min(
       var(--ccd-header-trailing-inset),
       calc(var(--ccd-composer-trailing-edge) - var(--ccd-header-action-size) / 2));
-  }
-}
-
-/* Very narrow columns keep every control on the collapsed macOS shell's 24px
-   box, so the same edge is taken against the smaller box: half of it is 2px
-   less, and the cluster's last control stays centred on the input surface's
-   border. */
-@container ccd-conversation (max-width: 520px) {
-  html[data-dsh-ccd-style="true"] .ST7X_W_header {
-    --ccd-header-control-size: var(--ccd-header-action-compact);
-    padding-right: min(
-      var(--ccd-header-trailing-inset),
-      calc(var(--ccd-composer-trailing-edge) - var(--ccd-header-action-compact) / 2));
   }
 }
 
@@ -644,7 +587,7 @@ html[data-dsh-ccd-style="true"] .gKv1-q_root ._markdown_1ypvv_5:not([data-markdo
   color: var(--ccd-inline-code-text);
   background: var(--ccd-inline-code-fill);
   border: 1px solid var(--ccd-inline-code-border);
-  border-radius: 5px;
+  border-radius: var(--ccd-radius-compact);
   padding: 0 4px;
   overflow-wrap: anywhere;
 }
@@ -1030,7 +973,7 @@ html[data-dsh-ccd-style="true"] [data-turn-tail] [data-changed-files] ul button[
   margin-inline: 3px;
   min-height: 28px;
   padding: 4px 8px;
-  border-radius: 6px;
+  border-radius: var(--ccd-radius-compact);
   gap: 8px;
   color: var(--ccd-text);
   font: 14px/20px var(--ccd-font-ui);
@@ -1080,7 +1023,7 @@ html[data-dsh-ccd-style="true"] [data-turn-tail] [data-changed-files] > button[c
   margin: 0 3px 3px;
   padding: 4px 8px;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--ccd-radius-compact);
   background: transparent;
   color: var(--ccd-text);
   font: 14px/20px var(--ccd-font-ui);
@@ -1115,7 +1058,7 @@ html[data-dsh-ccd-style="true"] [data-turn-tail] [data-changed-files] [data-ccd-
   margin: 0 3px 3px;
   padding: 4px 8px;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--ccd-radius-compact);
   background: transparent;
   color: var(--ccd-text);
   font: 14px/20px var(--ccd-font-ui);
@@ -1170,7 +1113,7 @@ html[data-dsh-ccd-style="true"] [data-turn-tail] [data-changed-files][data-ccd-c
   min-height: 28px;
   margin: 4px 3px 0;
   padding: 4px 8px;
-  border-radius: 6px;
+  border-radius: var(--ccd-radius-compact);
 }
 
 html[data-dsh-ccd-style="true"] [data-turn-tail] [data-changed-files][data-ccd-changes-single] button[class*="_header"] > [class*="_titles"] {
@@ -1197,7 +1140,7 @@ html[data-dsh-ccd-style="true"] [data-turn-tail] [data-changed-files] [data-ccd-
   transform: translateX(-50%);
   max-width: calc(100% - 16px);
   padding: 4px 8px;
-  border-radius: 6px;
+  border-radius: var(--ccd-radius-compact);
   background: var(--ccd-text-strong);
   color: var(--ccd-text-inverse);
   box-shadow: var(--ccd-dialog-shadow);
@@ -1259,7 +1202,7 @@ html[data-dsh-ccd-style="true"] [data-context-injection-body] {
   margin: 6px 0 2px;
   padding: 8px 10px;
   border: 1px solid var(--ccd-border);
-  border-radius: 9px;
+  border-radius: var(--ccd-radius-tab);
   background: var(--ccd-card);
   color: var(--ccd-text-secondary);
   font: 400 12px/18px var(--ccd-font-code);

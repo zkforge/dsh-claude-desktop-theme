@@ -21,6 +21,8 @@ test('settings switch restores native process controls, folds and scrolling with
       import {conversationFeature} from './src/client/features/conversation/index.ts';
       import {CleanupScope} from './src/client/core/cleanup.ts';
       import {adoptConfig} from './src/shared/config.ts';
+      import tokens from './src/client/theme/tokens.css';
+      const theme=document.createElement('style');theme.textContent=tokens;document.head.append(theme);
       window.errors=[];
       const report=e=>window.errors.push(String(e));
       let config=adoptConfig({enabled:true}), snapshot={status:'ready',revision:0,value:config};
@@ -85,7 +87,7 @@ test('settings switch restores native process controls, folds and scrolling with
         return [card.borderTopWidth, card.borderRadius, card.maxHeight, card.overflowY,
           getComputedStyle(node.querySelector('pre')).whiteSpace];
       })()`);
-      assert.deepEqual(contextStyle, ['1px', '9px', '320px', 'auto', 'pre-wrap']);
+      assert.deepEqual(contextStyle, ['1px', '10px', '320px', 'auto', 'pre-wrap']);
       const state = () => page.evaluate(`(() => {
         const turn=document.querySelector('[data-turn-process="1"]');
         const body=document.querySelector('[data-step-process-body]');

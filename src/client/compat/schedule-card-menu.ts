@@ -1,3 +1,4 @@
+import { iconMarkup } from './icons.ts';
 import type { Disposer } from '../contracts/ports.ts';
 import { prepareScheduleDeletion, type ScheduleDeletePort } from './schedule-delete-port.ts';
 import { scheduleCopy } from './schedule-locales.ts';
@@ -15,7 +16,7 @@ export function mountScheduleCardMenus(document: Document, port: ScheduleDeleteP
   menu.hidden = true;
   const remove = document.createElement('button');
   remove.type = 'button'; remove.setAttribute('role', 'menuitem');
-  remove.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></svg>';
+  remove.innerHTML = iconMarkup('Trash');
   const removeLabel = document.createElement('span');
   remove.append(removeLabel);
   menu.append(remove);

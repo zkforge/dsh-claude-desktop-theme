@@ -1,3 +1,4 @@
+import { navigatePaneMenu, paneMenuItem } from './pane-menu.ts';
 /** Browser capture menu backed by the native webview. */
 import { paneLabels, paneLanguage } from './pane-labels.ts';
 
@@ -40,23 +41,8 @@ export function mountBrowserMenus(node: HTMLElement, actions: BrowserMenuActions
     const content = document.createElement('div');
     content.setAttribute('data-ccd-browser-menu', kind);
     content.setAttribute('role', 'menu');
-    content.addEventListener('keydown', event => {
-      const items = [...content.querySelectorAll<HTMLButtonElement>('button:not(:disabled)')];
-      if (items.length === 0) return;
-      const index = items.indexOf(document.activeElement as HTMLButtonElement);
-      const target = event.key === 'ArrowDown' ? (index + 1) % items.length : event.key === 'ArrowUp' ? (index - 1 + items.length) % items.length : event.key === 'Home' ? 0 : event.key === 'End' ? items.length - 1 : -1;
-      if (target < 0) return;
-      event.preventDefault(); items[target]?.focus();
-    });
+    content.addEventListener('keydown', event => navigatePaneMenu(content, event));
     return content;
-  };
-  const row = (parent: HTMLElement, label: string, action: () => void, attribute: string) => {
-    const button = document.createElement('button');
-    button.type = 'button'; button.textContent = label;
-    button.setAttribute('role', 'menuitem'); button.setAttribute(attribute, '');
-    button.addEventListener('click', () => { actions.dismiss(); action(); });
-    parent.append(button);
-    return button;
   };
   const capture = async (anchor: HTMLElement) => {
     const view = frame();
@@ -77,9 +63,13 @@ export function mountBrowserMenus(node: HTMLElement, actions: BrowserMenuActions
   const more = (anchor: HTMLElement) => {
     const content = menu('capture');
     const labels = paneLabels(paneLanguage(document));
-    const save = row(content, labels.browser.saveScreenshot, () => { void capture(anchor); }, 'data-ccd-browser-save-screenshot');
+    const save = paneMenuItem(content, labels.browser.saveScreenshot, 'Camera', () => {
+      actions.dismiss();
+      void capture(anchor);
+    });
+    save.setAttribute('data-ccd-browser-save-screenshot', '');
     save.disabled = !canCapture();
-    actions.popup(anchor, content, { width: 130, align: 'end' });
+    actions.popup(anchor, content, { width: 200, align: 'end' });
   };
   return { more, release() { disposed = true; } };
 }

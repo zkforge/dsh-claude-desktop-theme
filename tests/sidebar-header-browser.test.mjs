@@ -440,12 +440,12 @@ test('the collapsed rail keeps the host button boxes and lifts the nav glyphs', 
       const rail = await read();
       assert.deepEqual(rail.add, { width: 28, height: 28 }, 'the rail keeps the host button box');
       assert.deepEqual(rail.addIcon, { width: 18, height: 18 }, 'the rail keeps the host artwork');
-      assert.deepEqual(rail.glyph, { width: 17, height: 17 }, 'the nav glyph uses the rail scale');
+      assert.deepEqual(rail.glyph, { width: 16, height: 16 }, 'the nav glyph uses the shared size');
       await devtools.evaluate(`document.querySelector('._3WPZCG_root').classList.remove('_3WPZCG_collapsed')`);
       const expanded = await read();
       assert.deepEqual(expanded.add, { width: 22, height: 22 }, 'the expanded toolbar keeps its 22px seat');
       assert.deepEqual(expanded.addIcon, { width: 14, height: 14 }, 'the expanded toolbar keeps its 14px artwork');
-      assert.deepEqual(expanded.glyph, { width: 15, height: 15 }, 'the expanded rows keep their 15px inks');
+      assert.deepEqual(expanded.glyph, rail.glyph, 'the glyph is stable when the sidebar expands');
     });
   } finally {
     await rm(profile, { recursive: true, force: true, maxRetries: 6, retryDelay: 150 });

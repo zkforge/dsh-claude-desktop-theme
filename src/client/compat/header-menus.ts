@@ -1,19 +1,14 @@
+import { iconMarkup, type IconName } from './icons.ts';
 import type { Disposer } from '../contracts/ports.ts';
 import type { HeaderContextMenus, HeaderMenuActions } from './header-menu-actions.ts';
 import { hostSelectors } from './host-dom.ts';
 import { recordsIntroduce, recordsTouch } from './mutation-scope.ts';
 import { openAppGroups } from './open-apps.ts';
 
-const CHEVRON = '<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3.5 6 4.5 4.5L12.5 6"/></svg>';
-// Reference: rounded screen above a wider, shallow base with rounded ends.
-const LAPTOP = '<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5v-6A1.5 1.5 0 0 1 4.5 3h7A1.5 1.5 0 0 1 13 4.5v6"/><rect x="1.5" y="10.5" width="13" height="2.5" rx=".65"/></svg>';
-
-/** Static artwork for session menu actions. */
-const HEADER_MENU_ICONS: Readonly<Record<string, string>> = {
-  '打开方式': '<rect x="5" y="2" width="9" height="9" rx="1"/><path d="M11 11v3H2V5h3"/>',
-  '重命名': '<path d="M3 10.5 2.5 14l3.5-.5L14 5.5 10.5 2 3 10.5ZM9 3.5l3.5 3.5"/>',
-  '创建分支': '<circle cx="5" cy="3" r="1.5"/><circle cx="11" cy="4" r="1.5"/><circle cx="5" cy="13" r="1.5"/><path d="M5 4.5v7M11 5.5V7a3 3 0 0 1-3 3H5"/>',
-  '归档': '<rect x="1.5" y="2.5" width="13" height="3" rx=".75"/><path d="M2.5 5.5v8h11v-8M6 8h4"/>',
+const CHEVRON = iconMarkup('CaretDown');
+const LAPTOP = iconMarkup('Laptop');
+const HEADER_MENU_ICONS: Readonly<Record<string, IconName>> = {
+  '打开方式': 'WindowNew', '重命名': 'Rename', '创建分支': 'Branch', '归档': 'Archive',
 };
 
 /** Add reference menus beside the native title without moving React-owned nodes. */
@@ -93,11 +88,11 @@ export function mountHeaderMenus(document: Document, actions: HeaderMenuActions,
     try { Promise.resolve(action()).catch(error => { report(error); if (!disposed) notice(`操作失败：${error instanceof Error ? error.message : String(error)}`); }); }
     catch (error) { report(error); notice(`操作失败：${error instanceof Error ? error.message : String(error)}`); }
   };
-  const rowIcon = (artwork: string) => {
+  const rowIcon = (artwork?: IconName) => {
     const icon = document.createElement('span');
     icon.setAttribute('data-ccd-header-row-icon', '');
     icon.setAttribute('aria-hidden', 'true');
-    icon.innerHTML = `<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round">${artwork}</svg>`;
+    if (artwork) icon.innerHTML = iconMarkup(artwork);
     return icon;
   };
   const loadOpenApps = () => { actions.openApps().then(apps => { openApps = apps; }, report); };
@@ -186,7 +181,7 @@ export function mountHeaderMenus(document: Document, actions: HeaderMenuActions,
           if (index > 0) separator(content);
           for (const app of group) {
             const item = row(content, app.name, () => run(() => actions.openApp(app.id, cwd)));
-            const seat = rowIcon('');
+            const seat = rowIcon();
             const image = document.createElement('img');
             image.alt = ''; image.src = `open-in-app/icon/${app.id}`;
             // Not every application has an extractable icon; the host answers 404 for those.
@@ -311,9 +306,9 @@ export function mountHeaderMenus(document: Document, actions: HeaderMenuActions,
         const seat = [...seats.values()].find(item => item.id === sessionId);
         if (!seat) return [];
         return [
-          { id: 'rename', label: '重命名', run: () => rename(seat, sessionId) },
-          { id: 'fork', label: '创建分支', run: () => actions.fork(sessionId) },
-          { id: 'archive', label: '归档', run: () => actions.archive(sessionId) },
+          { id: 'rename', label: '重命名', icon: { key: 'workspace.rename' }, run: () => rename(seat, sessionId) },
+          { id: 'fork', label: '创建分支', icon: { key: 'workspace.fork' }, run: () => actions.fork(sessionId) },
+          { id: 'archive', label: '归档', icon: { key: 'workspace.archive' }, run: () => actions.archive(sessionId) },
         ];
       },
     });

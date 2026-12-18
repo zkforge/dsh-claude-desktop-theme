@@ -69,7 +69,7 @@ test('sidebar navigation survives host rerenders, locales and rail mode, then re
         const point = await page.evaluate(`(()=>{const r=document.getElementById('routines').getBoundingClientRect();return{x:r.x+r.width/2,y:r.y+r.height/2}})()`);
         await page.send('Input.dispatchMouseEvent', { type: 'mouseMoved', ...point });
         await page.evaluate(`document.body.getBoundingClientRect();document.getAnimations().forEach(a=>a.finish())`);
-        assert.match(await page.evaluate(`getComputedStyle(document.querySelector('.routine-long-hand')).transform`), /0\.707107/);
+        assert.match(await page.evaluate(`getComputedStyle(document.querySelector('#routines .ccd-nav-glyph > svg')).transform`), /0\.707107/);
         await page.evaluate(`const tip=document.createElement('div');tip.setAttribute('role','tooltip');tip.textContent='自动化任务';document.body.append(tip)`);
         await settle();
         assert.equal(await page.evaluate(`document.querySelector('[role=tooltip]').textContent`), '定时任务');

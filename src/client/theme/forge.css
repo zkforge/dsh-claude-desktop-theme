@@ -72,7 +72,7 @@ html[data-dsh-ccd-style="true"] :is([data-forge-creation], [data-forge-missing])
   --dsw-specific-menu: var(--ccd-card);
   --dsw-menu-backdrop-filter: none;
   border: 1px solid var(--ccd-border);
-  border-radius: 12px;
+  border-radius: var(--ccd-radius-panel);
   color: var(--ccd-text);
   box-shadow: var(--ccd-dialog-button-shadow);
 }

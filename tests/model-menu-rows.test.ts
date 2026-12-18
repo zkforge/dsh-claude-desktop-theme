@@ -3,25 +3,6 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-/*
- * Model card row contract.
- *
- * The Composer's model seat opens this plugin's own card, not a host `Menu`, so
- * its cells answer to the popup section of the design document rather than to
- * the primitive: one row is 24px — a 13px label on a 20px line with 2px above
- * and below, the reference's 48 device px at @2x — where the card used to draw
- * the host's 34px cell (the same 13px label on `line-height: 1.4` under 8px of
- * block padding). The corner follows the height (6px), the heading above a
- * group is a cell of the same rhythm in the document's control-label size, and
- * the card's one editable face is a chrome-free cell with a single hairline
- * under it rather than a framed box — a cell that bleeds to the card's edges,
- * so its inline padding is stated against the rows' rather than on its own.
- * `features/model-controls/controls.css`
- * carries the geometry and this test pins it; selection uses the accent mark
- * plus a dark-theme hover fill. A tokens.css rule carries the mark's ink, so
- * the card's two sheets are both pinned here.
- */
-
 const read = (path: string): string =>
   readFileSync(fileURLToPath(new URL(path, import.meta.url)), 'utf8');
 
@@ -71,16 +52,10 @@ function inlineOf(body: string, property: 'padding' | 'margin'): number {
 const controls = rules(read('../src/client/features/model-controls/controls.css'));
 const tokens = rules(read('../src/client/theme/tokens.css'));
 
-test('the card is the document’s popup surface', () => {
-  const body = ruleFor(controls, '.ccd-model-panel, .ccd-model-error').body;
-  assert.match(body, /border:\s*1px solid var\(--ccd-border\)/u);
-  assert.match(body, /border-radius:\s*12px/u);
-  assert.match(body, /background:\s*var\(--ccd-card\)/u);
-  /* The three-layer hairline the transcript's own popups carry. */
-  assert.match(body, /box-shadow:\s*var\(--ccd-effort-shadow\)/u);
-  /* The card's measure is the document's 13px step, and it is the one place
-     that decides it: the rows and the heading inherit from here. */
-  assert.match(body, /font:\s*13px\//u);
+const menus = rules(read('../src/client/theme/menus.css'));
+test('model menu delegates its surface to the shared theme', () => {
+  assert.doesNotMatch(ruleFor(controls, '.ccd-model-panel, .ccd-model-error').body, /box-shadow|border-radius/u);
+  assert.ok(menus.some(rule => rule.selector.includes('.ccd-model-panel') && rule.body.includes('box-shadow:')));
 });
 
 test('the option list is the scrolling viewport, at the settings menu’s ceiling', () => {
@@ -96,37 +71,11 @@ test('the option list is the scrolling viewport, at the settings menu’s ceilin
   assert.match(list, /overscroll-behavior:\s*contain/u);
 });
 
-test('one row is 24px: a 20px label line with 2px above and below', () => {
-  const body = exactRule(controls, '.ccd-model-options button').body;
-  /* Pinned against the box model rather than inherited from it: the button
-     leaves `box-sizing` to the page, and under the content-box default the
-     same declarations would build a 28px row. */
-  assert.match(body, /box-sizing:\s*border-box/u);
-  assert.match(body, /min-height:\s*24px/u);
-  assert.match(body, /padding:\s*2px 8px/u);
-  assert.match(body, /line-height:\s*20px/u);
-  assert.match(body, /border-radius:\s*6px/u);
-  /* The card's own 13px measure is the label's, and the row must not restate
-     it: the panel's `font` shorthand is the one place that decides. */
-  assert.ok(!/font-size/u.test(body), body);
-  /* A row is a choice, not a box: its resting state is ink on the card. */
-  assert.match(body, /background:\s*transparent/u);
-  assert.match(body, /border:\s*0/u);
-});
-
-test('the pointer’s state is the flat fill and the keyboard’s is the document’s focus ring', () => {
-  const fills = controls.filter(rule => /background:\s*var\(--ccd-hover\)/u.test(rule.body)
-    && rule.selector.includes('.ccd-model-options button:hover'));
-  assert.equal(fills.length, 1, 'one rule paints the row');
-  for (const state of [':hover', ':focus-visible']) {
-    assert.ok(fills[0]?.selector.includes(`.ccd-model-options button${state}`), fills[0]?.selector ?? '');
-  }
-  /* Keyboard focus needs more than the pointer's fill (§七), and the ring is a
-     ring — not a second fill, border or shadow. */
-  const ring = exactRule(controls, '.ccd-model-options button:focus-visible').body;
-  assert.match(ring, /outline:\s*2px solid var\(--ccd-accent\)/u);
-  assert.match(ring, /outline-offset:\s*2px/u);
-  assert.ok(!/background|box-shadow|border/u.test(ring), ring);
+test('pin buttons stay separate from full-width choices', () => {
+  const pin = exactRule(controls, '.ccd-model-options .ccd-model-pin').body;
+  assert.match(pin, /width: 20px/u);
+  assert.match(pin, /top: calc\(50% - 10px\)/u);
+  assert.match(exactRule(controls, '.ccd-model-options .ccd-model-pin:focus-visible').body, /outline:/u);
 });
 
 test('the provider heading is a quiet label within the same row rhythm', () => {
@@ -148,21 +97,11 @@ test('the card’s search cell is a bare line, not a box', () => {
   /* The corner is reset rather than rounded away in an inherited sheet: a bare
      line has no corner to round. */
   assert.match(search, /border-radius:\s*0/u);
-  /* The cell is still a cell of the card's rhythm — the rows' 24px box, pinned
-     against the box model because the page default is content-box. */
-  assert.match(search, /box-sizing:\s*border-box/u);
-  assert.match(search, /height:\s*24px/u);
-  /* It bleeds past the card's 6px padding so the rule under it runs the card's
-     full width, and that shift carries the cell's text 6px left of the rows'
-     own, so its inline padding has to give the 6 back on top of the rows': the
-     caret the card opens with lands on the row labels' x only while the two
-     numbers still add up. Pinned as that sum and not as a literal — the first
-     cut left the rows' 8px under a -6px bleed and put the caret 6px ahead of
-     every label below it. */
-  assert.match(search, /margin:\s*0 -6px 4px/u);
-  assert.match(search, /width:\s*calc\(100% \+ 12px\)/u);
+  assert.match(search, /height:\s*28px/u);
+  assert.match(search, /margin:\s*0 -8px 4px/u);
+  assert.match(search, /width:\s*calc\(100% \+ 16px\)/u);
   assert.equal(inlineOf(search, 'padding'),
-    inlineOf(exactRule(controls, '.ccd-model-options button').body, 'padding')
+    inlineOf(ruleFor(menus, '.ccd-model-options button:not(.ccd-model-pin)').body, 'padding')
     + Math.abs(inlineOf(search, 'margin')));
 });
 

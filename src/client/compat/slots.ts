@@ -1,3 +1,11 @@
+// Optional declarations from ui-session-panel. The pinned SDK predates these slots.
+declare module '@deepseek-ai/dsh-client-ui-slots' {
+  interface SlotMap {
+    'conversation.session.panel.section': { kind: 'list'; scope: 'session' };
+    'conversation.session.panel.environment.row': { kind: 'list'; scope: 'session' };
+  }
+}
+
 /** Verified names; ownership and props must be read from the SDK before registration. */
 export const DSH_SLOTS = Object.freeze({
   sidebar: 'sidebar',
@@ -11,6 +19,8 @@ export const DSH_SLOTS = Object.freeze({
   sessionHeaderActions: 'conversation.session.header.actions',
   /** Trailing header seats: `utilities` is a list the native actions occupy too. */
   sessionHeaderUtilities: 'conversation.session.header.utilities',
+  sessionPanelSection: 'conversation.session.panel.section',
+  sessionEnvironmentRow: 'conversation.session.panel.environment.row',
   sessionHeaderCorner: 'conversation.session.header.corner',
   composerBar: 'conversation.composer.bar',
   inputDock: 'conversation.input.dock',

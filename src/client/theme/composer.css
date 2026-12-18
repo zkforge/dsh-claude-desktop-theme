@@ -589,7 +589,7 @@ html[data-dsh-ccd-style="true"] [data-slot="conversation.input.activity"] button
   height: var(--ccd-send-size);
   padding: 0;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--ccd-radius-compact);
   background: transparent;
   color: var(--ccd-text-strong);
 }
@@ -1247,7 +1247,7 @@ html[data-dsh-ccd-style="true"] .ccd-context-empty-trigger[aria-expanded="true"]
 }
 [data-ccd-clear-notice] button {
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--ccd-radius-compact);
   background: transparent;
   color: var(--ccd-text-secondary);
   padding: 5px 8px;

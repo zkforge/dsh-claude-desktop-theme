@@ -12,6 +12,10 @@
 
 ## 执行计划与待处理事项
 
+- 已完成：[会话栏通高分隔线](exec-plans/completed/2026-12-18-session-divider.md)。
+- 已完成：[新建页、全局圆角和菜单图标](exec-plans/completed/2026-12-18-shared-chrome.md)。
+- 已完成：[右栏与全局弹出菜单](exec-plans/completed/2026-12-18-right-panel.md)。
+
 - 已完成：[DSH 0.3 定时任务和侧栏显示](exec-plans/completed/2026-12-18-dsh-layout.md)。
 - 已完成：[文档与验证入口整理](exec-plans/completed/2026-12-07-harness.md)。
 - 已完成：[适配 DSH 0.3](exec-plans/completed/2026-12-18-dsh-0.3.md)。

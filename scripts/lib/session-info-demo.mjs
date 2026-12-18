@@ -11,7 +11,7 @@ export async function sessionInfoDemo() {
       import React from 'react';
       import {createRoot} from 'react-dom/client';
       import {createPortal} from 'react-dom';
-      import {SessionCards} from './src/client/features/session-info/SessionCards.tsx';
+      import {NativeSessionSection,SessionCards} from './src/client/features/session-info/SessionCards.tsx';
       import {SessionInfoButton} from './src/client/features/session-info/SessionInfoButton.tsx';
       import {createSessionInfoPort} from './src/client/compat/session-info.ts';
       const listeners=new Set();
@@ -35,8 +35,18 @@ export async function sessionInfoDemo() {
         return {ok:window.environmentStatus!==404,status:window.environmentStatus??200,json:async()=>({cwd:window.environmentCwd??'/demo/desktop-theme',branch:'main',detached:false,git:'ready',worktree:window.environmentWorktree??false,homes:{'~':'/home/demo'}})};};
       const port=createSessionInfoPort(ctx,document,{read:()=>context,subscribe:()=>()=>{}});
       const root=createRoot(document.getElementById('overlay'));
-      root.render(<>{createPortal(<SessionInfoButton port={port}/>,document.getElementById('header-control'))}<SessionCards port={port} contextEnabled={true}/></>);
-      window.demo={port,listeners,root,changeSession(){list={byId:{other:{cwd:'/demo/other'}},projectionsBySession:{}};
+      const render = (native = null) => root.render(<>
+        {createPortal(<SessionInfoButton port={port}/>,document.getElementById('header-control'))}
+        <SessionCards port={port} contextEnabled={true}/>
+        {native && createPortal(<>
+          {['context','usage','environment'].map(id =>
+            <NativeSessionSection key={id} id={id} port={port} ownerSession="demo"/>)}
+          <NativeSessionSection id="context" port={port} ownerSession="inactive"/>
+        </>, native)}
+      </>);
+      render();
+      window.demo={port,listeners,root,native(panel){port.setNativePanel(!!panel);render(panel);},
+        changeSession(){list={byId:{other:{cwd:'/demo/other'}},projectionsBySession:{}};
         document.getElementById('chat').setAttribute('data-conversation-session','other');listeners.forEach(fn=>fn());},
         dispose(){root.unmount();port.dispose();}};
     ` }, bundle: true, write: false, format: 'iife', jsx: 'automatic',

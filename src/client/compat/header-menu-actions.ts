@@ -10,7 +10,7 @@ export interface HeaderContextMenus {
   active: { getSnapshot(): unknown; subscribe(listener: () => void): () => void };
   register(provider: {
     id: string; target: 'sessionHeader'; order: number;
-    resolve(value: HeaderTarget['value']): { id: string; label: string; run(): void | Promise<void> }[];
+    resolve(value: HeaderTarget['value']): { id: string; label: string; icon: { key: string }; run(): void | Promise<void> }[];
   }): () => void;
 }
 

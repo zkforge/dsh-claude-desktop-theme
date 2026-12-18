@@ -30,10 +30,12 @@ export function createSessionInfoPort(ctx: Context, document: Document, projecti
   let requestSession: string | null = null;
   let loadedAt = 0;
   let previousValues: unknown;
+  let nativePanel = false;
+  let narrowOverlay = false;
   let requested = true;
   try { requested = document.defaultView?.localStorage.getItem(OPEN_STORAGE) !== 'false'; } catch { /* Keep the default when storage is unavailable. */ }
   let snapshot: SessionInfoSnapshot = {
-    session: null, visible: false, left: 0, top: 0, height: 0,
+    session: null, visible: false, layout: 'rail', left: 0, top: 0, height: 0,
     zh: document.documentElement.lang.toLowerCase().startsWith('zh'),
     workspace: '', cwd: '', context: null, metrics: sessionMetrics({}), environment: null, environmentState: 'loading',
   };
@@ -123,10 +125,15 @@ export function createSessionInfoPort(ctx: Context, document: Document, projecti
     const panel = [...document.querySelectorAll<HTMLElement>('[data-sidebar-right-panel][data-sidebar-right-open]')]
       .find(node => node.getAttribute('data-sidebar-right-session') === session
         && node.closest('[hidden], [aria-hidden="true"]') === null) ?? null;
-    const overlay = panel !== null;
-    const visible = requested && !document.hidden && rect !== undefined && showSessionInfo(rect.width, rect.height, snapshot.visible, overlay)
-      && panel?.getAttribute('data-sidebar-right-panel') !== 'fullscreen' && !document.querySelector('[data-ccd-pane-expanded]');
-    if (visible) body?.setAttribute(MARKER, overlay ? 'overlay' : 'rail');
+    const canDock = rect && showSessionInfo(rect.width, rect.height, snapshot.visible && snapshot.layout === 'rail');
+    if (session !== snapshot.session || canDock || panel) narrowOverlay = false;
+    const layout: SessionInfoSnapshot['layout'] = nativePanel ? 'native' : panel || narrowOverlay ? 'overlay' : 'rail';
+    const visible = !document.hidden && rect !== undefined
+      && panel?.getAttribute('data-sidebar-right-panel') !== 'fullscreen' && !document.querySelector('[data-ccd-pane-expanded]')
+      && (nativePanel
+        ? !!body?.querySelector('[data-session-panel]:not([data-session-panel-motion="exit"])')
+        : requested && showSessionInfo(rect.width, rect.height, snapshot.visible, layout === 'overlay'));
+    if (visible && !nativePanel) body?.setAttribute(MARKER, layout);
     else body?.removeAttribute(MARKER);
     const list = ctx.sessions.list.getSnapshot();
     const id = session as SessionId;
@@ -142,7 +149,7 @@ export function createSessionInfoPort(ctx: Context, document: Document, projecti
       if (changed || directoryChanged) { requestSession = null; loadedAt = 0; }
     }
     const next = {
-      ...snapshot, session, visible, left: Math.round((rect?.right ?? 0) - RESERVE),
+      ...snapshot, session, visible, layout, left: Math.round((rect?.right ?? 0) - RESERVE),
       top: Math.round(rect?.top ?? 0), height: Math.max(0, Math.floor(rect?.height ?? 0)),
       zh: document.documentElement.lang.toLowerCase().startsWith('zh'), workspace: workspace?.title ?? '', cwd,
       ...(values !== previousValues || changed ? { context: session === null ? null : projections?.read(session) ?? null, metrics: sessionMetrics(infoRecord(values)) } : {}),
@@ -159,7 +166,7 @@ export function createSessionInfoPort(ctx: Context, document: Document, projecti
     if (records.some(record => !(record.target instanceof Element && record.target.closest('[data-ccd-session-cards]')))) schedule();
   });
   observer.observe(document.body, { childList: true, subtree: true, attributes: true,
-    attributeFilter: ['data-content-phase', 'data-conversation-session', 'data-sidebar-right-session', 'data-sidebar-right-panel', 'data-sidebar-right-open', 'data-ccd-pane-expanded', 'hidden', 'aria-hidden', 'style'] });
+    attributeFilter: ['data-session-panel', 'data-session-panel-motion', 'data-content-phase', 'data-conversation-session', 'data-sidebar-right-session', 'data-sidebar-right-panel', 'data-sidebar-right-open', 'data-ccd-pane-expanded', 'hidden', 'aria-hidden', 'style'] });
   const language = new MutationObserver(schedule);
   language.observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
   const offSessions = ctx.sessions.list.subscribe(schedule);
@@ -172,8 +179,13 @@ export function createSessionInfoPort(ctx: Context, document: Document, projecti
   return {
     getSnapshot: () => snapshot,
     subscribe(listener) { listeners.add(listener); return () => { listeners.delete(listener); }; },
+    setNativePanel(available) {
+      nativePanel = available;
+      sync();
+    },
     toggle() {
       requested = !snapshot.visible;
+      narrowOverlay = requested;
       try { document.defaultView?.localStorage.setItem(OPEN_STORAGE, String(requested)); } catch { /* Retain the preference in memory. */ }
       sync();
     },

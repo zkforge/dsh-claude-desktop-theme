@@ -33,16 +33,26 @@ html[data-dsh-ccd-style="true"] {
      title-bar toggle and history arrows, a Workspace row's ⋯ and +, matching
      the host's own 4px between Search and View options. */
   --ccd-icon-button-gap: 4px;
+  /* Shared by the native shell and plugin controls. */
+  --ccd-radius-badge: 4px;
+  --ccd-radius-compact: 6px;
   --ccd-radius-row: 8px;
-  --ccd-radius-panel: 12px;
+  --ccd-radius-tab: 10px;
+  --ccd-radius-panel: 16px;
+  --ccd-icon-size: 16px;
+  --ccd-icon-small: 14px;
+  --dsw-radius-sm: var(--ccd-radius-compact);
+  --dsw-radius-md: var(--ccd-radius-row);
+  --dsw-radius-lg: var(--ccd-radius-tab);
+  --dsw-radius-xl: var(--ccd-radius-panel);
   /* Shared controls on Customize and Scheduled tasks. */
   --ccd-management-control-height: 26px;
-  --ccd-management-control-radius: 7px;
+  --ccd-management-control-radius: var(--ccd-radius-row);
   --ccd-management-control-font-size: 13px;
   --ccd-management-control-line-height: 20px;
   --ccd-management-search-height: var(--ccd-management-control-height);
   --ccd-management-action-size: var(--ccd-management-control-height);
-  --ccd-management-icon-size: 18px;
+  --ccd-management-icon-size: var(--ccd-icon-size);
   /* One page frame: title, tabs and actions land on the same pixels on both pages. */
   --ccd-management-page-top: 54px;
   --ccd-management-page-inset: 40px;
@@ -51,20 +61,17 @@ html[data-dsh-ccd-style="true"] {
   --ccd-management-primary-padding: 10px;
   --ccd-command-tooltip-fill: #111111;
   --ccd-command-tooltip-ink: #ffffff;
-  /* View-options reference: 20 device px corners at @2x. */
-  --ccd-view-menu-radius: 10px;
-  /* Assistant table card. The reference crop's corner curve fits a 12-device-px
-     radius at @2x, so the card is rounder than the row radius it borrows its
-     scale from. */
-  --ccd-table-radius: 6px;
-  /* Fenced code block card. The reference code block shows the same 12-device-px
-     curve at @2x as the table card, so the transcript's two boxed surfaces stay
-     one family. */
-  --ccd-code-radius: 6px;
+  /* Shared popup menu geometry. */
+  --ccd-menu-radius: var(--ccd-radius-panel);
+  --ccd-menu-row-height: 28px;
+  --ccd-menu-icon-size: var(--ccd-icon-size);
+  --ccd-menu-padding: 6px 8px;
+  --ccd-menu-width: 200px;
+  --ccd-table-radius: var(--ccd-radius-tab);
+  --ccd-code-radius: var(--ccd-radius-tab);
   --ccd-composer-width: 770px;
   --ccd-composer-min-height: 42px;
-  /* Input reference: 26 device pixels at @2x. */
-  --ccd-composer-radius: 13px;
+  --ccd-composer-radius: var(--ccd-radius-panel);
   --ccd-composer-thumbnail-size: 120px;
   --ccd-composer-padding: 8px 14px;
   --ccd-composer-padding-block: 8px;
@@ -87,7 +94,7 @@ html[data-dsh-ccd-style="true"] {
      code cards carry, rather than the row's 8px radius, which is nearly half of
      a 20px chip and would round every fill towards a pill. */
   --ccd-chip-height: 20px;
-  --ccd-chip-radius: 6px;
+  --ccd-chip-radius: var(--ccd-radius-compact);
   /* The chip family's inline padding: the model/effort chips, the permission
      control and the two square glyph buttons (plus, voice), whose boxes are
      their 14px artwork plus one of these on each side. Six to seven px is the
@@ -123,7 +130,7 @@ html[data-dsh-ccd-style="true"] {
      it is the reference's own rounded value: the bar and the percentage column
      both end exactly at 360 − 2 − 24 = 334px, which is what the crop shows. */
   --ccd-context-panel-width: 360px;
-  --ccd-context-panel-radius: 12px;
+  --ccd-context-panel-radius: var(--ccd-radius-panel);
   --ccd-context-panel-padding-block: 8px;
   --ccd-context-panel-padding-inline: 12px;
   --ccd-context-panel-gap: 8px;
@@ -155,10 +162,8 @@ html[data-dsh-ccd-style="true"] {
      speech-to-text control draws 18px of its own; the composer sheet brings that
      one down to this size. The permission control draws no glyph at all — it is
      its text (composer.css). */
-  --ccd-row-icon-size: 14px;
+  --ccd-row-icon-size: var(--ccd-icon-small);
   --ccd-account-menu-width: 266px;
-  --ccd-account-menu-padding: 5px;
-  --ccd-account-row-height: 28px;
   --ccd-account-trigger-height: 30px;
   /* Conversation header action cluster. The CCD reference keeps every control
      on one 30px centre pitch with a 12px trailing inset (measured at @2x from
@@ -169,13 +174,12 @@ html[data-dsh-ccd-style="true"] {
      cluster on the input surface's own border instead, which is the line the
      reference puts the closing control on and a measurement rather than a
      second token. */
+  --ccd-topbar-height: 48px;
   --ccd-header-action-size: 28px;
-  --ccd-header-action-compact: 24px;
-  --ccd-header-icon-size: 16px;
+  --ccd-header-icon-size: var(--ccd-icon-size);
   --ccd-header-action-gap: 2px;
   --ccd-header-trailing-inset: 12px;
   --ccd-header-menu-border: #d6d6d6;
-  --ccd-header-menu-separator: #e2e2e2;
   --ccd-menu-danger: #c04742;
   --ccd-menu-danger-ink: #ffffff;
   --ccd-header-trigger-hover: #f0f0ef;
@@ -189,27 +193,13 @@ html[data-dsh-ccd-style="true"] {
      34px floating circle, so the box shrinks to this one step while the glyph
      inside it keeps the host's 16px seat. */
   --ccd-to-bottom-size: 22px;
-  /* Right panel (the Files, terminal and browser tabs). The reference draws it
-     as a floating card: 16 device px in from the column's top, right and bottom
-     edges; a 12px corner (measured off the fill: the curve is 20 device px at
-     @2x from its first inset pixel to the straight edge, plus the 1px outline);
-     a 32px header strip whose 24px tab mark sits 4px under the card's top; and
-     an 8px pane gutter (16 device px), which is where the Files pane's own row
-     line begins. */
-  --ccd-right-panel-inset: 8px;
-  --ccd-right-panel-radius: var(--ccd-radius-panel);
+  /* Right panel controls and the legacy floating pane geometry. */
   --ccd-right-panel-strip-height: 32px;
   --ccd-right-panel-gutter: 8px;
   --ccd-right-panel-gap: 12px;
-  /* The tab's own mark, measured off the reference: a 24px square (5px corner,
-     carried by the chip radius) tinted #d3e2f9 behind the 16px glyph. */
-  --ccd-right-panel-glyph-size: 24px;
-  /* Files tree. The reference's rows run on a 24px pitch (48 device px at @2x)
-     where the host's 13px/1.5 row draws 29.5px, and its pane header is the
-     26px rounded field over them. */
-  --ccd-files-row-height: 24px;
-  --ccd-files-field-height: 26px;
-  --ccd-files-glyph-size: 16px;
+  --ccd-files-row-height: 28px;
+  --ccd-files-field-height: 28px;
+  --ccd-files-glyph-size: var(--ccd-icon-size);
 
   /* Claude Desktop 2.31226.1's active flat frame, confirmed by window capture:
      gray-10 canvas; sidebar mixes gray-20 and gray-10 equally in sRGB. */
@@ -232,17 +222,12 @@ html[data-dsh-ccd-style="true"] {
   --ccd-hover: #f0f0ee;
   /* Sampled from the supplied view-options reference, separate from the
      warmer surfaces used by Composer and the host's other menus. */
-  --ccd-view-menu-hover: #f5f5f5;
   --ccd-view-menu-text: #0b0b0b;
   --ccd-view-menu-muted: #9b9994;
   --ccd-view-menu-border: #d7d7d6;
-  --ccd-view-menu-separator: #ebebeb;
   --ccd-view-menu-accent: #2a78d6;
   --ccd-view-menu-shadow: 0 1px 3px rgba(0, 0, 0, .08), 0 8px 20px rgba(0, 0, 0, .12), 0 16px 32px rgba(0, 0, 0, .06);
-  /* Font-select reference: neutral selected row, blue tick, soft close shadow. */
-  --ccd-font-menu-selected: #e5e5e5;
   --ccd-font-menu-check: #165dc1;
-  --ccd-font-menu-shadow: 0 0 0 .5px rgb(0 0 0 / 4%), 0 2px 4px rgb(0 0 0 / 8%), 0 8px 16px rgb(0 0 0 / 12%);
   /* Sampled from the supplied search-palette reference: a darker pill for the
      current type, a lighter fill for the current row, grey rows elsewhere. */
   --ccd-palette-tab-selected: #d9d9d9;
@@ -256,19 +241,12 @@ html[data-dsh-ccd-style="true"] {
      #e1e0dd — the same 12/255 step, and the relationship `theme/palette.ts`
      derives for a configured canvas. */
   --ccd-hover-strong: #e1e0dd;
-  /* The right panel's tab mark: the reference's own blue-tinted square,
-     sampled at #d3e2f9 with the accent for its glyph. It is the one tinted seat
-     in this plugin's surfaces, so it is stated rather than derived. */
-  --ccd-right-panel-glyph-bg: #d3e2f9;
-  /* The Files pane's own ink, sampled off the reference at @2x. Its tree names
-     and its empty state's title measure #0b0b0b — a step below this palette's
-     `--ccd-text`, the ink the rest of the interface draws — and its tab title
-     measures #52514f, between `--ccd-text` and `--ccd-text-secondary`. The tab
-     mark's glyph is the one blue that is not this palette's accent: the
-     reference draws it #304e91 on the #d3e2f9 square. */
+  /* One neutral scale for chat utilities, toolbars and the file tree. */
+  --ccd-tool-hover: #e9e9e9;
+  --ccd-tool-active: #dedede;
+  --ccd-tool-field: #f5f5f5;
   --ccd-files-ink: #0b0b0b;
   --ccd-right-panel-tab-ink: #52514f;
-  --ccd-files-chip-ink: #304e91;
   /* File header chips use the reference's neutral greys, separate from the
      warmer general-purpose hover surfaces. Geometry is in right-panel.css. */
   --ccd-file-tab-selected: #e6e6e6;
@@ -451,7 +429,7 @@ html[data-dsh-ccd-style="true"] {
   /* Hand-drawn 16px marks matching the CCD interaction recording: return
      arrow and a small square in a ring. The host keeps its buttons, handlers
      and SVG state markers; these masks replace only their visible artwork. */
-  --ccd-send-radius: 6px;
+  --ccd-send-radius: var(--ccd-radius-compact);
   --ccd-icon-send: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M12 4.5V8A2 2 0 0 1 10 10H3.5M6.5 7L3.5 10L6.5 13' stroke='black' stroke-width='1.25' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   --ccd-icon-voice-confirm: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M3 8L6.5 11.5L13 5' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   --ccd-icon-stop: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='5.5' fill='none' stroke='black' stroke-width='1.25'/%3E%3Crect x='6' y='6' width='4' height='4' rx='.6' fill='black'/%3E%3C/svg%3E");
@@ -499,6 +477,7 @@ html[data-dsh-ccd-style="true"] {
 
   /* The worktree chip's mark: two branch tips over one trunk, on the folder's
      16-unit grid and 1px stroke. */
+  --ccd-icon-plan: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2.5' y='2.5' width='11' height='11' rx='2'/%3E%3Cpath d='M5.5 6h5m-5 3.5H9'/%3E%3C/svg%3E");
   --ccd-icon-branch: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black'%3E%3Ccircle cx='4.5' cy='3.5' r='1.5'/%3E%3Ccircle cx='11.5' cy='3.5' r='1.5'/%3E%3Ccircle cx='4.5' cy='12.5' r='1.5'/%3E%3Cpath d='M4.5 5V11M11.5 5V6A3 3 0 0 1 8.5 9H6.5A2 2 0 0 0 4.5 11'/%3E%3C/svg%3E");
 
   /* The reference's disclosure mark is a 1px line chevron where the host draws a
@@ -568,11 +547,6 @@ html[data-dsh-ccd-style="true"] {
   /* Elevation */
   --ccd-shadow-card: 0 1px 2px rgb(0 0 0 / 4%);
   --ccd-shadow-segment: 0 1px 2px rgb(0 0 0 / 8%);
-  /* The right panel's card, read off the reference's own edges: the canvas
-     (252/255) sits at 243 half a pixel beside the card, 235 directly under it
-     and back to 251 eight pixels out — a two-layer shadow, the near one for the
-     edge and the far one for the falloff. */
-  --ccd-right-panel-shadow: 0 1px 3px rgb(0 0 0 / 4%), 0 5px 14px rgb(0 0 0 / 8%);
 }
 
 /*
@@ -639,7 +613,6 @@ html[data-dsh-ccd-style="true"] body[data-ds-dark-theme] {
   /* Focus-only ring for neutral dialog buttons; the red action uses the danger ring. */
   --ccd-dialog-focus-ring: var(--ccd-accent);
   --ccd-header-menu-border: var(--ccd-border);
-  --ccd-header-menu-separator: var(--ccd-border-soft);
   --ccd-menu-danger: #c04742;
   --ccd-menu-danger-ink: #ffffff;
   --ccd-header-trigger-hover: var(--ccd-hover);
@@ -647,16 +620,12 @@ html[data-dsh-ccd-style="true"] body[data-ds-dark-theme] {
   --ccd-track: #1e1e1e;
   --ccd-raised: #2c2c2c;
   --ccd-hover: #303030;
-  --ccd-view-menu-hover: var(--ccd-selected);
   --ccd-view-menu-text: var(--ccd-text);
   --ccd-view-menu-muted: var(--ccd-text-muted);
   --ccd-view-menu-border: var(--ccd-border);
-  --ccd-view-menu-separator: var(--ccd-border-soft);
   --ccd-view-menu-accent: var(--ccd-accent);
   --ccd-view-menu-shadow: 0 1px 3px rgba(0, 0, 0, .4), 0 8px 20px rgba(0, 0, 0, .3), 0 16px 32px rgba(0, 0, 0, .2);
-  --ccd-font-menu-selected: var(--ccd-selected);
   --ccd-font-menu-check: var(--dsw-static-blue-450);
-  --ccd-font-menu-shadow: 0 0 0 .5px rgb(0 0 0 / 12%), 0 2px 4px rgb(0 0 0 / 20%), 0 8px 16px rgb(0 0 0 / 30%);
   --ccd-palette-tab-selected: #444444;
   --ccd-palette-row-selected: #383838;
   --ccd-palette-row-ink: #b5b5ad;
@@ -666,16 +635,11 @@ html[data-dsh-ccd-style="true"] body[data-ds-dark-theme] {
      the strong-outline step below, a coincidence of the two ramps rather than
      the reason for the value. */
   --ccd-hover-strong: #484848;
-  /* The tab mark's tint, dark side: the accent's own hue over this card, which
-     is the #d3e2f9 relationship the light side measures, not its value. */
-  --ccd-right-panel-glyph-bg: #2b3a55;
-  /* The Files pane's inks go back to the palette's own ramp here: the reference
-     is a light-mode capture, and its three sampled values are only meaningful
-     as relationships (a step below the body ink, a step above the muted one and
-     the accent's own hue) that this side already carries. */
+  --ccd-tool-hover: var(--ccd-selected);
+  --ccd-tool-active: var(--ccd-hover-strong);
+  --ccd-tool-field: var(--ccd-card);
   --ccd-files-ink: var(--ccd-text);
   --ccd-right-panel-tab-ink: var(--ccd-text);
-  --ccd-files-chip-ink: var(--ccd-accent);
   --ccd-file-tab-selected: var(--ccd-selected);
   --ccd-file-tab-hover: var(--ccd-hover);
   --ccd-file-close-hover: var(--ccd-hover-strong);
@@ -793,7 +757,6 @@ html[data-dsh-ccd-style="true"] body[data-ds-dark-theme] {
   /* Elevation reads as a shadow under the surface, not as a grey wash. */
   --ccd-shadow-card: 0 1px 2px rgb(0 0 0 / 40%);
   --ccd-shadow-segment: 0 1px 2px rgb(0 0 0 / 50%);
-  --ccd-right-panel-shadow: 0 1px 2px rgb(0 0 0 / 35%), 0 4px 10px rgb(0 0 0 / 35%);
 }
 
 /* Reference card neutrals and zanwei pixel palette (MIT); canvas reads the pixel tokens. */

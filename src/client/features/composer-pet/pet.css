@@ -62,7 +62,7 @@ html[data-dsh-ccd-style="true"] .ccd-composer-pet::before {
 html[data-dsh-ccd-style="true"] .ccd-composer-pet:focus-visible {
   outline: 1px solid var(--ccd-accent);
   outline-offset: 4px;
-  border-radius: 4px;
+  border-radius: var(--ccd-radius-badge);
 }
 
 html[data-dsh-ccd-style="true"] .ccd-pet-art {

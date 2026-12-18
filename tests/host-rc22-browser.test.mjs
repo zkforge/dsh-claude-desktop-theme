@@ -63,7 +63,7 @@ test('rc22 shared primitives and both FileNavigator modes retain plugin behavior
       for (const legacy of [false,true]) {
         for (const session of [false,true]) {
           await page.evaluate(`document.body.innerHTML='<article class="an3WzG_root" data-phase="hero"><header class="an3WzG_header an3WzG_headerBlank ${legacy&&!session?'an3WzG_headerSessionless':''}"></header><div data-conversation-content ${session?'data-conversation-session="s"':''}></div></article>'`);
-          assert.equal(await page.evaluate(`getComputedStyle(document.querySelector('header')).minHeight`),session?'40px':'50px');
+          assert.equal(await page.evaluate(`getComputedStyle(document.querySelector('header')).minHeight`),'48px');
         }
       }
       for (const preview of [false,true]) {
@@ -71,7 +71,7 @@ test('rc22 shared primitives and both FileNavigator modes retain plugin behavior
         await page.evaluate(`document.body.innerHTML=${JSON.stringify(fixture)};window.original=document.querySelector('[role=separator]');window.mount();`);
         assert.equal(await page.evaluate(`!!document.querySelector('[data-ccd-files-filter] input')`),true);
         assert.equal(await page.evaluate(`!!document.querySelector('[role=separator] [data-ccd-files-filter]')`),false);
-        assert.equal(await page.evaluate(`getComputedStyle(document.querySelector('[data-files-entry] > div > button')).minHeight`),'24px');
+        assert.equal(await page.evaluate(`getComputedStyle(document.querySelector('[data-files-entry] > div > button')).minHeight`),'28px');
         assert.equal(await page.evaluate(`getComputedStyle(document.querySelector('[data-files-entry] > div > button > svg')).display`),'none');
         assert.equal(await page.evaluate(`getComputedStyle(document.querySelector('[data-accessory] > button')).minHeight`),'0px');
         if(preview) assert.equal(await page.evaluate(`getComputedStyle(window.original).height`),'100px');

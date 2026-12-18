@@ -20,7 +20,7 @@ html[data-dsh-ccd-style="true"] [data-ccd-navigation-history] button {
   margin: 0;
   padding: 0;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--ccd-radius-compact);
   background: transparent;
   color: var(--ccd-text-secondary);
   cursor: pointer;

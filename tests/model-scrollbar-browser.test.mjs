@@ -38,7 +38,7 @@ test('model native scrollbar reaches both ends and preserves popup interaction',
     bundle: true, write: false, format: 'iife', jsx: 'automatic',
   });
   const styles = (await Promise.all([
-    'src/client/theme/tokens.css', 'src/client/theme/scrollbars.css',
+    'src/client/theme/tokens.css', 'src/client/theme/menus.css', 'src/client/theme/scrollbars.css',
     'src/client/features/model-controls/controls.css',
   ].map(path => readFile(join(root, path), 'utf8')))).join('\n');
   const profile = await mkdtemp(join(tmpdir(), 'ccd-model-scrollbar-'));

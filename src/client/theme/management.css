@@ -210,52 +210,16 @@ html[data-dsh-ccd-style="true"] :is(
   [data-ccd-plugin-part="market-description"],
   [data-ccd-plugin-part="market-meta"]
 ) { font: 400 13px/20px var(--ccd-font-ui); }
-/* Market and schedule menus render through portals. The account and sidebar
-   More menus keep their own layout while either management page is open. */
-html[data-dsh-ccd-style="true"]:has([data-ccd-plugin-page], [data-ccd-schedule]) [data-menu-material]:not([data-ccd-account-menu], [data-ccd-sidebar-more-menu]) [role="menuitem"] {
-  min-height: 30px;
-  padding: 4px 8px;
-  border-radius: 8px;
-  font: 400 13px/20px var(--ccd-font-ui);
-}
-
 /* The native Add menu is portaled. Its own content identifies it without
    changing the host's anchor, keyboard handling or contributed actions. */
 html[data-dsh-ccd-style="true"] [data-menu-material]:has([class$="_addMenuItem"]) {
   width: 240px;
   max-width: calc(100vw - 24px);
-  padding: 6px;
-  border-radius: 16px;
-  color: var(--ccd-text-strong);
-  box-shadow: var(--ccd-effort-shadow);
+
 }
 html[data-dsh-ccd-style="true"] [data-menu-material]:has([class$="_addMenuItem"]) [class$="_addMenu"] {
   width: 100%;
   max-width: none;
-}
-html[data-dsh-ccd-style="true"]:has([data-ccd-plugin-page]) [data-menu-material]:not([data-ccd-account-menu]):has([class$="_addMenuItem"]) [role="menuitem"] {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  height: auto;
-  min-height: 36px;
-  padding: 8px 12px;
-  border-radius: 10px;
-  color: var(--ccd-text-strong);
-  font: 400 var(--ccd-management-control-font-size)/var(--ccd-management-control-line-height) var(--ccd-font-ui);
-}
-html[data-dsh-ccd-style="true"] [data-menu-material]:not([data-ccd-account-menu]):has([class$="_addMenuItem"]) [role="menuitem"] > ._itemIcon_4ub78_148 {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: 0 0 var(--ccd-management-icon-size);
-  width: var(--ccd-management-icon-size);
-  height: var(--ccd-management-icon-size);
-  color: inherit;
-}
-html[data-dsh-ccd-style="true"] [data-menu-material]:has([class$="_addMenuItem"]) [role="menuitem"] svg {
-  width: var(--ccd-management-icon-size);
-  height: var(--ccd-management-icon-size);
 }
 html[data-dsh-ccd-style="true"] [data-menu-material]:has([class$="_addMenuItem"]) [class$="_addMenuItem"] {
   display: block;

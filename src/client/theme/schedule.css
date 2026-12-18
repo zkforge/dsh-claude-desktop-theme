@@ -88,7 +88,7 @@ html[data-dsh-ccd-style="true"] [data-ccd-schedule-part="filters"] {
   margin: 0;
   padding: 8px;
   border: 1px solid var(--ccd-border);
-  border-radius: 13px;
+  border-radius: var(--ccd-radius-panel);
   background: var(--ccd-card);
   box-shadow: var(--ccd-dialog-shadow);
 }
@@ -112,7 +112,7 @@ html[data-dsh-ccd-style="true"] [data-ccd-schedule-part="filters"] button {
   width: 100%;
   height: 30px;
   padding: 4px 30px 4px 7px;
-  border-radius: 6px;
+  border-radius: var(--ccd-radius-compact);
   background: transparent;
   color: var(--ccd-text);
   font-size: var(--ccd-management-control-font-size);
@@ -147,7 +147,7 @@ html[data-dsh-ccd-style="true"] [data-ccd-schedule-part="search"] {
   padding: 0 2px 0 10px;
   gap: 6px;
   border: 1px solid var(--ccd-border);
-  border-radius: 8px;
+  border-radius: var(--ccd-radius-row);
   color: var(--ccd-text-secondary);
   background: var(--ccd-card);
 }
@@ -168,7 +168,7 @@ html[data-dsh-ccd-style="true"] [data-ccd-schedule-part="search"] .ccd-schedule-
   margin: 0;
   padding: 0;
   border: 0;
-  border-radius: 5px;
+  border-radius: var(--ccd-radius-compact);
   background: transparent;
   color: var(--ccd-text);
   cursor: pointer;
@@ -211,7 +211,7 @@ html[data-dsh-ccd-style="true"] .ccd-schedule-template {
   padding: 8px;
   background: transparent;
   border: 0;
-  border-radius: 9px;
+  border-radius: var(--ccd-radius-tab);
   color: var(--ccd-text);
   font: inherit;
   cursor: pointer;
@@ -221,7 +221,7 @@ html[data-dsh-ccd-style="true"] .ccd-schedule-template-icon {
   place-items: center;
   flex: 0 0 40px;
   height: 40px;
-  border-radius: 10px;
+  border-radius: var(--ccd-radius-tab);
   background: var(--ccd-hover);
   color: var(--ccd-text-secondary);
   font-size: 25px;
@@ -262,7 +262,7 @@ html[data-dsh-ccd-style="true"] [data-ccd-schedule="templates"] .ccd-schedule-te
 html[data-dsh-ccd-style="true"] [data-ccd-schedule="templates"] .ccd-schedule-template-icon {
   flex-basis: 36px;
   height: 36px;
-  border-radius: 9px;
+  border-radius: var(--ccd-radius-tab);
 }
 html[data-dsh-ccd-style="true"] [data-ccd-schedule="templates"] .ccd-schedule-template-icon svg {
   width: 20px;
@@ -334,7 +334,7 @@ html[data-dsh-ccd-style="true"] [data-ccd-schedule-part="list"] > ul > li > butt
   min-height: 112px;
   padding: 14px 16px;
   border: 1px solid var(--ccd-border);
-  border-radius: 12px;
+  border-radius: var(--ccd-radius-panel);
   background: transparent;
   color: var(--ccd-text);
   text-align: left;
@@ -418,36 +418,12 @@ html[data-dsh-ccd-style="true"] [data-ccd-schedule-part="list"] .ccd-schedule-ca
 html[data-dsh-ccd-style="true"] [data-ccd-schedule-part="list"] li:hover .ccd-schedule-card-more,
 html[data-dsh-ccd-style="true"] [data-ccd-schedule-part="list"] .ccd-schedule-card-more:is(:focus-visible, [aria-expanded="true"]) { opacity: 1; }
 html[data-dsh-ccd-style="true"] [data-ccd-schedule-part="list"] .ccd-schedule-card-more:is(:hover, [aria-expanded="true"]) { background: var(--ccd-hover); }
-html[data-dsh-ccd-style="true"] .ccd-schedule-card-more:focus-visible,
-html[data-dsh-ccd-style="true"] .ccd-schedule-card-menu button:focus-visible { outline: 2px solid var(--ccd-accent); outline-offset: 2px; }
+html[data-dsh-ccd-style="true"] .ccd-schedule-card-more:focus-visible { outline: 2px solid var(--ccd-accent); outline-offset: 2px; }
 html[data-dsh-ccd-style="true"] .ccd-schedule-card-menu {
   position: fixed;
   z-index: 1000;
   min-width: 128px;
-  padding: 4px;
-  border: 1px solid var(--ccd-border);
-  border-radius: 12px;
-  background: var(--ccd-card);
-  color: var(--ccd-text);
-  box-shadow: var(--ccd-effort-shadow);
 }
-html[data-dsh-ccd-style="true"] .ccd-schedule-card-menu button {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  min-height: 30px;
-  padding: 4px 8px;
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
-  color: var(--ccd-menu-danger);
-  font: 13px/20px var(--ccd-font-ui);
-  text-align: left;
-  cursor: pointer;
-}
-html[data-dsh-ccd-style="true"] .ccd-schedule-card-menu button:is(:hover, :focus-visible) { background: var(--ccd-menu-danger); color: var(--ccd-menu-danger-ink); }
-html[data-dsh-ccd-style="true"] .ccd-schedule-card-menu svg { width: 18px; height: 18px; }
 html[data-dsh-ccd-style="true"] .ccd-schedule-card-error { display: block; margin-top: 6px; color: var(--ccd-menu-danger); font-size: 13px; }
 
 /* Direct card deletion: a centered confirmation, without opening task details. */
@@ -457,7 +433,7 @@ html[data-dsh-ccd-style="true"] .ccd-schedule-delete-dialog {
   max-height: calc(100vh - 32px);
   padding: 24px;
   border: 1px solid var(--ccd-border);
-  border-radius: 12px;
+  border-radius: var(--ccd-radius-panel);
   background: var(--ccd-card);
   color: var(--ccd-text);
   box-shadow: var(--ccd-dialog-shadow);
@@ -473,7 +449,7 @@ html[data-dsh-ccd-style="true"] .ccd-schedule-delete-actions button {
   min-height: 32px;
   padding: 4px 12px;
   border: 1px solid var(--ccd-border);
-  border-radius: 8px;
+  border-radius: var(--ccd-radius-row);
   background: var(--ccd-card);
   color: var(--ccd-text);
   box-shadow: var(--ccd-dialog-button-shadow);
@@ -513,7 +489,7 @@ html[data-dsh-ccd-style="true"] .ccd-schedule-detail-crumbs button {
   margin: 0 -4px;
   padding: 0 4px;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--ccd-radius-compact);
   background: transparent;
   color: var(--ccd-text);
   font: inherit;
@@ -570,13 +546,13 @@ html[data-dsh-ccd-style="true"] .ccd-schedule-detail-history {
 }
 html[data-dsh-ccd-style="true"] .ccd-schedule-detail-history li {
   padding: 8px 12px;
-  border-radius: 8px;
+  border-radius: var(--ccd-radius-row);
   color: var(--ccd-text);
 }
 html[data-dsh-ccd-style="true"] .ccd-schedule-detail-history li:hover { background: var(--ccd-hover); }
 html[data-dsh-ccd-style="true"] .ccd-schedule-detail-history .ccd-schedule-detail-empty {
   padding: 15px;
-  border-radius: 12px;
+  border-radius: var(--ccd-radius-panel);
   background: var(--ccd-hover);
   color: var(--ccd-text-secondary);
   text-align: center;
