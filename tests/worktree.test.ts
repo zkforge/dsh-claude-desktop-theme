@@ -61,12 +61,13 @@ function hostFixture() {
     workspaceRegistry: { get: (id: string) => id === 'w1' ? { path: '/repo', sessionIds: ['s1', 's2'] } : undefined },
     sessionController: {
       resolveAgent: async () => ({ agent: {
+        session: { header: { cwd: source } },
         async runMaintenance(task: (signal: AbortSignal) => Promise<unknown>) {
           maintenance = true;
           try { return await task(new AbortController().signal); } finally { maintenance = false; }
         },
       } }),
-      inspect: async () => ({ meta: { cwd: source }, events: history ? [{ type: 'user/message' }] : [] }),
+      events: async () => ({ records: history ? [{ type: 'event' }] : [], hasMore: false, cursor: 0 }),
     },
     worktrees: { async create(_agent: unknown, request: unknown) {
       assert.equal(maintenance, true);

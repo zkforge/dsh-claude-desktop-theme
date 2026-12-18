@@ -13,7 +13,7 @@ import { BASELINE_MODULES } from './lib/platform.mjs';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const pkg = JSON.parse(await readFile(join(root, 'package.json'), 'utf8'));
 assert.equal(pkg.name, PLUGIN_ID);
-assert.equal(pkg.engines.dsh, `>=${TARGET_DSH_VERSION} <0.3.0-0`);
+assert.equal(pkg.engines.dsh, `>=${TARGET_DSH_VERSION} <0.4.0-0`);
 assert.equal(pkg.dsh.engines, undefined, 'DSH reads engines.dsh at the package root');
 for (const [name, version] of Object.entries(pkg.devDependencies)) {
   if (name.startsWith('@deepseek-ai/dsh-')) assert.equal(version, TARGET_DSH_VERSION);
@@ -600,8 +600,12 @@ const host = await import(pathToFileURL(join(root, 'lib/index.js')).href);
 assert.equal(typeof host.apply, 'function');
 assert.ok(host.Config);
 
-const result = spawnSync('npm', ['pack', '--dry-run', '--ignore-scripts', '--json'], {
+// Windows installs the CLI as `npm.cmd`, which only a shell can spawn; every
+// other platform ships a plain `npm` executable.
+const windows = process.platform === 'win32';
+const result = spawnSync(windows ? 'npm.cmd' : 'npm', ['pack', '--dry-run', '--ignore-scripts', '--json'], {
   cwd: root, encoding: 'utf8', env: { ...process.env, npm_config_cache: join(root, '.cache/npm') },
+  shell: windows,
 });
 if (result.error) throw result.error;
 assert.equal(result.status, 0, result.stderr);

@@ -28,10 +28,17 @@ export interface ConfigFormSnapshot {
   readonly status: string;
   /** The effective section, projected to the volatile fields; undefined until `ready`. */
   readonly value: unknown;
-  /** Host revision of this namespace, the fence every write carries. */
-  readonly revision?: number;
+  /**
+   * Host revision of this namespace, the fence every write carries.
+   *
+   * 0.3 ships the field as `number | undefined` on every snapshot (undefined
+   * before the first describe view), so it stays present-and-possibly-undefined
+   * rather than optional: `exactOptionalPropertyTypes` would reject a snapshot
+   * that carries the key explicitly.
+   */
+  readonly revision: number | undefined;
   /** Whether the Host will persist a write from this page. */
-  readonly writable?: boolean;
+  readonly writable: boolean | undefined;
 }
 
 /**

@@ -1,18 +1,44 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { KNOWN_SESSION_EVENT_TYPES, Session, SessionId, SessionLogOffset } from '@deepseek-ai/dsh-session';
+import { Context } from '@deepseek-ai/cordis';
+import { buildSessionHeader, checkSessionLog, KNOWN_SESSION_EVENT_TYPES, SessionId, SessionLogOffset } from '@deepseek-ai/dsh-session';
+import { ArraySessionData, SessionDataService } from '@deepseek-ai/dsh-session-data';
+import { Session as SessionImpl } from '@deepseek-ai/dsh-session-store';
 import { SessionFormatEventCollector } from '@deepseek-ai/dsh-session-format';
 import type { SessionFormatEvent } from '@deepseek-ai/dsh-session-format';
 import { releasedV4SessionFormatCodec, restoreReleasedV4Artifact } from '@deepseek-ai/dsh-session-format-v3-to-v4';
-import type { SessionEvent } from '@deepseek-ai/dsh-session';
+import type { Session, SessionEvent } from '@deepseek-ai/dsh-session';
 import type { CommandInvocation } from '@deepseek-ai/dsh-commands';
 import type { SessionQueryEngine } from '@deepseek-ai/dsh-session-query';
 import type { MessageId } from '@deepseek-ai/dsh-llm';
 import { applyClearEvent, clearConversation } from '../src/host/clear.ts';
 import { CLEAR_MARKER, CLEAR_TEXT, readClearBoundary, type ClearBoundary } from '../src/shared/clear.ts';
 
+/**
+ * 0.3 constructs Sessions over Session data instead of `Session.create`.
+ *
+ * The data service binds a context for the state-event plumbing these tests
+ * never reach, so a bare root context keeps the fixture free of a mounted
+ * application. Both constructors are typed abstract and are concrete at run
+ * time.
+ */
+const ContextCtor = Context as unknown as new () => Context;
+const SessionDataServiceCtor = SessionDataService as unknown as new (ctx: Context) => SessionDataService;
+const sessionDataService = new SessionDataServiceCtor(new ContextCtor());
+
+/** Open one detached Session, either fresh or replayed from a seed log. */
+function openSession(id: string, seed?: readonly SessionEvent[]): Session {
+  const sessionId = SessionId(id);
+  const header = buildSessionHeader(sessionId);
+  // `detached` adopts the seed this fixture owns; `create`/`restore` only says
+  // whether the log starts empty or replays a stored one.
+  const log = checkSessionLog(sessionId, header, seed, undefined, 'detached');
+  const mode: 'create' | 'restore' = seed === undefined ? 'create' : 'restore';
+  return SessionImpl.fromData(new ArraySessionData(log, sessionDataService), { mode });
+}
+
 function fixture() {
-  const session = Session.create(SessionId('persistent-chat'));
+  const session = openSession('persistent-chat');
   session.append('turn/start', { turn: 1 });
   session.append('step/start', { turn: 1, step: 1 });
   session.append('system/message', { turn: 1, step: 1, message: {
@@ -66,7 +92,7 @@ test('clear retains the identity and original log, excludes old model history, a
     [{ type: 'text', text: 'system settings' }], [{ type: 'text', text: 'project instructions' }],
   ]);
   const events = f.session.snapshotEvents();
-  const restored = Session.create(f.session.id, events);
+  const restored = openSession(f.session.id, events);
   assert.deepEqual(restored.deriveMessages(), f.session.deriveMessages());
   const boundary = events.reduce(applyClearEvent, { seq: null, turn: 0, lastTurn: 0 } as ClearBoundary);
   assert.equal(boundary.seq, events.at(-1)!.seq);
@@ -129,7 +155,7 @@ test('clear passes the real V4 disk encoder, decoder, and turn/step relationship
     }
     const inheritedEventCount = decoder.finish(collector);
     restoreReleasedV4Artifact({ header: decoder.header, inheritedEventCount, events: collector.values }, KNOWN_SESSION_EVENT_TYPES);
-    const restored = Session.create(f.session.id, collector.values as unknown as SessionEvent[]);
+    const restored = openSession(f.session.id, collector.values as unknown as SessionEvent[]);
     assert.deepEqual(restored.deriveMessages(), f.session.deriveMessages());
     assert.equal(JSON.stringify(restored.deriveMessages()).includes('old secret'), false);
   };

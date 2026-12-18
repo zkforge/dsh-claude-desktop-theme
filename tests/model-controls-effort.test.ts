@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import type { ModelCatalogModel, ModelSelection } from '@deepseek-ai/dsh-api-session-controller/types';
+import type { ModelSelection } from '@deepseek-ai/dsh-api-session-controller/types';
+import type { ModelCatalogModel } from '@deepseek-ai/dsh-api-settings-controller/types';
 import type { ModelDirectoryState } from '@deepseek-ai/dsh-client-ui-model-selection/client';
 import { effortChoices, effortDefaultIndex, effortSelection, effortView, modelSelection } from '../src/client/features/model-controls/selection.ts';
 import { effortLabel } from '../src/client/features/model-controls/locales.ts';

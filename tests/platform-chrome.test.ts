@@ -76,10 +76,12 @@ test('the install guide carries a Windows path next to the macOS one', () => {
   assert.match(guide, /mktemp/u);
 });
 
-test('the README states both supported desktop platforms', () => {
-  const readme = read('../README.md');
-  assert.match(readme, /macOS（Apple 芯片）/u);
-  assert.match(readme, /Windows 10/u);
+test('the install guide states both supported desktop platforms', () => {
+  // Requirements moved to install.md when the README's usage section was cut;
+  // the claim still has to name both supported desktops.
+  const guide = read('../install.md');
+  assert.match(guide, /macOS（Apple 芯片）/u);
+  assert.match(guide, /Windows 10/u);
 });
 
 

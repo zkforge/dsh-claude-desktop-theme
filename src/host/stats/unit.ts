@@ -387,8 +387,8 @@ export function readUsageView(value: unknown): StatsSessionUsage {
  * field made required, which is the overload a client-visible key registers
  * through. Declaring it here keeps `register` callable without a cast.
  */
-type WireUnit = Omit<ProjectionDefinition<typeof USAGE_KEY>, 'wire'> & {
-  wire: NonNullable<ProjectionDefinition<typeof USAGE_KEY>['wire']>;
+type WireUnit = Omit<ProjectionDefinition<typeof USAGE_KEY, UsageState>, 'wire'> & {
+  wire: NonNullable<ProjectionDefinition<typeof USAGE_KEY, UsageState>['wire']>;
 };
 
 /** The unit this plugin registers on `ctx.sessionProjections`. */

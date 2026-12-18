@@ -80,9 +80,15 @@ export function mountWorktrees(ctx: Context, enabled: () => boolean): void {
             if ('error' in resolved) throw new Error('Session is unavailable');
             const agent = resolved.agent;
             return agent.runMaintenance(async signal => {
-              const inspection = await controller.inspect(id as SessionId, signal);
-              if (inspection.meta.cwd !== workspace.path || inspection.events.some(event =>
-                event.type === 'user/message' || event.type === 'turn/start')) {
+              // 0.3 has no `inspect`: the live Agent carries the Session whose
+              // header holds the project identity, and one page read proves the
+              // Session never produced a message or turn.
+              if (agent.session.header.cwd !== workspace.path) {
+                throw new Error('Worktrees can only be created for a new session in this workspace');
+              }
+              const page = await controller.events(
+                { address: { kind: 'session', sessionId: id as SessionId }, maxMessages: 1 }, signal);
+              if (page.records.length > 0) {
                 throw new Error('Worktrees can only be created for a new session in this workspace');
               }
               // Selecting a base never checks out the source directory. DSH resolves

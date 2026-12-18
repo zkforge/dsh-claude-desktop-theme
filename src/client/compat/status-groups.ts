@@ -5,6 +5,7 @@ import type {} from '@deepseek-ai/dsh-client-ui-workspace/client';
 import type { Disposer } from '../contracts/ports.ts';
 import { hostSelectors } from './host-dom.ts';
 import { recordsIntroduce, recordsTouch } from './mutation-scope.ts';
+import { peek } from './service-lookup.ts';
 
 export type SessionGroup = 'input' | 'working' | 'ended';
 export interface SessionStatus {
@@ -42,7 +43,9 @@ function readCollapsed(storage: Storage | undefined): Set<SidebarGroup> {
  */
 export function mountStatusGroups(document: Document, ctx: Context,
   report: (error: unknown) => void): Disposer {
-  const status = (ctx as Context & { uiSession?: { sessionStatus?: StatusStore } }).uiSession?.sessionStatus;
+  // 0.3 dropped `uiSession.sessionStatus`; the lookup stays optional so a host
+  // without that observable keeps the rows ungrouped instead of throwing.
+  const status = peek<{ readonly sessionStatus?: StatusStore }>(ctx, 'uiSession')?.sessionStatus;
   if (!ctx.sessions?.list) return () => {};
   const workspaces = ctx.workspaces?.list;
   const host = hostSelectors(document);
