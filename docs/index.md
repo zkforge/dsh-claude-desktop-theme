@@ -12,6 +12,7 @@
 
 ## 执行计划与待处理事项
 
+- 已完成：[GitHub v0.13.0 发布准备](exec-plans/completed/2026-12-18-github-release.md)。
 - 已完成：[会话栏通高分隔线](exec-plans/completed/2026-12-18-session-divider.md)。
 - 已完成：[新建页、全局圆角和菜单图标](exec-plans/completed/2026-12-18-shared-chrome.md)。
 - 已完成：[右栏与全局弹出菜单](exec-plans/completed/2026-12-18-right-panel.md)。
