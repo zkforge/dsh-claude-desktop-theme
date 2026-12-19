@@ -31,7 +31,7 @@
 
 ## Composer 与菜单
 
-[共享菜单样式](../src/client/theme/menus.css) 覆盖宿主 MenuSurface、独立菜单、模型和设置选择器。定位、焦点、事件和数据由各自入口管理。右栏「＋」从宿主工具目录与快捷键表读取内容，传入触发按钮所在的分栏，在切换会话时关闭。
+[共享菜单样式](../src/client/theme/menus.css) 覆盖宿主 MenuSurface、独立菜单、模型和设置选择器。带搜索的 MenuSurface 将 `role="menu"` 放在内部结果列表上，只有外层绘制面板。定位、焦点、事件和数据由各自入口管理。右栏「＋」从宿主工具目录与快捷键表读取内容，传入触发按钮所在的分栏，在切换会话时关闭。
 
 [ModelControls](../src/client/features/model-controls/ModelControls.tsx) 通过官方 ModelDirectory 提交选择。常用模型存在本机 localStorage，不写 profile；当前提交未完成时拦截重复选择，保留控件显示。
 
@@ -53,7 +53,7 @@ Agent 预设的标题和说明保留宿主原文，插件只附加样式标记�
 
 Files 过滤只检索已加载行，保留匹配祖先。新版 preview 自带 navigator 时复用它；树关闭会卸载 navigator，重新搜索须等待树和过滤框挂载。查询和树折叠状态在同次挂载的节点替换后恢复，不另读未展开目录。
 
-[会话信息](../src/client/features/session-info/mount.ts) 优先注入宿主的会话面板分区和环境行，沿用宿主的开关、折叠与排序。停靠栏和浮层均按会话视口的全高布局，输入框高度不影响分隔线。仅当前会话的可见面板显示读数。没有该插槽时才绘制独立按钮和分区，开关、折叠与顺序保存在 localStorage。
+[会话信息](../src/client/features/session-info/mount.ts) 优先注入宿主的会话面板分区和环境行，沿用宿主的开关、折叠与排序。两列放得下时，[会话栏样式](../src/client/features/session-info/session-info.css) 让原生宽度探针报告可停靠，并为输入框和正文留出空间。仅用边距把浮层排成两列会保留宿主的外部点击关闭行为。窄到无法并排时保留原生浮层。停靠栏和浮层均按会话视口的全高布局，输入框高度不影响分隔线。仅当前会话的可见面板显示读数。没有该插槽时才绘制独立按钮和分区，开关、折叠与顺序保存在 localStorage。
 
 ## 转录、动效与宿主代次
 

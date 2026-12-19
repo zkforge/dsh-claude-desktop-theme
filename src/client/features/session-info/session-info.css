@@ -79,12 +79,33 @@ html[data-dsh-ccd-style="true"] [data-session-panel] {
   box-shadow: none;
 }
 
-/* DSH only reserves space when docked. Leave at least 360px for chat
-   beside the 280px drawer. On smaller surfaces it overlays by design.
+/* The host dismisses overlays on outside pointerdown. Let it dock the
+   panel whenever the two columns fit, even if the preferred chat width
+   would otherwise require an overlay. The aside spans the full viewport. */
+html[data-dsh-ccd-style="true"] [data-conversation-content] {
+  --ccd-info-width: 280px;
+  --ccd-info-chat-min: 360px;
+}
+
+html[data-dsh-ccd-style="true"] [data-conversation-content]:not([data-conversation-variant="embedded"]) [data-chat-aside] [data-session-panel-probe] {
+  min-width: clamp(0px, 100cqw - var(--ccd-info-width) - var(--ccd-info-chat-min), 1px);
+}
+
+/* Keep DSH's own inset when there is room for its preferred column.
+   Otherwise give the dock its full width beside the narrower composer. */
+html[data-dsh-ccd-style="true"] [data-conversation-content]:not([data-conversation-variant="embedded"]):has([data-session-panel="docked"]) {
+  --ccd-info-compact: max(0, sign(var(--dsh-chat-end-reserve, var(--ccd-info-width)) - var(--dsh-chat-end-reserve-max, 0px)));
+  --dsh-chat-end-inset: max(var(--dsh-chat-end-inset-resolved, 0px), var(--ccd-info-width) * var(--ccd-info-compact));
+}
+
+html[data-dsh-ccd-style="true"] [data-session-panel="docked"] {
+  --panel-min-width: var(--ccd-info-width);
+}
+
+/* Older hosts can still present an overlay beside the composer.
    Measure on the body because the host viewport width does not inherit. */
 html[data-dsh-ccd-style="true"] [data-conversation-content]:has([data-session-panel="overlay"]) {
-  --ccd-info-width: 280px;
-  --ccd-info-reserve: calc(var(--ccd-info-width) * max(0, sign(var(--dsh-conversation-viewport-width, 1000px) - var(--ccd-info-width) - 360px)));
+  --ccd-info-reserve: calc(var(--ccd-info-width) * max(0, sign(var(--dsh-conversation-viewport-width, 1000px) - var(--ccd-info-width) - var(--ccd-info-chat-min))));
 }
 
 /* Moving the scrollport and its negative aside margin can briefly widen

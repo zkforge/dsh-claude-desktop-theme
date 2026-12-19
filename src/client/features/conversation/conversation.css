@@ -249,6 +249,10 @@ html[data-dsh-ccd-style="true"] .ST7X_W_headerCorner {
   margin: 0;
 }
 
+html[data-dsh-ccd-style="true"] .ST7X_W_header:has([data-session-panel-toggle]) .ST7X_W_headerCorner:has([data-sidebar-right-expand]) {
+  margin-inline-start: var(--ccd-icon-button-gap);
+}
+
 /* DSH measures this row to choose which registered views fit. */
 html[data-dsh-ccd-style="true"] .ST7X_W_header .ST7X_W_tabs {
   order: 2;

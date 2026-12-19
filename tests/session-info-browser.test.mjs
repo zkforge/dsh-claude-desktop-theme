@@ -301,3 +301,60 @@ test('native session sections replace the fallback rail only for their owning se
     });
   } finally { await rm(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); }
 });
+
+test('clicking and typing in the composer keeps the native session column open', { timeout: 30000 }, async () => {
+  const profile = await mkdtemp(join(tmpdir(), 'ccd-session-input-'));
+  const demo = await sessionInfoDemo();
+  try {
+    await withPage({ url: 'about:blank', width: 1280, height: 900, profile }, async page => {
+      await mountSessionInfoDemo(page, demo);
+      // DSH 0.3.0-rc.4 (63fc956a), SessionPanelState and useOverlayDismissal.
+      // At 1000px the host has 288px spare, short of its 348px dock threshold.
+      await page.evaluate(`
+        const chat = document.getElementById('chat'), scroll = chat.firstElementChild;
+        chat.style.cssText = 'width:1000px;--dsh-chat-content-width:680px;--dsh-chat-end-reserve-max:288px';
+        scroll.style.cssText = 'display:flex;flex-direction:column;padding-inline-end:var(--dsh-chat-end-inset,0px)';
+        scroll.innerHTML = '<aside data-chat-aside><span data-session-panel-probe></span><div data-session-panel></div></aside>'
+          + '<div data-conversation-overscroll></div><div data-composer-seat style="margin-top:auto"><textarea></textarea></div>';
+        const aside = scroll.firstElementChild, probe = aside.firstElementChild, panel = aside.lastElementChild;
+        aside.style.cssText = 'container-type:inline-size;position:sticky;top:0;height:0;margin-inline-end:calc(-1 * var(--dsh-chat-end-inset,0px))';
+        probe.style.cssText = 'display:block;max-width:1px;height:0';
+        document.head.insertAdjacentHTML('beforeend','<style>'
+          + '[data-session-panel-probe]{width:clamp(0px,100cqw - 680px - 32px - 348px + 1px,1px)}'
+          + '[data-conversation-content]:has([data-session-panel-reserve]){--dsh-chat-end-reserve:348px}'
+          + '[data-session-panel]{position:absolute;right:0;width:var(--panel-min-width,300px);box-sizing:border-box}</style>');
+        const toggle = document.createElement('button');
+        document.getElementById('header-control').append(toggle);
+        toggle.onclick = () => {
+          const dock = probe.getBoundingClientRect().width >= 1;
+          panel.hidden = !panel.hidden;
+          panel.dataset.sessionPanel = dock ? 'docked' : 'overlay';
+          if (panel.hidden) delete panel.dataset.sessionPanel;
+          probe.toggleAttribute('data-session-panel-reserve',dock && !panel.hidden);
+        };
+        document.addEventListener('pointerdown', event => {
+          if (panel.dataset.sessionPanel === 'overlay' && !panel.contains(event.target)
+              && !toggle.contains(event.target) && !event.target.closest('[role=menu]')) panel.hidden = true;
+        });
+        window.demo.native(panel);
+        panel.hidden = true;
+        toggle.click();
+      `);
+      const point = await page.evaluate(`(()=>{const r=document.querySelector('textarea').getBoundingClientRect();return{x:r.x+8,y:r.y+8}})()`);
+      for (const type of ['mousePressed','mouseReleased']) {
+        await page.send('Input.dispatchMouseEvent', { type, ...point, button: 'left', clickCount: 1 });
+      }
+      await page.send('Input.insertText', { text: '草稿' });
+      assert.equal(await page.evaluate('document.activeElement.value'), '草稿');
+      assert.equal(await page.evaluate('panel.getBoundingClientRect().height > 0'), true, 'session panel disappeared on composer click');
+      assert.equal(await page.evaluate(`document.querySelector('[data-composer-seat]').getBoundingClientRect().right <= panel.getBoundingClientRect().left`), true);
+      await page.evaluate('toggle.click()');
+      assert.equal(await page.evaluate('panel.hidden'), true);
+      assert.equal(await page.evaluate('getComputedStyle(scroll).paddingInlineEnd'), '0px');
+      await page.evaluate("chat.style.width='520px'");
+      assert.equal(await page.evaluate('probe.offsetWidth'), 0, 'a narrow chat keeps the native overlay');
+      await page.evaluate("chat.style.width='1000px';window.demo.dispose();document.documentElement.removeAttribute('data-dsh-ccd-style');toggle.click()");
+      assert.equal(await page.evaluate('panel.dataset.sessionPanel'), 'overlay');
+    });
+  } finally { await rm(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); }
+});

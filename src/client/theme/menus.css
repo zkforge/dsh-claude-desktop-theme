@@ -1,6 +1,7 @@
 /* Shared by host MenuSurface, standalone action menus and the two custom pickers.
+   In a searchable MenuSurface, role=menu belongs to the inner results list.
    Position, scrolling and open/closed display belong to the owning component. */
-html[data-dsh-ccd-style="true"] :is([data-menu-material], [role="menu"], .ccd-model-panel, .ccd-settings-menu) {
+html[data-dsh-ccd-style="true"] :is([data-menu-material], [role="menu"]:where(:not([data-menu-material] > *)), .ccd-model-panel, .ccd-settings-menu) {
   --dsw-menu-surface-fill: var(--ccd-card);
   --dsw-menu-backdrop-filter: none;
   --dsh-menu-row-height: var(--ccd-menu-row-height);
@@ -11,7 +12,7 @@ html[data-dsh-ccd-style="true"] :is([data-menu-material], [role="menu"], .ccd-mo
   box-shadow: var(--ccd-view-menu-shadow);
 }
 
-html[data-dsh-ccd-style="true"] :is([data-menu-material]:where(:not([role="dialog"])), [role="menu"], .ccd-model-panel, .ccd-settings-menu) {
+html[data-dsh-ccd-style="true"] :is([data-menu-material]:where(:not([role="dialog"])), [role="menu"]:where(:not([data-menu-material] > *)), .ccd-model-panel, .ccd-settings-menu) {
   padding: var(--ccd-menu-padding);
   color: var(--ccd-text);
   font: 400 14px/20px var(--ccd-font-ui);
@@ -371,33 +372,44 @@ html[data-dsh-ccd-style="true"] [data-menu-material][data-ccd-agent-menu] [data-
   font: inherit;
 }
 
-/* Workspace picker: search line, branch row and branch side card.
- *
- * `compat/workspace-menu.ts` and `compat/workspace-branch.ts` add these nodes to
- * the host's picker card; rows reuse the classes of a row the host rendered in
- * the same card, so the family's 24px cell, fill and check above apply as is.
- * The search line is the model card's bare line: no box, one soft hairline
- * under it, bled over the card's 4px padding and handing that 4px back so the
- * caret lands on the row labels' x; like the rows it draws no focus ring (the
- * no-ring rule above names it), the caret is its focus. */
+/* One edge-to-edge search line for native pickers and the workspace
+   fallback. Keep the clear button and the host's scrollable results. */
+html[data-dsh-ccd-style="true"] [data-menu-material][data-menu-popup]:has(> [data-search-field]) {
+  min-width: min(300px, 100vw - 24px);
+}
+
+html[data-dsh-ccd-style="true"] [data-menu-material][data-menu-popup] > [data-search-field],
 html[data-dsh-ccd-style="true"] [data-menu-material] [data-ccd-menu-search] {
   box-sizing: border-box;
-  display: block;
-  width: calc(100% + 8px);
-  height: 28px;
-  margin: -4px -4px 4px;
-  padding: 0 12px;
+  flex: none;
+  width: calc(100% + 16px);
+  height: 40px;
+  margin: -6px -8px 4px;
+  padding: 0 16px;
   border: 0;
-  border-bottom: 1px solid var(--ccd-border-soft);
+  border-bottom: 1px solid var(--ccd-border);
   border-radius: 0;
   background: transparent;
   color: inherit;
   font: inherit;
-  font-size: 13px;
 }
 
+html[data-dsh-ccd-style="true"] [data-menu-material] [data-ccd-menu-search] {
+  display: block;
+}
+
+html[data-dsh-ccd-style="true"] [data-menu-material][data-menu-popup] > [data-search-field] > span[aria-hidden="true"] {
+  display: none;
+}
+
+html[data-dsh-ccd-style="true"] [data-menu-material][data-menu-popup] > [data-search-field] > input {
+  color: inherit;
+  font: inherit;
+}
+
+html[data-dsh-ccd-style="true"] [data-menu-material][data-menu-popup] > [data-search-field] > input::placeholder,
 html[data-dsh-ccd-style="true"] [data-menu-material] [data-ccd-menu-search]::placeholder {
-  color: var(--ccd-text-placeholder);
+  color: var(--ccd-text-secondary);
   opacity: 1;
 }
 

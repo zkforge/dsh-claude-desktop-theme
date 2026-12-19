@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
+import { aliasHostSelectors, PINNED_BUILD } from '../src/client/compat/host-builds.ts';
 import { findChrome, withPage } from '../scripts/lib/headless-chrome.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -269,4 +270,41 @@ test('workspace picker without plugin worktree choices (native Forge host) mount
       await page.evaluate('release()');
     });
   } finally { await rm(profile, { recursive: true, force: true, maxRetries: 6, retryDelay: 150 }); }
+});
+
+test('native workspace and branch searches share one surface with their option list', { timeout: 30000 }, async () => {
+  const profile = await mkdtemp(join(tmpdir(), 'ccd-native-picker-'));
+  try {
+    await withPage({ url: 'about:blank', width: 720, height: 420, profile }, async page => {
+      // DSH 0.3.0-rc.4 (63fc956a) MenuSurface puts role=menu on searchRows.
+      await page.evaluate(`
+        document.documentElement.dataset.dshCcdStyle='true';
+        const style = document.createElement('style');
+        style.textContent = ${JSON.stringify(hostCss + aliasHostSelectors(css, PINNED_BUILD))};
+        document.head.append(style);
+        document.body.innerHTML = '<div data-menu-material="translucent" data-menu-popup style="display:flex;flex-direction:column;width:max-content">'
+          + '<div data-search-field style="display:flex"><span aria-hidden="true">⌕</span><input role="searchbox" placeholder="搜索工作区"></div>'
+          + '<div role="menu"><div role="presentation"><button role="menuitem"><span>tmp</span><svg class="o7OUJa_check" width="14" height="14"></svg></button></div></div></div>';
+        const surface=document.body.firstElementChild, field=surface.firstElementChild, list=surface.lastElementChild;
+        field.querySelector('input').focus();
+      `);
+      assert.equal(await page.evaluate('getComputedStyle(surface).borderTopWidth'), '1px');
+      assert.deepEqual(await page.evaluate(`['borderWidth','boxShadow','padding','borderRadius'].map(key=>getComputedStyle(list)[key])`),
+        ['0px','none','0px','0px'], 'the result list must not draw another card');
+      assert.deepEqual(await page.evaluate(`[field.offsetWidth===surface.clientWidth, getComputedStyle(field).borderBottomWidth,
+        getComputedStyle(field.firstElementChild).display,document.activeElement.getAttribute('role')]`), [true,'1px','none','searchbox']);
+      assert.equal(await page.evaluate('surface.offsetWidth'), 300);
+      await page.evaluate(`document.body.setAttribute('data-ds-dark-theme','');
+        field.querySelector('input').placeholder='搜索分支';
+        list.querySelector('button span').textContent='main';
+      `);
+      await page.send('Input.insertText', { text: 'main' });
+      assert.equal(await page.evaluate('document.activeElement.value'), 'main');
+      assert.equal(await page.evaluate('getComputedStyle(list).boxShadow'), 'none');
+      assert.equal(await page.evaluate("getComputedStyle(list.querySelector('svg')).color !== getComputedStyle(list).color"), true);
+      await page.evaluate('document.documentElement.removeAttribute("data-dsh-ccd-style")');
+      assert.equal(await page.evaluate('getComputedStyle(surface).boxShadow'), 'none');
+      assert.notEqual(await page.evaluate('getComputedStyle(field.firstElementChild).display'), 'none');
+    });
+  } finally { await rm(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); }
 });

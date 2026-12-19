@@ -361,6 +361,17 @@ test('the header cluster ends on the Composer where the Composer fills the colum
         wide.column.right - wide.input.right > 100,
         'the Composer is narrower than the column, so nothing lines the two rows up there',
       );
+      // DSH 0.3.0-rc.4 places the two native toggles in separate header slots.
+      const toggles = await devtools.evaluate(`(() => {
+        document.querySelector('[data-slot="conversation.session.header.utilities"]').innerHTML =
+          '<button data-session-panel-toggle aria-pressed="true"></button>';
+        document.querySelector('[data-conversation-header-corner]').innerHTML =
+          '<button data-sidebar-right-expand></button>';
+        const info = document.querySelector('[data-session-panel-toggle]').getBoundingClientRect();
+        const tools = document.querySelector('[data-sidebar-right-expand]').getBoundingClientRect();
+        return [tools.left - info.right, info.width, tools.width, tools.right];
+      })()`);
+      assert.deepEqual(toggles, [4, 28, 28, wide.cluster.right], 'the two buttons keep their sizes and trailing edge with a 4px gap');
     });
   } finally {
     await rm(profile, { recursive: true, force: true, maxRetries: 6, retryDelay: 150 });
