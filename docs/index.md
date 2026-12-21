@@ -12,6 +12,8 @@
 
 ## 执行计划与待处理事项
 
+- 已完成：[0.13.2 发布准备](exec-plans/completed/2026-12-21-release-0.13.2.md)。
+
 - 已完成：[上下文圆环与交互高亮](exec-plans/completed/2026-12-21-interaction-radius.md)。
 - 已完成：[上下文圆环与明细](exec-plans/completed/2026-12-21-context-meter.md)。
 - 已完成：[自定义页按钮与账号子菜单](exec-plans/completed/2026-12-21-customize-actions.md)。
