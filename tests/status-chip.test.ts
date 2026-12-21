@@ -55,10 +55,10 @@ const composer = rules(composerSheet);
 const ROW_CONTAINERS = ['.yhfFVG_tools', '.yhfFVG_modes', '.yhfFVG_trailing', '.yhfFVG_standardControls'];
 
 test('the chip carries the reference box, not the control row it sits in', () => {
-  /* 40 device px at @2x, the reference's 12-device-px corner, and the one
+  /* 40 device px at @2x, the shared row corner, and the one
      inline padding the row's text chips and glyph buttons all take. */
   assert.equal(declared(tokensSheet, 'ccd-chip-height'), '20px');
-  assert.equal(declared(tokensSheet, 'ccd-chip-radius'), 'var(--ccd-radius-compact)');
+  assert.equal(declared(tokensSheet, 'ccd-chip-radius'), 'var(--ccd-radius-row)');
   assert.equal(declared(tokensSheet, 'ccd-chip-padding-inline'), '7px');
   /* The row is what the dock, the ring's seat and the trailing cluster measure,
      so the chip shrinks to its own token rather than the row shrinking. */
@@ -69,7 +69,7 @@ test('the chip carries the reference box, not the control row it sits in', () =>
 test('the value chip reads its box from the chip tokens alone', () => {
   const body = controls.find(rule => rule.selector === '.ccd-model-trigger')?.body ?? '';
   assert.match(body, /height:\s*var\(--ccd-chip-height,\s*20px\)/u);
-  assert.match(body, /border-radius:\s*var\(--ccd-chip-radius,\s*6px\)/u);
+  assert.match(body, /border-radius:\s*var\(--ccd-chip-radius,\s*8px\)/u);
   assert.match(body, /padding:\s*0 var\(--ccd-chip-padding-inline,\s*7px\)/u);
   /* The row's own height must not come back through the chip's box. */
   assert.ok(!/height:\s*var\(--ccd-control-row-height/u.test(body), body);

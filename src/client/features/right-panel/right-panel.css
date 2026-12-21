@@ -23,7 +23,7 @@ html[data-dsh-ccd-style="true"] [data-sidebar-right-panel] [data-dockkit-tab] {
   padding: 0 7px 0 10px;
   gap: 4px;
   border: 1px solid transparent;
-  border-radius: var(--ccd-radius-tab);
+  border-radius: var(--ccd-radius-row);
   background: transparent;
   color: var(--ccd-text-secondary);
   font-size: 14px;
@@ -92,7 +92,7 @@ html[data-dsh-ccd-style="true"] [data-sidebar-right-panel] [data-dockkit-tab-clo
   height: 18px;
   padding: 0;
   border: 0;
-  border-radius: var(--ccd-radius-compact);
+  border-radius: var(--ccd-radius-row);
   background: transparent;
   color: inherit;
 }
@@ -238,7 +238,7 @@ html[data-dsh-ccd-style="true"] [data-sidebar-right-panel] [data-sidebar-right-g
   height: 20px;
   min-height: 0;
   padding: 0;
-  border-radius: var(--ccd-radius-badge);
+  border-radius: var(--ccd-radius-row);
 }
 
 html[data-dsh-ccd-style="true"] [data-sidebar-right-panel] [data-sidebar-right-guide] [data-sidebar-right-guide-entry] > span:first-child,
@@ -414,7 +414,7 @@ html[data-dsh-ccd-style="true"] :is([data-sidebar-right-panel], [data-files-page
   height: var(--ccd-files-glyph-size);
   padding: 0;
   border: 0;
-  border-radius: var(--ccd-radius-badge);
+  border-radius: var(--ccd-radius-row);
   background: none;
   color: var(--ccd-text-muted);
   cursor: pointer;
@@ -455,6 +455,11 @@ html[data-dsh-ccd-style="true"] :is([data-sidebar-right-panel], [data-files-page
   color: var(--ccd-files-ink);
   font-size: 14px;
   line-height: 20px;
+}
+
+/* In the nested tree the wrapper paints both hover and selection. */
+html[data-dsh-ccd-style="true"] :is([data-sidebar-right-panel], [data-files-page]) [data-files-body] [data-files-entry] > div:has(> button) {
+  border-radius: var(--ccd-radius-row);
 }
 
 html[data-dsh-ccd-style="true"] :is([data-sidebar-right-panel], [data-files-page]) [data-files-body] :is([data-files-entry] > button, [data-files-entry] > div:has(> button)):hover {
@@ -681,6 +686,7 @@ html[data-dsh-ccd-style="true"] [data-sidebar-right-panel] [data-ccd-pane] [data
 }
 
 html[data-dsh-ccd-style="true"] [data-sidebar-right-panel] [data-ccd-pane] [data-dockkit-float-title] {
+  border-radius: var(--ccd-radius-row);
   padding-inline: 0;
   color: var(--ccd-right-panel-tab-ink);
   font-size: 14px;
@@ -699,6 +705,7 @@ html[data-dsh-ccd-style="true"] [data-sidebar-right-panel] [data-ccd-pane] [data
 }
 
 html[data-dsh-ccd-style="true"] [data-sidebar-right-panel] [data-ccd-pane] [data-dockkit-float-grip] button {
+  border-radius: var(--ccd-radius-row);
   width: 26px;
   height: 26px;
   color: var(--ccd-files-ink);
@@ -1010,7 +1017,7 @@ html[data-dsh-ccd-style="true"] :is([data-ccd-pane-kind="terminal"], [data-ccd-p
   display: none;
 }
 html[data-dsh-ccd-style="true"] [data-ccd-browser-address] {
-  border-radius: var(--ccd-radius-compact);
+  border-radius: var(--ccd-radius-row);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1046,10 +1053,7 @@ html[data-dsh-ccd-style="true"] [data-ccd-pane-menu] {
 }
 html[data-dsh-ccd-style="true"] p[data-ccd-pane-menu] {
   padding: 10px 12px;
-  border-radius: var(--ccd-radius-panel);
-  background: var(--ccd-card);
   color: var(--ccd-text);
-  box-shadow: var(--ccd-view-menu-shadow);
 }
 /* The real host form remains in its React body; its slot in the header gives
    its fixed rectangle. Native controlled input and submit handlers stay intact. */
@@ -1085,7 +1089,7 @@ html[data-dsh-ccd-style="true"] [data-ccd-browser-toolbar] input {
   height: 24px;
   padding: 0 28px 0 8px;
   border: .5px solid var(--ccd-border);
-  border-radius: var(--ccd-radius-compact);
+  border-radius: var(--ccd-radius-row);
   background: var(--ccd-card);
   color: var(--ccd-text);
   font-family: var(--ccd-font-ui);
@@ -1104,7 +1108,7 @@ html[data-dsh-ccd-style="true"] [data-ccd-browser-toolbar] button[type="submit"]
   height: 22px;
   padding: 0;
   border: 0;
-  border-radius: var(--ccd-radius-compact);
+  border-radius: var(--ccd-radius-row);
   background: transparent;
   color: var(--ccd-text-muted);
 }
@@ -1219,7 +1223,7 @@ html[data-dsh-ccd-style="true"] [data-ccd-pane-tab] {
   max-width: 200px;
   height: 24px;
   padding: 3px 3px 3px 4px;
-  border-radius: var(--ccd-radius-compact);
+  border-radius: var(--ccd-radius-row);
   background: transparent;
   color: var(--ccd-right-panel-tab-ink);
   font-size: 13px;
@@ -1259,7 +1263,7 @@ html[data-dsh-ccd-style="true"] [data-sidebar-right-panel] [data-ccd-pane] [data
   margin: 0;
   padding: 0;
   border: 0;
-  border-radius: var(--ccd-radius-compact);
+  border-radius: var(--ccd-radius-row);
   background: transparent;
   box-shadow: none;
   color: inherit;
@@ -1332,7 +1336,7 @@ html[data-dsh-ccd-style="true"] [data-ccd-pane-kind="browser"] [data-dockkit-flo
   justify-content: center;
   padding: 0;
   border: 0;
-  border-radius: var(--ccd-radius-compact);
+  border-radius: var(--ccd-radius-row);
   background: transparent;
   font: inherit;
 }
@@ -1448,7 +1452,7 @@ html[data-dsh-ccd-style="true"] [data-changes-review] [data-open-path] button {
   min-height: 0;
   padding: 0;
   border: 0;
-  border-radius: var(--ccd-radius-compact);
+  border-radius: var(--ccd-radius-row);
   background: transparent;
 }
 
@@ -1461,7 +1465,7 @@ html[data-dsh-ccd-style="true"] [data-changes-review] [data-open-path] :is(svg, 
 html[data-dsh-ccd-style="true"] [data-changes-review] [data-open-path] {
   height: 24px;
   border: 0;
-  border-radius: var(--ccd-radius-compact);
+  border-radius: var(--ccd-radius-row);
   background: transparent;
 }
 

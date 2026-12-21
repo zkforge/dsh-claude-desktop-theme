@@ -260,6 +260,18 @@ test('native session sections replace the fallback rail only for their owning se
         window.demo.native(panel);
       `);
       await expectSections(3);
+      // SessionPanel on DSH macOS 0.3.0-rc.4 uses a row and a separate menu trigger.
+      assert.deepEqual(await page.evaluate(`(() => {
+        const section = document.createElement('section');
+        section.dataset.sessionPanelSection = 'environment';
+        section.innerHTML = '<div data-session-panel-row><button data-row-part="body">main</button>'
+          + '<span data-row-part="menu"><button aria-haspopup="menu" aria-expanded="true">More</button></span></div>';
+        panel.append(section);
+        const row = section.firstElementChild;
+        const result = [row, ...row.querySelectorAll('*')].map(el => getComputedStyle(el).borderRadius);
+        section.remove();
+        return result;
+      })()`), ['8px','8px','8px','8px'], 'row, body, action wrapper and menu trigger share one highlight shape');
       assert.deepEqual(await page.evaluate(`[
         !!document.querySelector('.ccd-session-info-toggle,.ccd-session-cards,[data-ccd-session-info]'),
         getComputedStyle(panel).borderLeftWidth, getComputedStyle(panel).boxShadow, getComputedStyle(panel).borderRadius

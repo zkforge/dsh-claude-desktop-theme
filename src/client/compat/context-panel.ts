@@ -263,7 +263,7 @@ export function createContextPanelDriver(
       return;
     }
     sessionId = sessionOf(document, trigger);
-    expanded = false;
+    expanded = true;
     open = true;
     refresh();
   };

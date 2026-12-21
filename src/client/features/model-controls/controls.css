@@ -17,7 +17,7 @@ html[data-dsh-ccd-style="true"] .ccd-model-controls { display: flex; align-items
  * mounted without tokens.css still draws a chip rather than collapsing the
  * control to its text.
  */
-.ccd-model-trigger { box-sizing: border-box; display: inline-flex; flex: 1 1 auto; align-items: center; justify-content: center; gap: 6px; min-width: 0; overflow: hidden; height: var(--ccd-chip-height, 20px); padding: 0 var(--ccd-chip-padding-inline, 7px); border: 0; border-radius: var(--ccd-chip-radius, 6px); background: transparent; color: var(--ccd-text-strong); font: inherit; font-size: 12px; cursor: pointer; white-space: nowrap; }
+.ccd-model-trigger { box-sizing: border-box; display: inline-flex; flex: 1 1 auto; align-items: center; justify-content: center; gap: 6px; min-width: 0; overflow: hidden; height: var(--ccd-chip-height, 20px); padding: 0 var(--ccd-chip-padding-inline, 7px); border: 0; border-radius: var(--ccd-chip-radius, 8px); background: transparent; color: var(--ccd-text-strong); font: inherit; font-size: 12px; cursor: pointer; white-space: nowrap; }
 .ccd-model-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 /*
  * The effort is the name's quiet companion in the same chip: secondary ink, and
@@ -29,7 +29,7 @@ html[data-dsh-ccd-style="true"] .ccd-model-controls { display: flex; align-items
  * The split layout (view.splitModelControls) puts the effort in a chip of its
  * own beside the name, the same chip box, never shrinking, opening the slider.
  */
-.ccd-effort-trigger { box-sizing: border-box; display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center; height: var(--ccd-chip-height, 20px); padding: 0 var(--ccd-chip-padding-inline, 7px); border: 0; border-radius: var(--ccd-chip-radius, 6px); background: transparent; font: inherit; font-size: 12px; cursor: pointer; white-space: nowrap; }
+.ccd-effort-trigger { box-sizing: border-box; display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center; height: var(--ccd-chip-height, 20px); padding: 0 var(--ccd-chip-padding-inline, 7px); border: 0; border-radius: var(--ccd-chip-radius, 8px); background: transparent; font: inherit; font-size: 12px; cursor: pointer; white-space: nowrap; }
 .ccd-effort-trigger [data-peak] { color: var(--ccd-effort-color-1); }
 .ccd-model-trigger:hover, .ccd-model-trigger[aria-expanded="true"], .ccd-effort-trigger:hover, .ccd-effort-trigger[aria-expanded="true"] { background: var(--ccd-hover); }
 .ccd-model-trigger:disabled, .ccd-effort-trigger:disabled { opacity: .55; cursor: default; }
@@ -52,7 +52,7 @@ html[data-dsh-ccd-style="true"] .ccd-model-controls .ccd-effort-trigger { color:
    row's 400; the panel's option rows keep the row weight. */
 .ccd-model-trigger, .ccd-effort-trigger { font-weight: 500; }
 .ccd-model-panel, .ccd-model-error { position: fixed; z-index: 1000; box-sizing: border-box; width: min(240px, calc(100vw - 24px)); max-height: calc(100vh - 24px); overflow: hidden; }
-.ccd-model-error { padding: 6px; border: 1px solid var(--ccd-border); border-radius: var(--ccd-radius-panel); background: var(--ccd-card); color: var(--ccd-text); box-shadow: var(--ccd-effort-shadow); font: 13px/1.4 var(--ccd-font-ui); }
+.ccd-model-error { padding: 6px; color: var(--ccd-text); font: 13px/1.4 var(--ccd-font-ui); }
 /*
  * The scrolling viewport is the option list, not the card. A directory with
  * dozens of models once grew the card to its viewport clamp, covering the
@@ -135,7 +135,7 @@ html[data-dsh-ccd-style="true"] body[data-ds-dark-theme] .ccd-model-options butt
  * still shown, disabled, so its tooltip can say why.
  */
 .ccd-model-row { position: relative; }
-.ccd-model-options .ccd-model-pin { position: absolute; display: flex; align-items: center; top: calc(50% - 10px); right: 26px; border: 0; background: transparent; cursor: pointer; justify-content: center; width: 20px; min-height: 20px; padding: 0; color: var(--ccd-text-secondary); opacity: 0; }
+.ccd-model-options .ccd-model-pin { position: absolute; display: flex; align-items: center; top: calc(50% - 10px); right: 26px; border: 0; border-radius: var(--ccd-radius-row); background: transparent; cursor: pointer; justify-content: center; width: 20px; min-height: 20px; padding: 0; color: var(--ccd-text-secondary); opacity: 0; }
 .ccd-model-options .ccd-model-pin svg { width: 14px; height: 14px; }
 .ccd-model-options .ccd-model-pin[data-pinned] { color: var(--ccd-accent); }
 .ccd-model-options .ccd-model-pin[data-pinned] svg { fill: currentColor; }
@@ -143,16 +143,6 @@ html[data-dsh-ccd-style="true"] body[data-ds-dark-theme] .ccd-model-options butt
 .ccd-model-row:has(.ccd-model-pin) .ccd-model-name { padding-right: 24px; }
 .ccd-model-options .ccd-model-pin:disabled { opacity: 0; }
 .ccd-model-row:hover .ccd-model-pin:disabled { opacity: .4; }
-/*
- * Keyboard focus is more than the fill the walk shares with the pointer: the
- * row the keyboard is on and the row the pointer is on look the same, so the
- * card states the keyboard's seat twice — the fill for "this row is live" and
- * the document's focus ring (§七: 2px solid accent, 2px offset, the shape
- * following the control's own 6px corner) for "the keyboard is here". That is
- * the pair this plugin's settings popup already draws on its own rows. The row
- * is centred in the card's 6px padding and 2px of offset
- * stay inside it, so the ring never reaches the card's edge.
- */
 .ccd-model-options .ccd-model-pin:focus-visible { outline: 2px solid var(--ccd-accent); outline-offset: 2px; }
 .ccd-model-options button:disabled { opacity: .55; cursor: default; }
 /*
@@ -164,7 +154,7 @@ html[data-dsh-ccd-style="true"] body[data-ds-dark-theme] .ccd-model-options butt
  * host's filled button, and flat ink is the document's default control (§二.1).
  */
 .ccd-model-note { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; margin: 0; padding: 2px 8px; color: var(--ccd-text-secondary); line-height: 20px; }
-.ccd-model-retry { padding: 0; border: 0; border-radius: var(--ccd-radius-compact); background: none; color: var(--ccd-accent); font: inherit; cursor: pointer; }
+.ccd-model-retry { padding: 0; border: 0; border-radius: var(--ccd-radius-row); background: none; color: var(--ccd-accent); font: inherit; cursor: pointer; }
 .ccd-model-retry:hover { text-decoration: underline; }
 .ccd-model-retry:focus-visible { outline: 2px solid var(--ccd-accent); outline-offset: 2px; }
 .ccd-model-error { bottom: 60px; right: 16px; }

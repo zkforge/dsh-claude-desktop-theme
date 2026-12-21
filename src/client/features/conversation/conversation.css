@@ -106,7 +106,7 @@ html[data-dsh-ccd-style="true"] [data-turn-tail] [data-clock="end"] button[aria-
   justify-content: center;
   gap: 0;
   padding: 4px;
-  border-radius: var(--ccd-radius-compact);
+  border-radius: var(--ccd-radius-row);
 }
 
 html[data-dsh-ccd-style="true"] [data-turn-tail] [data-clock="end"] button[aria-haspopup="dialog"] > svg {
@@ -136,10 +136,6 @@ html[data-dsh-ccd-style="true"] [role="dialog"]:has(> [data-turn-usage-details])
   max-height: calc(100dvh - 24px);
   overflow: auto;
   padding: 14px 16px;
-  border: .5px solid var(--ccd-view-menu-border);
-  border-radius: var(--ccd-radius-panel);
-  background: var(--ccd-card);
-  box-shadow: var(--ccd-view-menu-shadow);
   backdrop-filter: none;
   color: var(--ccd-text-secondary);
   font: 400 12px/18px var(--ccd-font-ui);
@@ -317,7 +313,7 @@ html[data-dsh-ccd-style="true"] .ST7X_W_tabs .ST7X_W_tab {
   margin: 0;
   padding: 0;
   border: 0;
-  border-radius: 0;
+  border-radius: var(--ccd-radius-row);
   background: transparent;
   color: var(--ccd-text-secondary);
   font-family: var(--ccd-font-ui);
@@ -406,7 +402,7 @@ html[data-dsh-ccd-style="true"] .ST7X_W_headerUtilities .iq4beG_split {
   width: 100%;
   height: 100%;
   border: 0;
-  border-radius: inherit;
+  border-radius: var(--ccd-radius-row);
   overflow: hidden;
 }
 
@@ -977,7 +973,7 @@ html[data-dsh-ccd-style="true"] [data-turn-tail] [data-changed-files] ul button[
   margin-inline: 3px;
   min-height: 28px;
   padding: 4px 8px;
-  border-radius: var(--ccd-radius-compact);
+  border-radius: var(--ccd-radius-row);
   gap: 8px;
   color: var(--ccd-text);
   font: 14px/20px var(--ccd-font-ui);
@@ -1027,7 +1023,7 @@ html[data-dsh-ccd-style="true"] [data-turn-tail] [data-changed-files] > button[c
   margin: 0 3px 3px;
   padding: 4px 8px;
   border: 0;
-  border-radius: var(--ccd-radius-compact);
+  border-radius: var(--ccd-radius-row);
   background: transparent;
   color: var(--ccd-text);
   font: 14px/20px var(--ccd-font-ui);
@@ -1062,7 +1058,7 @@ html[data-dsh-ccd-style="true"] [data-turn-tail] [data-changed-files] [data-ccd-
   margin: 0 3px 3px;
   padding: 4px 8px;
   border: 0;
-  border-radius: var(--ccd-radius-compact);
+  border-radius: var(--ccd-radius-row);
   background: transparent;
   color: var(--ccd-text);
   font: 14px/20px var(--ccd-font-ui);
@@ -1117,7 +1113,7 @@ html[data-dsh-ccd-style="true"] [data-turn-tail] [data-changed-files][data-ccd-c
   min-height: 28px;
   margin: 4px 3px 0;
   padding: 4px 8px;
-  border-radius: var(--ccd-radius-compact);
+  border-radius: var(--ccd-radius-row);
 }
 
 html[data-dsh-ccd-style="true"] [data-turn-tail] [data-changed-files][data-ccd-changes-single] button[class*="_header"] > [class*="_titles"] {
@@ -1144,7 +1140,7 @@ html[data-dsh-ccd-style="true"] [data-turn-tail] [data-changed-files] [data-ccd-
   transform: translateX(-50%);
   max-width: calc(100% - 16px);
   padding: 4px 8px;
-  border-radius: var(--ccd-radius-compact);
+  border-radius: var(--ccd-radius-row);
   background: var(--ccd-text-strong);
   color: var(--ccd-text-inverse);
   box-shadow: var(--ccd-dialog-shadow);

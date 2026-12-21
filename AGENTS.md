@@ -24,7 +24,7 @@
 
 ## 工作流程
 
-能复用的样式、组件和逻辑必须复用，禁止逐个功能重复实现。弹出菜单统一使用[菜单样式](src/client/theme/menus.css)和[主题变量](src/client/theme/tokens.css)，各入口只处理内容、定位和必要的交互差异。自有图标复用[线条图标库](src/client/compat/icons.ts)，同一操作在各处使用同一图形。
+所有组件应保持视觉统一，复用已有样式、组件和逻辑。行和控件的悬停、聚焦、按下、选中及展开高亮统一使用 `var(--ccd-radius-row)`，背景和覆盖层共用同一轮廓。弹出菜单和子菜单统一使用[菜单样式](src/client/theme/menus.css)的圆角、边框与阴影，尺寸和颜色取自[主题变量](src/client/theme/tokens.css)。各入口只处理内容、定位和必要的交互差异。自有图标复用[线条图标库](src/client/compat/icons.ts)，同一操作在各处使用同一图形。
 
 跨会话或包含多个依赖步骤的工作先在 `docs/exec-plans/active/` 写执行计划，并从 [索引](docs/index.md) 链接；完成后移入 `completed/`，未完成事项进入 [待处理事项](docs/exec-plans/tech-debt.md)。
 

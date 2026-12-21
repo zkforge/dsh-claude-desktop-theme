@@ -253,7 +253,7 @@ test('the right panel fills the track with one divider against chat', {
         assert.ok(tab.width > 40 && tab.width < 100, 'short titles take their natural width');
         assert.equal(tab.borderColor, ROW_LINE);
         assert.equal(tab.height, 32);
-        assert.equal(tab.radius, '10px');
+        assert.equal(tab.radius, '8px');
         assert.equal(maximize.radius, '8px');
         assert.equal(tab.shadow, 'none');
         const title = await measure(page, '[data-dockkit-tab-title] > svg');

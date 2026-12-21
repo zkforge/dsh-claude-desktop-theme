@@ -491,6 +491,7 @@ html[data-dsh-ccd-style="true"] .yhfFVG_dock > .y0jqnG_root {
    takes the bar — exactly the states in which the host unmounts its own ring. */
 html[data-dsh-ccd-style="true"] .yhfFVG_dock > .ccd-context-empty-trigger {
   box-sizing: border-box;
+  border-radius: var(--ccd-chip-radius);
   padding: 0;
   border: 0;
   background: transparent;
@@ -589,7 +590,7 @@ html[data-dsh-ccd-style="true"] [data-slot="conversation.input.activity"] button
   height: var(--ccd-send-size);
   padding: 0;
   border: 0;
-  border-radius: var(--ccd-radius-compact);
+  border-radius: var(--ccd-radius-row);
   background: transparent;
   color: var(--ccd-text-strong);
 }
@@ -656,6 +657,7 @@ html[data-dsh-ccd-style="true"] [data-voice-activity] {
 }
 
 html[data-dsh-ccd-style="true"] [data-voice-activity] > button {
+  border-radius: var(--ccd-radius-row);
   order: 1;
   display: grid;
   place-items: center;
@@ -828,11 +830,7 @@ html[data-dsh-ccd-style="true"] .OpZ85W_pill::after {
   }
 }
 
-/* The ring carries no reading: the arc is the reading. The host's own text
-   (`span` inside the trigger) goes, while the trigger keeps its box so the
-   seat's geometry is unchanged. The hover panel keeps its numbers, and the
-   accessible name keeps its wording — compat/composer-status-order.ts strips
-   only the percentage from that. */
+/* The host's accessible label and tooltip keep the numeric reading. */
 html[data-dsh-ccd-style="true"] .y0jqnG_trigger > span {
   display: none;
 }
@@ -1231,8 +1229,13 @@ html[data-dsh-ccd-style="true"] .ST7X_W_heroWorkspaceRow button[aria-haspopup="m
 
 html[data-dsh-ccd-style="true"] .ccd-context-empty-trigger:hover,
 html[data-dsh-ccd-style="true"] .ccd-context-empty-trigger[aria-expanded="true"] {
-  border-radius: var(--ccd-chip-radius);
   background: var(--ccd-hover);
+}
+
+/* Portal placement writes visibility inline. Keep the bubble measurable. */
+html[data-dsh-ccd-style="true"]:is(:not([data-ccd-context-hint-ready]), [data-ccd-context-open]) [data-ccd-context-tooltip] {
+  visibility: hidden !important;
+  pointer-events: none;
 }
 /* A persisted clear boundary hides presentation rows without moving host nodes. */
 [data-ccd-clear-hidden] { display: none !important; }
@@ -1247,7 +1250,7 @@ html[data-dsh-ccd-style="true"] .ccd-context-empty-trigger[aria-expanded="true"]
 }
 [data-ccd-clear-notice] button {
   border: 0;
-  border-radius: var(--ccd-radius-compact);
+  border-radius: var(--ccd-radius-row);
   background: transparent;
   color: var(--ccd-text-secondary);
   padding: 5px 8px;

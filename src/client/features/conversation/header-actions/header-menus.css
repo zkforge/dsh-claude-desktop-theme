@@ -34,7 +34,7 @@ html[data-dsh-ccd-style="true"] [data-ccd-session-title] .ST7X_W_crumb[role="but
   cursor: text;
   padding: 0 4px;
   margin: 0 -4px;
-  border-radius: var(--ccd-radius-compact);
+  border-radius: var(--ccd-radius-row);
 }
 
 html[data-dsh-ccd-style="true"] [data-ccd-session-title] .ST7X_W_crumb[role="button"]:hover {
@@ -156,7 +156,7 @@ html[data-dsh-ccd-style="true"] [data-ccd-header-dialog] button {
   margin-right: 6px;
   padding: 4px 12px;
   border: 1px solid var(--ccd-border);
-  border-radius: var(--ccd-radius-compact);
+  border-radius: var(--ccd-radius-row);
   background: var(--ccd-track);
   color: inherit;
   font: inherit;

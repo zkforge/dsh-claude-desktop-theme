@@ -239,7 +239,7 @@
   width: 20px;
   padding: 0;
   border: 0;
-  border-radius: var(--ccd-radius-compact);
+  border-radius: var(--ccd-radius-row);
   background: transparent;
   cursor: pointer;
 }

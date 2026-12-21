@@ -39,7 +39,7 @@
 
 Agent 预设的标题和说明保留宿主原文，插件只附加样式标记和数字快捷键；语言切换先撤回旧语言适配再重新匹配。数字快捷键只在菜单打开且不处于输入、组合输入或重复按键时生效。
 
-[context-panel.ts](../src/client/compat/context-panel.ts) 在捕获阶段拦截圆环点击，自持面板开合；不能让宿主 outside-pointer 逻辑同时控制插件面板，否则面板内点击会被当成外部点击。会话切换、锚点消失和页面切换关闭面板；每次打开重新收起明细。
+[上下文入口](../src/client/compat/composer-status-order.ts) 的圆环显示宿主用量读数，按下时取消悬停提示。[面板驱动](../src/client/compat/context-panel.ts) 在捕获阶段处理点击，独立控制开合，避免宿主将面板内的点击判为外部点击。打开时展示分类明细，自动压缩阈值取自生效的宿主策略，箭头控制说明文字的显示。会话切换、锚点消失和页面切换关闭面板。
 
 [view-options.ts](../src/client/compat/view-options.ts) 读取并点击隐藏的宿主菜单，因为公开 UiWorkspace 服务不发布那三项视图设置。读取失败时交回原生菜单；完成后等待 React 提交关闭再清理隐藏标记，避免旧 DOM 导致重复切换。`showEmptyGroups` 与 `groupByStatus` 则是插件配置。
 

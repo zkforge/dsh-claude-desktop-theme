@@ -66,7 +66,7 @@ html[data-dsh-ccd-style="true"] [data-ccd-stats-card] .ccd-stats-seg-btn {
   height: 20px;
   padding: 0 6px;
   border: 0;
-  border-radius: var(--ccd-radius-badge);
+  border-radius: var(--ccd-radius-row);
   background: none;
   color: var(--ccd-stats-label);
   font-family: inherit;

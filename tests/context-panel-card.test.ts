@@ -3,24 +3,6 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-/*
- * The context panel's contract.
- *
- * The panel replaces DSH's 264px three-row popup with the supplied reference's
- * two states: **collapsed** — a header line over a 4px segmented bar — and
- * **expanded**, which adds the category rows and one drill-down group per
- * category that has rows. There is deliberately no button at the bottom; the
- * header line is the whole affordance, which is what the reference carries once
- * its own `See detailed breakdown` control is taken away.
- *
- * The geometry is the reference's, measured at @2x and recorded in
- * DESIGN.md §6.8, and it lives in two places: the
- * numbers in `theme/tokens.css` (the only file allowed to carry a literal
- * colour) and the rules in `features/context-panel/context-panel.css`. The
- * words and the two states come from `ContextPanel.tsx`. All three are pinned
- * here, because together they are what "the context breakdown panel" means.
- */
-
 const read = (path: string): string =>
   readFileSync(fileURLToPath(new URL(path, import.meta.url)), 'utf8');
 
@@ -39,130 +21,52 @@ function token(name: string, dark = false): string {
   return (match[1] ?? '').trim();
 }
 
-test('the panel is the reference’s card, at the reference’s measurements', () => {
-  /* 360px is the reference's own rounded width: its crop cut the right edge off
-     at 349 CSS px, and the bar and the percentage column both end exactly where
-     360 − 2 (outline) − 24 (padding) puts them. */
-  assert.equal(token('ccd-context-panel-width'), '360px');
-  assert.equal(token('ccd-context-panel-radius'), 'var(--ccd-radius-panel)');
-  assert.equal(token('ccd-context-panel-padding-block'), '8px');
-  assert.equal(token('ccd-context-panel-padding-inline'), '12px');
-  /* 8 device px of bar at @2x, 38 device px between value rows, 34 between
-     detail rows, 20 device px swatches. */
+test('the context breakdown uses the shared menu frame and row geometry', () => {
+  assert.equal(token('ccd-context-panel-width'), '362px');
   assert.equal(token('ccd-context-bar-height'), '4px');
-  assert.equal(token('ccd-context-bar-gap'), '1px');
-  assert.equal(token('ccd-context-bar-reserve-gap'), '4px');
-  assert.equal(token('ccd-context-row-height'), '19px');
-  assert.equal(token('ccd-context-detail-height'), '17px');
+  assert.equal(token('ccd-context-row-height'), '24px');
   assert.equal(token('ccd-context-swatch-size'), '10px');
-  /* The percentage column's right edge is the content edge; the token column's
-     own right edge then lands 40 + 8 = 48px in, which is the reference's own
-     618-of-715 device-pixel line. */
-  assert.equal(token('ccd-context-percent-width'), '40px');
+  assert.equal(token('ccd-context-percent-width'), '48px');
   assert.equal(token('ccd-context-column-gap'), '8px');
-
-  assert.match(sheet, /\.ccd-context-panel:popover-open\s*\{[^}]*display: block/u);
-  assert.match(sheet, /border-radius: var\(--ccd-context-panel-radius\)/u);
-  assert.match(sheet, /border: 1px solid var\(--ccd-view-menu-border\)/u);
-  /* The reserved grey steps 4px away from the used group where every used
-     segment is 1px apart. */
-  assert.match(sheet, /\.ccd-context-seg-autocompact\s*\{[^}]*margin-left: calc\(var\(--ccd-context-bar-reserve-gap\) - var\(--ccd-context-bar-gap\)\)/u);
+  assert.match(card, /data-ccd-context-panel="" data-menu-material=""/u);
+  assert.match(sheet, /\.ccd-context-scroll\s*\{[^}]*overflow-y: auto/u);
+  assert.match(sheet, /\.ccd-context-panel button\s*\{[^}]*border-radius: var\(--ccd-radius-row\)/u);
 });
 
-test('the bar weighs segments by tokens rather than by a percentage column', () => {
-  /* The rows deliberately do not sum to the window — the sampled reading and
-     the heuristic tree are two different measures — so the free weight is
-     measured against the window instead of summed from the rows. */
-  assert.match(shared, /export function barSegments\(/u);
+test('bar and legend use the same categories in descending share order', () => {
   assert.match(shared, /Math\.max\(0, breakdown\.window - placed\)/u);
   assert.match(card, /barSegments\(breakdown, barWidth\)/u);
-  assert.match(card, /style=\{\{ flexGrow: entry\.tokens \}\}/u);
-  /* The bar's own background is the free-space track, so the track element is
-     there for the weights, not for a fill of its own. */
+  assert.match(card, /contextByShare\(segments\.drawn\)/u);
+  assert.match(card, /contextByShare\(breakdown\.slices\)/u);
+  assert.match(card, /flexGrow: entry\.tokens/u);
+  assert.match(card, /flexGrow: segments\.free/u);
   assert.match(sheet, /\.ccd-context-bar\s*\{[^}]*background: var\(--ccd-context-free\)/u);
-  assert.match(sheet, /\.ccd-context-track\s*\{[^}]*border-radius: 0/u);
 });
 
-test('every category has its own colour in both palettes', () => {
-  /* The slice key the panel draws, and the token its colour lives in. The
-     reserved grey is the one pair that differs: the row is `autocompact` and
-     the token is `buffer`. */
-  const categories: readonly (readonly [string, string])[] = [
-    ['mcp', 'mcp'], ['tools', 'tools'], ['system', 'system'], ['skills', 'skills'],
-    ['memory', 'memory'], ['messages', 'messages'], ['autocompact', 'buffer'], ['free', 'free'],
-  ];
-  for (const [key, name] of categories) {
-    const light = token(`ccd-context-${name}`);
-    const dark = token(`ccd-context-${name}`, true);
-    assert.match(light, /^#[0-9a-f]{6}$/u, `${name} light`);
-    assert.match(dark, /^#[0-9a-f]{6}$/u, `${name} dark`);
-    assert.notEqual(light, dark, `${name} must be retinted for the dark canvas`);
-    /* The bar segment and the row swatch are one category, so both rules
-       exist — except for free space, which is the bar's own background rather
-       than a segment and so has the swatch rule alone. */
-    assert.ok(sheet.includes(`.ccd-context-swatch-${key} { background: var(--ccd-context-${name}); }`), `swatch ${key}`);
-    if (key === 'free') {
-      assert.ok(!sheet.includes('.ccd-context-seg-free'), 'the free space is the track, not a segment');
-      continue;
+test('each category shares its colour between its segment and swatch across themes', () => {
+  const colours = {
+    messages: '#287ee5', mcp: '#f5732b', tools: '#00b894', system: '#f4a900',
+    skills: '#888888', memory: 'var(--ccd-context-skills)', buffer: '#c2c2c2', free: '#eeeeee',
+  };
+  for (const [name, light] of Object.entries(colours)) {
+    const key = name === 'buffer' ? 'autocompact' : name;
+    assert.equal(token('ccd-context-' + name), light);
+    const dark = token('ccd-context-' + name, true);
+    if (name === 'memory') assert.equal(dark, 'var(--ccd-context-skills)');
+    else {
+      assert.match(dark, /^#[0-9a-f]{6}$/u);
+      assert.notEqual(light, dark);
     }
-    assert.ok(sheet.includes(`.ccd-context-seg-${key} { background: var(--ccd-context-${name}); }`), `segment ${key}`);
+    assert.ok(sheet.includes('[data-ccd-context-seg="' + key + '"] { background: var(--ccd-context-' + name + '); }'));
   }
-  /* The five sampled hues, to the reference's own pixels. */
-  assert.equal(token('ccd-context-mcp'), '#2a78d8');
-  assert.equal(token('ccd-context-tools'), '#e96a33');
-  assert.equal(token('ccd-context-system'), '#1ead7c');
-  assert.equal(token('ccd-context-skills'), '#eda105');
-  assert.equal(token('ccd-context-memory'), '#ea7ca4');
-  assert.equal(token('ccd-context-buffer'), '#c2c0b8');
-  /* Free space and the bar's track are the same surface in the reference. */
-  assert.equal(token('ccd-context-free'), '#eeeeee');
 });
 
-test('the header line is the whole affordance, and there is no button under it', () => {
-  assert.match(card, /data-ccd-context-head=""/u);
-  assert.match(card, /aria-expanded=\{breakdown === null \? undefined : expanded\}/u);
-  assert.match(card, /onClick=\{\(\) => \{ port\.toggleExpanded\(\); \}\}/u);
-  assert.match(card, /data-ccd-context-chevron=\{open \? 'open' : 'closed'\}/u);
-  assert.match(sheet, /\.ccd-context-chevron\[data-ccd-context-chevron='open'\]\s*\{[^}]*transform: rotate\(90deg\)/u);
-  /* The reference's own bottom control is deliberately absent. The card has
-     exactly two controls — the header line and a group head per drill-down —
-     and the decision itself is recorded in DESIGN.md §6.8, which is where a
-     reader who wonders why the reference has a button and this panel does not
-     will look. */
-  const markup = card.replace(/\/\*[\s\S]*?\*\//gu, '');
-  assert.equal([...markup.matchAll(/<button/gu)].length, 2, 'the header line and the group heads');
-  assert.doesNotMatch(markup, /See detailed breakdown/u);
-  assert.doesNotMatch(markup, /ccd-context-action/u);
-  assert.doesNotMatch(sheet, /ccd-context-action/u);
-});
-
-test('the panel opens collapsed and the expansion never outlives it', () => {
-  /* `expanded` is the driver's, not the card's: a reopened panel has to start
-     collapsed again, and a card that kept its own copy could not promise that. */
-  assert.doesNotMatch(card, /useState\([^)]*expand/u);
-  assert.match(card, /const \{ open, anchor, breakdown, expanded \} = state;/u);
-  assert.match(card, /\{expanded && breakdown !== null && \(/u);
-  assert.match(card, /if \(!open\) return null;/u);
-});
-
-test('the rows are the reference’s, in the reference’s order', () => {
-  /* The bar's order and the rows' order are one order: blue, orange, green,
-     amber, pink, the conversation, the reserved grey, then the empty track. */
-  const order = [...shared.matchAll(/slice\('(\w+)',/gu)].map(([, key]) => key);
-  assert.deepEqual(order, ['mcp', 'tools', 'system', 'skills', 'memory', 'messages', 'autocompact', 'free']);
-  for (const key of order) assert.ok(card.includes(`${key}:`), `the card names the ${key} row`);
-});
-
-test('a drill-down group is drawn only for a category that has rows', () => {
-  assert.match(card, /const GROUP_SOURCES = \[/u);
+test('only populated groups appear and long lists scroll inside the panel', () => {
   for (const key of ['mcp', 'tools', 'skills', 'memory']) {
-    assert.ok(card.includes(`{ key: '${key}',`), `group ${key}`);
+    assert.ok(card.includes("{ key: '" + key + "',"));
   }
-  assert.match(card, /if \(rows\.length === 0\) continue;/u);
-  /* A session with a hundred tools keeps the reference's own visible run and
-     scrolls inside the group rather than growing the card. */
-  assert.match(sheet, /\.ccd-context-detail\s*\{[^}]*max-height: var\(--ccd-context-detail-max\)/u);
-  assert.match(sheet, /\.ccd-context-detail\s*\{[^}]*overflow-y: auto/u);
+  assert.match(card, /if \(!entries\.length\) return null;/u);
+  assert.match(sheet, /\.ccd-context-scroll\s*\{[^}]*max-height: var\(--ccd-context-height, 640px\)/u);
 });
 
 test('the card is a dialog with the reference’s two dismissal rules', () => {
@@ -178,9 +82,8 @@ test('the card is a dialog with the reference’s two dismissal rules', () => {
 });
 
 test('both languages carry the whole table', () => {
-  const keys = [...card.matchAll(/^\s{4}(\w+): '([^']*)',$/gmu)].map(([, key]) => key);
-  for (const key of ['title', 'waiting', 'expand', 'collapse']) {
-    assert.ok(keys.includes(key), `copy.${key}`);
+  for (const key of ['title', 'used', 'threshold', 'hint']) {
+    assert.equal(card.split(key + ': ').length - 1, 2, key);
   }
   const zh = card.slice(card.indexOf('zh: {'), card.indexOf('en: {'));
   const en = card.slice(card.indexOf('en: {'));
@@ -188,7 +91,7 @@ test('both languages carry the whole table', () => {
     assert.ok(zh.includes(`${row}: '`), `zh row ${row}`);
     assert.ok(en.includes(`${row}: '`), `en row ${row}`);
   }
-  assert.match(card, /language\.startsWith\('zh'\) \? COPY\.zh : COPY\.en/u);
+  assert.match(card, /zh \? COPY\.zh : COPY\.en/u);
 });
 
 test('the switch mounts the panel beside the other overlay surfaces', () => {

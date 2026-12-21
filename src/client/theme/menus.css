@@ -1,7 +1,12 @@
-/* Shared by host MenuSurface, standalone action menus and the two custom pickers.
-   In a searchable MenuSurface, role=menu belongs to the inner results list.
-   Position, scrolling and open/closed display belong to the owning component. */
-html[data-dsh-ccd-style="true"] :is([data-menu-material], [role="menu"]:where(:not([data-menu-material] > *)), .ccd-model-panel, .ccd-settings-menu) {
+/* A direct child menu is the inner results list unless it opens its own popover.
+   Anchored panels share the frame, each component owns position and content. */
+html[data-dsh-ccd-style="true"] :is(
+  [data-menu-material], [role="menu"]:where([popover], :not([data-menu-material] > *)),
+  .ccd-model-panel, .ccd-model-error, :where(.ccd-effort) > .panel,
+  .ccd-settings-menu, .ccd-settings-colour-menu, [data-ccd-schedule-part="filters"],
+  [data-ccd-balance-hint], [data-ccd-pane-menu],
+  [role="dialog"]:where(:has(> [data-turn-usage-details]))
+) {
   --dsw-menu-surface-fill: var(--ccd-card);
   --dsw-menu-backdrop-filter: none;
   --dsh-menu-row-height: var(--ccd-menu-row-height);
@@ -12,7 +17,7 @@ html[data-dsh-ccd-style="true"] :is([data-menu-material], [role="menu"]:where(:n
   box-shadow: var(--ccd-view-menu-shadow);
 }
 
-html[data-dsh-ccd-style="true"] :is([data-menu-material]:where(:not([role="dialog"])), [role="menu"]:where(:not([data-menu-material] > *)), .ccd-model-panel, .ccd-settings-menu) {
+html[data-dsh-ccd-style="true"] :is([data-menu-material]:where(:not([role="dialog"])), [role="menu"]:where([popover], :not([data-menu-material] > *)), .ccd-model-panel, .ccd-settings-menu) {
   padding: var(--ccd-menu-padding);
   color: var(--ccd-text);
   font: 400 14px/20px var(--ccd-font-ui);

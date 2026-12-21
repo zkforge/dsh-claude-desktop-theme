@@ -204,7 +204,7 @@ test('a Session row ends at one ⋮, and the seat it replaces takes no box', {
       const more = view.more;
       assert.equal(more.width, 22);
       assert.equal(more.height, 22);
-      assert.equal(more.radius, '6px');
+      assert.equal(more.radius, '8px');
       assert.ok(Math.abs(more.right - (view.row.right - 3)) < 0.5,
         `the ⋮ ends on the row's padding edge (${more.right} vs ${view.row.right})`);
       assert.ok(Math.abs((more.y + more.height / 2) - (view.row.y + view.row.height / 2)) < 0.5,

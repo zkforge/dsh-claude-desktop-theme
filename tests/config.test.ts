@@ -26,6 +26,13 @@ test('font names keep one family and drop anything that could be a stack or a re
   assert.equal(normalizeFontName('x'.repeat(64)), 'x'.repeat(64));
 });
 
+test('the retired context meter setting is ignored without changing neighbouring preferences', () => {
+  const { view } = adoptConfig({ view: { contextBar: true, splitModelControls: true, showApiBalance: false } });
+  assert.equal('contextBar' in view, false);
+  assert.equal(view.splitModelControls, true);
+  assert.equal(view.showApiBalance, false);
+});
+
 test('adopted configuration falls back to the defaults instead of failing activation', () => {
   const config = adoptConfig({
     enabled: 'yes',

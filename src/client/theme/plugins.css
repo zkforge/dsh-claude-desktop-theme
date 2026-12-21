@@ -37,7 +37,7 @@ html[data-dsh-ccd-style="true"] :is(
   padding-top: 0;
   margin: 0;
 }
-/* Back and More are one ghost button; Add stays the page's only filled action. */
+/* Back and More share the same ghost button. */
 html[data-dsh-ccd-style="true"] :is(
   [data-ccd-plugin-part="manager-crumb"],
   [data-ccd-plugin-part="market-crumb"],
@@ -222,6 +222,11 @@ html[data-dsh-ccd-style="true"] :is([data-ccd-plugin-part="manager-addPrimary"],
   color: var(--ccd-text-inverse);
   font-size: var(--ccd-management-control-font-size);
 }
+/* The host gives Refresh an inset outline under the toolbar's solid fill. */
+html[data-dsh-ccd-style="true"] [data-ccd-plugin-part="manager-addButton"] {
+  border: 0;
+  box-shadow: none;
+}
 html[data-dsh-ccd-style="true"] [data-ccd-plugin-part="manager-addPrimary"] {
   border-radius: var(--ccd-management-control-radius) 0 0 var(--ccd-management-control-radius);
 }
@@ -312,8 +317,8 @@ html[data-dsh-ccd-style="true"] [data-ccd-plugin-tool="sort"]::after {
 }
 html[data-dsh-ccd-style="true"] [data-ccd-plugin-part="manager-installedPanel"] { gap: 30px; }
 html[data-dsh-ccd-style="true"] [data-ccd-plugin-part="manager-group"] { gap: 0; }
-html[data-dsh-ccd-style="true"] [data-ccd-plugin-part="manager-groupHead"] { margin-bottom: 12px; }
 html[data-dsh-ccd-style="true"] [data-ccd-plugin-part="manager-groupTitle"] {
+  grid-column: 1 / 4;
   font-size: 15px;
   font-weight: 600;
   line-height: 22px;
@@ -345,27 +350,39 @@ html[data-dsh-ccd-style="true"] :is([data-ccd-plugin-part="manager-card"], [data
 html[data-dsh-ccd-style="true"] :is([data-ccd-plugin-part="manager-cards"], [data-ccd-plugin-part="market-cards"]):has(> :first-child:hover) { border-top-color: transparent; }
 html[data-dsh-ccd-style="true"] :is([data-ccd-plugin-part="manager-card"], [data-ccd-plugin-part="market-card"]):has(+ :hover) { border-bottom-color: transparent; }
 html[data-dsh-ccd-style="true"] :is([data-ccd-plugin-part="manager-cardTitle"], [data-ccd-plugin-part="market-cardOpen"])::after { border-radius: var(--ccd-radius-row); }
-html[data-dsh-ccd-style="true"] [data-ccd-plugin-part="manager-cardHead"],
-html[data-dsh-ccd-style="true"] [data-ccd-plugin-part="market-card"] {
+/* Group actions, column labels and switches share the same end track. */
+html[data-dsh-ccd-style="true"] :is(
+  [data-ccd-plugin-part="manager-groupHead"],
+  .ccd-plugin-list-heading,
+  [data-ccd-plugin-part="manager-cardHead"],
+  [data-ccd-plugin-part="market-card"]
+) {
   display: grid;
-  grid-template-columns: 24px minmax(0, calc(38% - 36px)) minmax(0, 1fr) 100px;
+  grid-template-columns: 24px minmax(0, calc(38% - 36px)) minmax(0, 1fr) var(--ccd-plugin-action-width, 100px);
   align-items: center;
   gap: 12px;
   box-sizing: border-box;
+  padding-inline: 12px;
+}
+html[data-dsh-ccd-style="true"] [data-ccd-plugin-part="manager-groupHead"] {
+  margin-bottom: 12px;
+  padding-inline-start: 0;
+}
+html[data-dsh-ccd-style="true"] [data-ccd-plugin-part="manager-groupMore"] {
+  margin-inline-end: 0;
+  justify-self: center;
+}
+html[data-dsh-ccd-style="true"] :is([data-ccd-plugin-part="manager-cardHead"], [data-ccd-plugin-part="market-card"]) {
   min-height: 44px;
-  padding: 8px 12px;
+  padding-block: 8px;
 }
 html[data-dsh-ccd-style="true"] .ccd-plugin-list-heading {
-  display: grid;
-  grid-template-columns: 38% minmax(0, 1fr) 100px;
-  column-gap: 12px;
-  box-sizing: border-box;
   min-height: 36px;
-  padding: 8px 12px;
-  align-items: center;
+  padding-block: 8px;
   color: var(--ccd-text-secondary);
   font: 500 13px/20px var(--ccd-font-ui);
 }
+html[data-dsh-ccd-style="true"] .ccd-plugin-list-heading > :first-child { grid-column: 1 / 3; }
 html[data-dsh-ccd-style="true"] :is([data-ccd-plugin-part="manager-cardIcon"], [data-ccd-plugin-part="market-icon"]) {
   display: inline-flex;
   align-items: center;
@@ -382,18 +399,8 @@ html[data-dsh-ccd-style="true"] :is([data-ccd-plugin-part="manager-cardIcon"], [
   box-shadow: var(--ccd-shadow-segment);
 }
 html[data-dsh-ccd-style="true"] :is([data-ccd-plugin-part="manager-cardIcon"], [data-ccd-plugin-part="market-icon"]) :is(svg, img) { width: 16px; height: 16px; object-fit: contain; }
-html[data-dsh-ccd-style="true"] [data-plugin-group="basic"] [data-ccd-plugin-part="manager-cardHead"] { grid-template-columns: 24px minmax(0, calc(38% - 36px)) minmax(0, 1fr); }
-html[data-dsh-ccd-style="true"] .ccd-plugin-list-heading-basic { grid-template-columns: 38% minmax(0, 1fr); }
 html[data-dsh-ccd-style="true"] .ccd-plugin-list-heading-basic > :last-child { display: none; }
 html[data-dsh-ccd-style="true"] .ccd-plugin-version { flex: none; color: var(--ccd-text-muted); font: 400 12px/20px var(--ccd-font-ui); }
-/* Keep the native More action beside its section title and preserve navigation. */
-html[data-dsh-ccd-style="true"] [data-ccd-plugin-part="manager-groupHead"] {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-html[data-dsh-ccd-style="true"] [data-ccd-plugin-part="manager-groupMore"] { margin-right: -8px; }
 html[data-dsh-ccd-style="true"] :is([data-ccd-plugin-part="manager-cardMain"], [data-ccd-plugin-part="market-main"]) { display: contents; }
 html[data-dsh-ccd-style="true"] :is([data-ccd-plugin-part="manager-cardMain"] > [data-ccd-plugin-part="manager-titleRow"], [data-ccd-plugin-part="market-main"] > [data-ccd-plugin-part="market-titleRow"], [data-ccd-plugin-part="manager-cardMain"] > [data-ccd-plugin-part="manager-cardTitle"]) {
   grid-column: 2;
@@ -474,8 +481,7 @@ html[data-dsh-ccd-style="true"] :is([data-ccd-plugin-part="manager-detailTitle"]
 /* Details and empty/error states span the same grid as populated catalogs. */
 html[data-dsh-ccd-style="true"] [data-plugin-tab="discover"] > :not([data-ccd-plugin-part="market-toolbar"]) { grid-column: 1 / -1; }
 @container ccd-plugins (max-width: 760px) {
-  html[data-dsh-ccd-style="true"] :is([data-ccd-plugin-part="manager-cardHead"], [data-ccd-plugin-part="market-card"]) { grid-template-columns: 24px minmax(0, calc(38% - 36px)) minmax(0, 1fr) 60px; }
-  html[data-dsh-ccd-style="true"] .ccd-plugin-list-heading:not(.ccd-plugin-list-heading-basic) { grid-template-columns: 38% minmax(0, 1fr) 60px; }
+  html[data-dsh-ccd-style="true"] [data-ccd-plugin-page] > * { --ccd-plugin-action-width: 60px; }
   html[data-dsh-ccd-style="true"] [data-ccd-plugin-part="market-toolbar"] { grid-column: 1 / -1; grid-row: 3; }
 }
 

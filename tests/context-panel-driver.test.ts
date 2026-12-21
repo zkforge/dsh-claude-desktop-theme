@@ -316,24 +316,23 @@ test('the reading is the host’s own, with this plugin’s rows beside it', () 
   } finally { driver.dispose(); }
 });
 
-test('the panel is collapsed until it is asked to expand, and folds back when it closes', () => {
+test('the ring opens the breakdown on every visit and closing clears expansion', () => {
   const { trigger, document } = page();
   const { port: projections } = projectionsFor();
   const driver = mount(document, projections);
   try {
     trigger.click();
-    assert.equal(driver.port.getSnapshot().expanded, false, 'the reference opens collapsed');
-    driver.port.toggleExpanded();
     assert.equal(driver.port.getSnapshot().expanded, true);
     driver.port.toggleExpanded();
     assert.equal(driver.port.getSnapshot().expanded, false);
     driver.port.toggleExpanded();
+    assert.equal(driver.port.getSnapshot().expanded, true);
     driver.port.close();
     assert.equal(driver.port.getSnapshot().open, false);
     assert.equal(driver.port.getSnapshot().expanded, false, 'expansion lives only while the panel is open');
     assert.equal(document.documentElement.hasAttribute(OPEN_MARKER), false);
     trigger.click();
-    assert.equal(driver.port.getSnapshot().expanded, false, 'a reopened panel starts collapsed again');
+    assert.equal(driver.port.getSnapshot().expanded, true, 'reopening shows the breakdown');
   } finally { driver.dispose(); }
 });
 

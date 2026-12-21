@@ -8,6 +8,18 @@ html[data-dsh-ccd-style="true"] body {
   -webkit-user-select: none;
 }
 
+/* Native controls use several size tokens, including on their focus overlays.
+   Scope the shared corners to controls so badges and artwork keep their shape. */
+html[data-dsh-ccd-style="true"] :where(
+  button, summary, [role="button"], [role="tab"], [role="option"], [role^="menuitem"],
+  [role="treeitem"], [data-disclosure-header], [data-session-panel], [data-row-part="body"]
+):not(:where([role="switch"], [role="checkbox"], [role="radio"])) {
+  --dsw-radius-xs: var(--ccd-radius-row);
+  --dsw-radius-sm: var(--ccd-radius-row);
+  --dsw-radius-md: var(--ccd-radius-row);
+  --dsw-radius-lg: var(--ccd-radius-row);
+}
+
 /* Window chrome and transcript labels should not turn a three-finger window
    move into a page text selection. Chromium propagates the body's suppression
    into descendants, so restore selection on message content as well as fields.

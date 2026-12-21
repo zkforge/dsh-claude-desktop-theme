@@ -80,21 +80,9 @@ html[data-dsh-ccd-style="true"] {
   --ccd-composer-row-inset: 4px;
   --ccd-composer-bottom-gap: 5px;
   --ccd-control-row-height: 28px;
-  /* Status-bar chip. The tool row's controls are all this one box: the row's
-     28px is the layout line, and every control inside it is a chip of this
-     height rather than a box stretched to the line. The reference draws the
-     model chip's fill as one label line — 40 device px at @2x, so the row's
-     12px label sits 5.5px from the chip's top and bottom where the row itself
-     would leave it 10px — and the same box now carries the command plus, the
-     permission control, the voice control, the statistics readouts and the
-     context ring, so a pointer crossing the row finds one fill height instead
-     of three. The row keeps `--ccd-control-row-height`: the dock, the ring's
-     seat and the trailing cluster are all measured from it. The corner follows
-     the height — 12 device px at @2x, the same curve the transcript's table and
-     code cards carry, rather than the row's 8px radius, which is nearly half of
-     a 20px chip and would round every fill towards a pill. */
+  /* The status row reserves layout height separately from each highlight. */
   --ccd-chip-height: 20px;
-  --ccd-chip-radius: var(--ccd-radius-compact);
+  --ccd-chip-radius: var(--ccd-radius-row);
   /* The chip family's inline padding: the model/effort chips, the permission
      control and the two square glyph buttons (plus, voice), whose boxes are
      their 14px artwork plus one of these on each side. Six to seven px is the
@@ -122,40 +110,12 @@ html[data-dsh-ccd-style="true"] {
   --ccd-context-ring-size: 14px;
   --ccd-context-ring-trigger: 26px;
   --ccd-context-ring-seat: calc(var(--ccd-context-ring-trigger) + var(--ccd-cluster-gap));
-  /* Context breakdown panel. Measured off the supplied reference at @2x
-     (698×178 for the collapsed state, 828×1006 for the expanded one): a 361px
-     card with a 1px outline and a 12px corner, 12px inline and 8px top padding,
-     a 13px/20px header, a 4px bar 5px under it, 19px value rows, 17px detail
-     rows, and 10px swatches. The width is the one number the crop cut off, so
-     it is the reference's own rounded value: the bar and the percentage column
-     both end exactly at 360 − 2 − 24 = 334px, which is what the crop shows. */
-  --ccd-context-panel-width: 360px;
-  --ccd-context-panel-radius: var(--ccd-radius-panel);
-  --ccd-context-panel-padding-block: 8px;
-  --ccd-context-panel-padding-inline: 12px;
-  --ccd-context-panel-gap: 8px;
-  --ccd-context-row-height: 19px;
-  --ccd-context-detail-height: 17px;
+  /* Context panel uses the shared menu surface with a 328px content area. */
+  --ccd-context-panel-width: 362px;
+  --ccd-context-row-height: 24px;
   --ccd-context-swatch-size: 10px;
-  --ccd-context-swatch-radius: 3px;
   --ccd-context-bar-height: 4px;
-  --ccd-context-bar-radius: 2px;
-  --ccd-context-bar-gap: 1px;
-  /* 5px under the header line, and nothing below: the card's own bottom padding
-     is what follows the bar in the collapsed state, and the rows state their
-     own 4px above themselves in the expanded one. */
-  --ccd-context-bar-margin-block: 5px 0;
-  /* The buffer segment's own step away from the used group: the reference
-     leaves 4px there where every used segment is 1px apart, because the grey
-     block is a reservation rather than another category. */
-  --ccd-context-bar-reserve-gap: 4px;
-  /* Ten detail rows before a group scrolls — the reference's own visible run,
-     and what keeps a session with 85 tools from drawing a 1500px panel. */
-  --ccd-context-detail-max: 170px;
-  /* The two value columns: the token column's right edge sits 48px in from the
-     content edge (measured 618 of 715 device px), which is a 40px percentage
-     column plus this gap. */
-  --ccd-context-percent-width: 40px;
+  --ccd-context-percent-width: 48px;
   --ccd-context-column-gap: 8px;
   /* The status bar's own glyph size: the command plus, the statistics readouts
      and the ring all draw 14px artwork in the 28px control row. The
@@ -224,7 +184,6 @@ html[data-dsh-ccd-style="true"] {
      warmer surfaces used by Composer and the host's other menus. */
   --ccd-view-menu-text: #0b0b0b;
   --ccd-view-menu-muted: #9b9994;
-  --ccd-view-menu-border: #d7d7d6;
   --ccd-view-menu-accent: #2a78d6;
   --ccd-view-menu-shadow: 0 1px 3px rgba(0, 0, 0, .08), 0 8px 20px rgba(0, 0, 0, .12), 0 16px 32px rgba(0, 0, 0, .06);
   --ccd-font-menu-check: #165dc1;
@@ -346,24 +305,13 @@ html[data-dsh-ccd-style="true"] {
      theme/tokens.ts already overrides. */
   --ccd-context-ring-fill: var(--ccd-accent, #4b76ce);
 
-  /* Context breakdown categories, sampled from the supplied reference's bar and
-     swatches. Seven steps, in the order the panel and the bar draw them: the
-     reference's own hues, which are deliberately outside this palette's blue
-     ramp — a breakdown that reused one hue family would make five categories
-     read as one. `--ccd-context-free` is both the free-space swatch and the
-     bar's track, exactly as the reference draws them. */
-  --ccd-context-mcp: #2a78d8;
-  --ccd-context-tools: #e96a33;
-  --ccd-context-system: #1ead7c;
-  --ccd-context-skills: #eda105;
-  --ccd-context-memory: #ea7ca4;
-  /* The conversation's own row. The reference's crop happens to hold no
-     messages at all — 89k of its 9% reading is prompt, tools and skills — so
-     this one is chosen rather than sampled: the same lightness and chroma as
-     its neighbours, one hue family over, so it cannot be mistaken for the
-     accent blue of MCP tools. */
-  --ccd-context-messages: #8b6fd4;
-  --ccd-context-buffer: #c2c0b8;
+  --ccd-context-messages: #287ee5;
+  --ccd-context-mcp: #f5732b;
+  --ccd-context-tools: #00b894;
+  --ccd-context-system: #f4a900;
+  --ccd-context-skills: #888888;
+  --ccd-context-memory: var(--ccd-context-skills);
+  --ccd-context-buffer: #c2c2c2;
   --ccd-context-free: #eeeeee;
   --ccd-info-slice-tools: #608fe2;
   --ccd-info-slice-messages: #ca6937;
@@ -429,7 +377,7 @@ html[data-dsh-ccd-style="true"] {
   /* Hand-drawn 16px marks matching the CCD interaction recording: return
      arrow and a small square in a ring. The host keeps its buttons, handlers
      and SVG state markers; these masks replace only their visible artwork. */
-  --ccd-send-radius: var(--ccd-radius-compact);
+  --ccd-send-radius: var(--ccd-radius-row);
   --ccd-icon-send: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M12 4.5V8A2 2 0 0 1 10 10H3.5M6.5 7L3.5 10L6.5 13' stroke='black' stroke-width='1.25' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   --ccd-icon-voice-confirm: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M3 8L6.5 11.5L13 5' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   --ccd-icon-stop: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='5.5' fill='none' stroke='black' stroke-width='1.25'/%3E%3Crect x='6' y='6' width='4' height='4' rx='.6' fill='black'/%3E%3C/svg%3E");
@@ -622,7 +570,6 @@ html[data-dsh-ccd-style="true"] body[data-ds-dark-theme] {
   --ccd-hover: #303030;
   --ccd-view-menu-text: var(--ccd-text);
   --ccd-view-menu-muted: var(--ccd-text-muted);
-  --ccd-view-menu-border: var(--ccd-border);
   --ccd-view-menu-accent: var(--ccd-accent);
   --ccd-view-menu-shadow: 0 1px 3px rgba(0, 0, 0, .4), 0 8px 20px rgba(0, 0, 0, .3), 0 16px 32px rgba(0, 0, 0, .2);
   --ccd-font-menu-check: var(--dsw-static-blue-450);
@@ -722,21 +669,13 @@ html[data-dsh-ccd-style="true"] body[data-ds-dark-theme] {
      block. */
   --ccd-context-ring-fill: var(--ccd-accent, #789be3);
 
-  /* Context breakdown categories, dark side. The reference ships one light
-     crop, so these are derived the way the rest of this palette is: the same
-     hue, raised in lightness by the step the statistics ramp and the accent
-     take on this canvas, so five categories stay five colours instead of
-     sinking into the card. The two greys are the exception — they are surfaces
-     rather than inks, so the buffer steps down to a mid warm grey and the free
-     track steps up off the card, which is what keeps the reserved block and the
-     empty room apart at a glance. */
-  --ccd-context-mcp: #5b9ae8;
-  --ccd-context-tools: #f0885a;
-  --ccd-context-system: #43c79b;
-  --ccd-context-skills: #f0b93c;
-  --ccd-context-memory: #ef93b5;
-  --ccd-context-messages: #a58fe6;
-  --ccd-context-buffer: #5f5b53;
+  --ccd-context-messages: #5b9ae8;
+  --ccd-context-mcp: #f0885a;
+  --ccd-context-tools: #43c79b;
+  --ccd-context-system: #f0b93c;
+  --ccd-context-skills: #959595;
+  --ccd-context-memory: var(--ccd-context-skills);
+  --ccd-context-buffer: #626261;
   --ccd-context-free: #3f3f3b;
   --ccd-info-slice-tools: #608fe2;
   --ccd-info-slice-messages: #ca6937;
@@ -768,12 +707,7 @@ html[data-dsh-ccd-style="true"] {
   --ccd-effort-color-5: #898782;
   --ccd-effort-color-6: #e6e6e6;
   --ccd-effort-color-7: #bababa;
-  --ccd-effort-color-8: #ffffff;
-  --ccd-effort-color-9: #d9d9d9;
   --ccd-effort-color-10: #2788d6;
-  --ccd-effort-color-11: rgba(62, 56, 50, 0.05);
-  --ccd-effort-color-12: rgba(62, 56, 50, 0.04);
-  --ccd-effort-color-13: rgba(62, 56, 50, 0.06);
   --ccd-effort-color-14: #74706d;
   --ccd-effort-color-15: rgba(82, 76, 70, 0.055);
   --ccd-effort-color-16: rgba(76, 70, 65, 0.1);
@@ -825,12 +759,7 @@ html[data-dsh-ccd-style="true"] body[data-ds-dark-theme] {
   --ccd-effort-color-5: #898782;
   --ccd-effort-color-6: #373736;
   --ccd-effort-color-7: #7d7d7c;
-  --ccd-effort-color-8: #20201f;
-  --ccd-effort-color-9: rgba(255, 255, 255, 0.1);
   --ccd-effort-color-10: #4d93f8;
-  --ccd-effort-color-11: rgba(0, 0, 0, 0.45);
-  --ccd-effort-color-12: rgba(0, 0, 0, 0.35);
-  --ccd-effort-color-13: rgba(0, 0, 0, 0.45);
   --ccd-effort-color-14: #b7b2aa;
   --ccd-effort-color-15: rgba(255, 255, 255, 0.06);
   --ccd-effort-color-16: rgba(255, 255, 255, 0.14);

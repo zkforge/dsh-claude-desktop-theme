@@ -12,8 +12,6 @@
   --effort-thumb-h: 20px;
   --effort-track-pad: 0px;
   --effort-track-radius: 6px;
-  --effort-surface: var(--ccd-effort-color-8);
-  --effort-outline: var(--ccd-effort-color-9);
   --ease-decay: cubic-bezier(0.2, 0, 0, 1);
   display: block;
   width: min(220px, calc(100vw - 24px));
@@ -42,13 +40,6 @@
   bottom: 3.25rem;
   width: 100%;
   padding: 12px;
-  border: 1px solid var(--effort-outline);
-  border-radius: var(--ccd-radius-tab);
-  background: var(--effort-surface);
-  box-shadow:
-    0 1px 2px var(--ccd-effort-color-11),
-    0 4px 10px var(--ccd-effort-color-12),
-    0 12px 28px var(--ccd-effort-color-13);
   opacity: 1;
   transform: translateY(0);
   transition-property: opacity, transform;
@@ -146,7 +137,7 @@
   padding: 2px;
   place-items: center;
   border: 0;
-  border-radius: var(--ccd-radius-compact);
+  border-radius: var(--ccd-radius-row);
   background: transparent;
   color: var(--effort-muted);
   cursor: help;
@@ -183,7 +174,7 @@
   width: min(220px, calc(100vw - 24px));
   padding: 10px 12px;
   border: 1px solid var(--ccd-effort-color-16);
-  border-radius: 0.5rem;
+  border-radius: var(--ccd-radius-compact);
   background: var(--ccd-effort-color-17);
   box-shadow:
     0 2px 5px var(--ccd-effort-color-18),
@@ -387,7 +378,7 @@
   appearance: none;
   -webkit-appearance: none;
   border: 1px solid var(--ccd-effort-color-33);
-  border-radius: var(--ccd-radius-compact);
+  border-radius: var(--ccd-radius-row);
   background: var(--ccd-effort-color-19);
   box-shadow:
     0 1px 2px var(--ccd-effort-color-34),
@@ -412,7 +403,7 @@
   width: var(--effort-thumb-w);
   height: var(--effort-thumb-h);
   border: 1px solid var(--ccd-effort-color-33);
-  border-radius: var(--ccd-radius-compact);
+  border-radius: var(--ccd-radius-row);
   background: var(--ccd-effort-color-19);
   box-shadow:
     0 1px 2px var(--ccd-effort-color-34),

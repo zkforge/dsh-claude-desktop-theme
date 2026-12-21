@@ -64,6 +64,24 @@ html[data-dsh-ccd-style="true"] [data-conversation-content][data-ccd-session-inf
   font-variant-numeric: tabular-nums;
 }
 
+/* The host draws focus on the row body and hover on its parent. */
+html[data-dsh-ccd-style="true"] [data-session-panel] :is(
+  [data-section-collapse], [data-session-panel-row], button[data-row-part="body"]
+) {
+  border-radius: var(--ccd-radius-row);
+}
+
+html[data-dsh-ccd-style="true"] [data-session-panel-section="environment"] [data-session-panel-row] {
+  &:has(button:enabled):is(:hover, :focus-within, :has([aria-expanded="true"])) {
+    background: var(--ccd-tool-hover);
+  }
+}
+
+html[data-dsh-ccd-style="true"] [data-session-panel-row] > [data-row-part="menu"],
+html[data-dsh-ccd-style="true"] [data-session-panel-row] > [data-row-part="menu"] button {
+  border-radius: var(--ccd-radius-row);
+}
+
 /* Both native presentations share one divider. The aside is a zero-height
    sticky anchor, so measure the entire scroll viewport beside the composer. */
 html[data-dsh-ccd-style="true"] [data-session-panel] {
@@ -186,7 +204,7 @@ html[data-dsh-ccd-style="true"] [data-session-panel="overlay"] {
 .ccd-info-toggle:focus-visible, .ccd-info-grip:focus-visible, .ccd-info-retry:focus-visible, .ccd-info-group summary:focus-visible {
   outline: 2px solid var(--ccd-text-secondary);
   outline-offset: -2px;
-  border-radius: var(--ccd-radius-badge);
+  border-radius: var(--ccd-radius-row);
 }
 .ccd-info-content { padding: 0 var(--ccd-info-inset) 14px; }
 .ccd-info-value { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; min-width: 0; }
@@ -196,8 +214,8 @@ html[data-dsh-ccd-style="true"] [data-session-panel="overlay"] {
 .ccd-info-link { padding: 0; max-width: 100%; text-decoration: underline; text-underline-offset: 2px; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); }
 .ccd-info-link:hover { text-decoration-color: currentColor; }
 .ccd-info-text.ccd-info-link { flex: 0 1 auto; }
-.ccd-info-link:focus-visible { outline: 1px solid var(--ccd-text-secondary); outline-offset: -1px; border-radius: 3px; }
-.ccd-info-text:focus-visible { outline: 1px solid var(--ccd-text-secondary); outline-offset: -1px; border-radius: 3px; }
+.ccd-info-link:focus-visible { outline: 1px solid var(--ccd-text-secondary); outline-offset: -1px; border-radius: var(--ccd-radius-row); }
+.ccd-info-text:focus-visible { outline: 1px solid var(--ccd-text-secondary); outline-offset: -1px; border-radius: var(--ccd-radius-row); }
 .ccd-info-tooltip {
   position: fixed;
   inset: auto;
@@ -241,7 +259,7 @@ html[data-dsh-ccd-style="true"] [data-session-panel="overlay"] {
 :is(.ccd-session-cards, .ccd-native-info) [data-slice="free"] { background: var(--ccd-info-track); }
 .ccd-info-group { margin: 0 -4px; color: var(--ccd-info-secondary); }
 .ccd-info-context-row:last-child { margin-bottom: 8px; }
-.ccd-info-group summary { display: flex; align-items: center; gap: 7px; height: 24px; padding: 0 5px; margin-bottom: 1px; border-radius: var(--ccd-radius-compact); cursor: pointer; list-style: none; }
+.ccd-info-group summary { display: flex; align-items: center; gap: 7px; height: 24px; padding: 0 5px; margin-bottom: 1px; border-radius: var(--ccd-radius-row); cursor: pointer; list-style: none; }
 .ccd-info-group summary::-webkit-details-marker { display: none; }
 .ccd-info-group summary:hover { background: var(--ccd-hover); }
 .ccd-info-group summary > span:last-child { margin-left: auto; }

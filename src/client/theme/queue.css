@@ -44,7 +44,7 @@ html[data-dsh-ccd-style="true"] [data-queue-dock] li {
   min-height: 36px;
   gap: 8px;
   padding: 4px 6px 4px 8px;
-  border-radius: 0;
+  border-radius: var(--ccd-radius-row);
 }
 
 html[data-dsh-ccd-style="true"] [data-queue-dock] li + li {

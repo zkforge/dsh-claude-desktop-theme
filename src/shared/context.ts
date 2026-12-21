@@ -102,13 +102,21 @@ export interface ContextSource {
   readonly compaction: number | null;
 }
 
+/** Largest share first, as the reference lists them; the reserved rows stay last. */
+export function contextByShare(slices: readonly ContextSlice[]): readonly ContextSlice[] {
+  const reserved = (slice: ContextSlice) => slice.key === 'autocompact' || slice.key === 'free';
+  return [...slices.filter(slice => !reserved(slice)).sort((a, b) => b.tokens - a.tokens), ...slices.filter(reserved)];
+}
+
 /** The panel's whole reading, ready to draw. */
 export interface ContextBreakdown {
   /** The session's capacity. */
   readonly window: number;
   /** Occupancy, exactly as the ring reads it. */
   readonly used: number;
-  /** The ring's own integer percentage. */
+  /** Effective threshold when DSH publishes an active policy. */
+  readonly compaction: number | null;
+  /** The meter's own integer percentage. */
   readonly percent: number;
   /** Every row, in the bar's own order; `free` is last. */
   readonly slices: readonly ContextSlice[];
@@ -243,6 +251,7 @@ export function contextBreakdown(source: ContextSource): ContextBreakdown {
   return {
     window,
     used,
+    compaction: source.compaction,
     percent: window === 0 ? 0 : Math.min(100, Math.round(used / window * 100)),
     slices,
     segments: slices.filter(entry => entry.key !== 'free' && entry.key !== 'autocompact'),

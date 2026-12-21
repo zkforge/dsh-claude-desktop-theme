@@ -157,7 +157,7 @@ html[data-dsh-ccd-style="true"] [data-ccd-account-menu]::before {
 
 /* Row cells are wrapped by the primitive; the last group reads as its own
    block, which is where the reference draws its final hairline. */
-html[data-dsh-ccd-style="true"] [data-ccd-account-menu] div:has(> [role="menuitem"]):last-child {
+html[data-dsh-ccd-style="true"] [data-ccd-account-menu] div:not([role="menu"]):has(> [role="menuitem"]):last-child {
   margin-top: 4px;
   padding-top: 4px;
   border-top: 0.5px solid var(--ccd-border-soft);
@@ -210,11 +210,7 @@ html[data-dsh-ccd-style="true"] [data-ccd-balance-hint] {
   box-sizing: border-box;
   width: min(276px, calc(100vw - 24px));
   padding: 14px;
-  border: 1px solid var(--ccd-border);
-  border-radius: var(--ccd-radius-panel);
-  background: var(--ccd-card);
   color: var(--ccd-text-strong);
-  box-shadow: var(--ccd-effort-shadow);
   text-align: left;
   font: 12px/1.5 var(--ccd-font-ui);
   cursor: default;
@@ -482,7 +478,7 @@ html[data-dsh-ccd-style="true"] [data-ccd-plugin-feedback-dialog] {
   width: min(400px, calc(100vw - 32px));
   padding: 16px;
   border: 1px solid var(--ccd-border);
-  border-radius: var(--ccd-radius-tab);
+  border-radius: var(--ccd-radius-panel);
   background: var(--ccd-card);
   color: var(--ccd-text);
   box-shadow: var(--ccd-view-menu-shadow);
@@ -510,7 +506,7 @@ html[data-dsh-ccd-style="true"] [data-ccd-plugin-feedback-dialog] textarea {
   max-height: min(320px, 50vh);
   padding: 6px 8px;
   border: 1px solid var(--ccd-border);
-  border-radius: var(--ccd-radius-compact);
+  border-radius: var(--ccd-radius-row);
   background: transparent;
   color: inherit;
   font: inherit;
@@ -542,7 +538,7 @@ html[data-dsh-ccd-style="true"] [data-ccd-plugin-feedback-dialog] div {
 html[data-dsh-ccd-style="true"] [data-ccd-plugin-feedback-dialog] button {
   padding: 3px 10px;
   border: 1px solid var(--ccd-border);
-  border-radius: var(--ccd-radius-compact);
+  border-radius: var(--ccd-radius-row);
   background: transparent;
   color: inherit;
   font: inherit;

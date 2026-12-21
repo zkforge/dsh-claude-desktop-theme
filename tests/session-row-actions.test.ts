@@ -82,7 +82,7 @@ test('the one control a Session row keeps is drawn from the reference', () => {
   /* Match the project menu button dimensions. */
   assert.match(box.body, /width:\s*22px;/u);
   assert.match(box.body, /height:\s*22px;/u);
-  assert.match(box.body, /border-radius:\s*var\(--ccd-radius-compact\);/u);
+  assert.match(box.body, /border-radius:\s*var\(--ccd-radius-row\);/u);
   assert.match(box.body, /color:\s*var\(--ccd-text-secondary\);/u);
 
   /* A filled row is what the pointer leaves under it, so the control's own hover

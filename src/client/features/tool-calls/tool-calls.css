@@ -24,7 +24,7 @@ html[data-dsh-ccd-style="true"] [data-ccd-tool-group-toggle] {
 html[data-dsh-ccd-style="true"] [data-ccd-tool-group-toggle]:focus-visible {
   outline: 2px solid var(--ccd-text-muted);
   outline-offset: 3px;
-  border-radius: 3px;
+  border-radius: var(--ccd-radius-row);
 }
 
 html[data-dsh-ccd-style="true"] [data-ccd-tool-group-chevron] {
@@ -57,13 +57,13 @@ html[data-dsh-ccd-style="true"] [data-ccd-tool-group-member="open"] {
 html[data-dsh-ccd-style="true"] [data-ccd-tool-group-member="open"]:is([data-ccd-tool-group-edge="first"], [data-ccd-tool-group-edge="only"]) {
   margin-top: 6px !important;
   border-top-width: 1px;
-  border-start-start-radius: 8px;
-  border-start-end-radius: 8px;
+  border-start-start-radius: var(--ccd-radius-row);
+  border-start-end-radius: var(--ccd-radius-row);
 }
 
 html[data-dsh-ccd-style="true"] [data-ccd-tool-group-member="open"]:is([data-ccd-tool-group-edge="last"], [data-ccd-tool-group-edge="only"]) {
-  border-end-start-radius: 8px;
-  border-end-end-radius: 8px;
+  border-end-start-radius: var(--ccd-radius-row);
+  border-end-end-radius: var(--ccd-radius-row);
 }
 
 /* The list names each call by its real description. Details, links, output,
@@ -324,7 +324,7 @@ html[data-dsh-ccd-style="true"] [data-chat-flow-kind="tool-call"] :is([data-term
   border: 0;
   overflow: hidden;
   font-size: 0;
-  border-radius: 3px;
+  border-radius: var(--ccd-radius-row);
   color: var(--ccd-text);
   background: transparent;
   cursor: pointer;

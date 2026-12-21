@@ -11,6 +11,10 @@ html[data-dsh-ccd-style="true"] [data-ccd-nav="more"] ._3WPZCG_panelGlyph > svg 
   display: none;
 }
 
+html[data-dsh-ccd-style="true"] [data-ccd-nav] {
+  border-radius: var(--ccd-radius-row);
+}
+
 html[data-dsh-ccd-style="true"] [data-ccd-nav] .ccd-nav-glyph {
   display: inline-flex;
   flex: none;

@@ -1,84 +1,32 @@
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type { KeyboardEvent as ReactKeyboardEvent, ReactElement } from 'react';
-import type { ContextPanelPort, ContextPanelSnapshot, ContextDetailGroup } from '../../contracts/ports.ts';
+import type { ContextPanelPort } from '../../contracts/ports.ts';
+import { Icon } from '../../compat/Icon.tsx';
 import {
-  barSegments, formatPercent, formatTokens, shortenPath,
-  toolLabel, type ContextEntry, type ContextSliceKey,
+  barSegments, contextByShare, formatPercent, formatTokens, shortenPath, toolLabel,
 } from '../../../shared/context.ts';
 
-/**
- * The context ring's breakdown panel.
- *
- * Two states, and the collapsed one is the default. **Collapsed** is the
- * reference's own card: a header line (`Context window` on the left, the ring's
- * reading on the right, a disclosure mark at the end) over a 4px segmented bar.
- * **Expanded** adds the category rows and, under them, one drill-down group per
- * category that has rows. There is deliberately no button at the bottom: the
- * header line is the whole of the affordance, which is what the reference
- * carries once its own `See detailed breakdown` control is taken away.
- *
- * The numbers are never computed here. The header reads the host's
- * `contextPressure` — the same value the ring beside it draws — and the rows
- * come from `contextBreakdown` plus this plugin's `ccdContext`; the arithmetic
- * lives in `shared/context.ts` so this file is only layout and copy.
- */
-
-/** The panel's own copy, in the one language the document is in. */
-interface Copy {
-  readonly title: string;
-  /** Shown instead of a reading while the session has no request yet. */
-  readonly waiting: string;
-  readonly expand: string;
-  readonly collapse: string;
-  /** Row names, in the reference's own order. */
-  readonly rows: Readonly<Record<ContextSliceKey, string>>;
-  /** Drill-down group names; only four categories have one. */
-  readonly groups: Readonly<Record<'mcp' | 'tools' | 'skills' | 'memory', string>>;
-  /** The row count a group's header carries. */
-  readonly count: string;
-}
-
-/** Where the plugin's own copy lives; the host's numbers are read from it. */
-const COPY: { readonly zh: Copy; readonly en: Copy } = {
+const COPY = {
   zh: {
-    title: '上下文窗口',
-    waiting: '0',
-    expand: '展开明细',
-    collapse: '收起明细',
+    title: '上下文', used: (percent: number) => `已使用 ${percent}%`,
+    threshold: '自动压缩阈值',
+    hint: '阈值越低，DSH 就会越早总结之前的消息，减少后续请求占用的上下文。',
     rows: {
-      mcp: 'MCP 工具',
-      tools: '系统工具',
-      system: '系统提示词',
-      skills: '技能',
-      memory: '记忆文件',
-      messages: '对话消息',
-      autocompact: '自动压缩余量',
-      free: '空闲空间',
+      messages: '消息', mcp: 'MCP 工具', tools: '系统工具', system: '系统提示词',
+      skills: 'Skills', memory: '记忆文件', autocompact: '自动压缩缓冲区', free: '可用空间',
     },
-    groups: { mcp: 'MCP 工具', tools: '系统工具', skills: '技能', memory: '记忆文件' },
-    count: '项',
   },
   en: {
-    title: 'Context window',
-    waiting: '0',
-    expand: 'Expand the breakdown',
-    collapse: 'Collapse the breakdown',
+    title: 'Context', used: (percent: number) => `${percent}% used`,
+    threshold: 'Auto-compact threshold',
+    hint: 'A lower threshold reduces context usage per request. DSH summarizes earlier messages sooner.',
     rows: {
-      mcp: 'MCP tools',
-      tools: 'System tools',
-      system: 'System prompt',
-      skills: 'Skills',
-      memory: 'Memory files',
-      messages: 'Messages',
-      autocompact: 'Autocompact buffer',
-      free: 'Free space',
+      messages: 'Messages', mcp: 'MCP tools', tools: 'System tools', system: 'System prompt',
+      skills: 'Skills', memory: 'Memory files', autocompact: 'Auto-compact buffer', free: 'Available space',
     },
-    groups: { mcp: 'MCP tools', tools: 'System tools', skills: 'Skills', memory: 'Memory files' },
-    count: 'items',
   },
-};
+} as const;
 
-/** The categories that carry a drill-down, and the snapshot field each reads. */
 const GROUP_SOURCES = [
   { key: 'mcp', rows: 'mcp' },
   { key: 'tools', rows: 'tools' },
@@ -86,31 +34,11 @@ const GROUP_SOURCES = [
   { key: 'memory', rows: 'files' },
 ] as const;
 
-/** The bar's width before the first measurement, and the panel's own content width. */
-const ASSUMED_BAR_WIDTH = 334;
+const chineseCount = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 0 });
+const tenThousands = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 1 });
 
-function copyFor(document: Document): Copy {
-  const language = (document.documentElement.lang || globalThis.navigator?.language || '').toLowerCase();
-  return language.startsWith('zh') ? COPY.zh : COPY.en;
-}
-
-/** One disclosure mark, drawn at the reference's 12px and rotated when open. */
-function Chevron({ open }: { readonly open: boolean }): ReactElement {
-  return (
-    <svg
-      className="ccd-context-chevron"
-      data-ccd-context-chevron={open ? 'open' : 'closed'}
-      viewBox="0 0 16 16"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.6"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M6.25 3.5L10.75 8L6.25 12.5" />
-    </svg>
-  );
+function chineseTokens(value: number): string {
+  return value >= 10_000 ? `${tenThousands.format(value / 10_000)}万` : chineseCount.format(value);
 }
 
 export interface ContextPanelProps {
@@ -124,25 +52,25 @@ export interface ContextPanelProps {
  * @returns the card, or null while it is closed.
  */
 export function ContextPanel({ port }: ContextPanelProps): ReactElement | null {
-  const state: ContextPanelSnapshot = useSyncExternalStore(port.subscribe, port.getSnapshot);
+  const state = useSyncExternalStore(port.subscribe, port.getSnapshot);
   const panel = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLDivElement>(null);
-  const [barWidth, setBarWidth] = useState(ASSUMED_BAR_WIDTH);
+  const [barWidth, setBarWidth] = useState(328);
   const [expandedGroups, setExpandedGroups] = useState<ReadonlySet<string>>(() => new Set());
-  const copy = copyFor(document);
+  const [showHint, setShowHint] = useState(true);
+  const zh = (document.documentElement.lang || navigator.language).toLowerCase().startsWith('zh');
+  const copy = zh ? COPY.zh : COPY.en;
+  const tokens = zh ? chineseTokens : formatTokens;
   const { open, anchor, breakdown, expanded } = state;
 
   /* Group disclosure lasts only for this opening. Reset before paint when
      the popup opens again, including when the overlay component stays mounted. */
   useLayoutEffect(() => {
-    setExpandedGroups(new Set());
+    setExpandedGroups(new Set(['mcp']));
+    setShowHint(true);
   }, [open]);
 
-  /* The card is a manual popover: the top layer is what puts it over the host's
-     own portal (a `z-index: 1100` box on `body`) without moving anyone's DOM,
-     and it is the same device the plugin's model and view-options cards use. It
-     hangs from the ring's own box, 8px above it, and is clamped into the
-     viewport by the reference's 12px margin. */
+  /* Keep the card above the meter. Short windows scroll inside the card. */
   useLayoutEffect(() => {
     const surface = panel.current;
     if (!open || surface === null) return;
@@ -152,8 +80,10 @@ export function ContextPanel({ port }: ContextPanelProps): ReactElement | null {
       const node = anchor;
       if (node === null) return;
       const a = node.getBoundingClientRect();
+      const limit = `${Math.max(0, Math.min(640, a.top - 22))}px`;
+      if (surface.style.getPropertyValue('--ccd-context-height') !== limit) surface.style.setProperty('--ccd-context-height', limit);
       const p = surface.getBoundingClientRect();
-      const left = Math.max(12, Math.min(a.right - p.width, window.innerWidth - p.width - 12));
+      const left = Math.max(12, Math.min(a.right - p.width - 4, window.innerWidth - p.width - 12));
       const top = Math.max(12, Math.min(a.top - p.height - 8, window.innerHeight - p.height - 12));
       // The observer below sees our own inline style too. Once placement has
       // settled, stop writing so its notifications can drain.
@@ -172,6 +102,7 @@ export function ContextPanel({ port }: ContextPanelProps): ReactElement | null {
        the previous one had queued. */
     const resize = new ResizeObserver(place);
     resize.observe(surface);
+    if (anchor) resize.observe(anchor);
     window.addEventListener('resize', place);
     return () => {
       observer.disconnect();
@@ -182,7 +113,7 @@ export function ContextPanel({ port }: ContextPanelProps): ReactElement | null {
   }, [open, anchor]);
 
   /* The bar's own width decides which slivers the reference would drop, so it
-     is measured rather than assumed: the panel is a fixed 360px, but a narrow
+     is measured rather than assumed: the panel has a preferred width, but a narrow
      window is allowed to shrink it. The bar keeps its width across the card's
      own state changes, and the observer reports the ones that do move it. */
   useLayoutEffect(() => {
@@ -250,119 +181,88 @@ export function ContextPanel({ port }: ContextPanelProps): ReactElement | null {
     list[next]?.focus();
   };
 
-  const reading = breakdown === null
-    ? null
-    : `${formatTokens(breakdown.used)} / ${formatTokens(breakdown.window)} (${breakdown.percent}%)`;
-
-  const segments = breakdown === null
-    ? { drawn: [] as readonly { readonly key: ContextSliceKey; readonly tokens: number }[], free: 0 }
-    : barSegments(breakdown, barWidth);
-
-  const groups: ContextDetailGroup[] = [];
-  if (breakdown !== null) {
-    for (const source of GROUP_SOURCES) {
-      const rows: readonly ContextEntry[] = state[source.rows];
-      if (rows.length === 0) continue;
-      const tokens = breakdown.slices.find(entry => entry.key === source.key)?.tokens ?? 0;
-      groups.push({ label: copy.groups[source.key], tokens, rows });
-    }
-  }
+  const segments = breakdown ? barSegments(breakdown, barWidth) : { drawn: [], free: 0 };
+  const rows = breakdown ? contextByShare(breakdown.slices) : [];
 
   return (
-    <div
-      className="ccd-context-panel"
-      data-ccd-context-panel=""
-      data-menu-material=""
+    <div className="ccd-context-panel" data-ccd-context-panel="" data-menu-material=""
       data-ccd-context-empty={breakdown === null ? 'true' : undefined}
-      role="dialog"
-      aria-label={copy.title}
-      ref={panel}
-      onKeyDown={onCardKey}
-    >
-      <button
-        type="button"
-        className="ccd-context-head"
-        data-ccd-context-focus=""
-        data-ccd-context-head=""
-        aria-expanded={breakdown === null ? undefined : expanded}
-        disabled={breakdown === null}
-        aria-label={`${copy.title} — ${expanded ? copy.collapse : copy.expand}`}
-        onClick={() => { port.toggleExpanded(); }}
-      >
-        <span className="ccd-context-title">{copy.title}</span>
-        <span className="ccd-context-figures" data-ccd-context-figures={reading === null ? 'waiting' : 'ready'}>
-          {reading ?? copy.waiting}
-        </span>
-        {breakdown !== null && <Chevron open={expanded} />}
-      </button>
-      <div className="ccd-context-bar" data-ccd-context-bar="" ref={bar} aria-hidden="true">
-        {segments.drawn.map(entry => (
-          <span
-            key={entry.key}
-            className={`ccd-context-seg ccd-context-seg-${entry.key}`}
-            data-ccd-context-seg={entry.key}
-            style={{ flexGrow: entry.tokens }}
-          />
-        ))}
-        <span className="ccd-context-track" data-ccd-context-track="" style={{ flexGrow: segments.free }} />
-      </div>
-      {expanded && breakdown !== null && (
-        <div className="ccd-context-rows">
-          {breakdown.slices.map(entry => (
-            <div className="ccd-context-row" data-ccd-context-row={entry.key} key={entry.key}>
-              <span className="ccd-context-label">
-                <i className={`ccd-context-swatch ccd-context-swatch-${entry.key}`} aria-hidden="true" />
-                {copy.rows[entry.key]}
-              </span>
-              <span className="ccd-context-tokens">{formatTokens(entry.tokens)}</span>
-              <span className="ccd-context-percent">{formatPercent(entry.tokens, breakdown.window)}</span>
-            </div>
+      role="dialog" aria-label={copy.title} ref={panel} onKeyDown={onCardKey}>
+      <div className="ccd-context-scroll">
+        <button type="button" className="ccd-context-head" data-ccd-context-focus="" data-ccd-context-head=""
+          aria-expanded={breakdown ? expanded : undefined} disabled={!breakdown}
+          onClick={() => port.toggleExpanded()}>
+          <span className="ccd-context-title">{copy.title}</span>
+          <span>{copy.used(breakdown?.percent ?? 0)}</span>
+          <span className="ccd-context-figures" data-ccd-context-figures={breakdown ? 'ready' : 'waiting'}>
+            {breakdown ? `${tokens(breakdown.used)} / ${tokens(breakdown.window)}` : '0'}
+          </span>
+        </button>
+        <div className="ccd-context-bar" data-ccd-context-bar="" ref={bar} aria-hidden="true">
+          {contextByShare(segments.drawn).map(entry => (
+            <span key={entry.key} data-ccd-context-seg={entry.key} style={{ flexGrow: entry.tokens }} />
           ))}
-          {groups.map(group => {
-            const groupOpen = expandedGroups.has(group.label);
+          <span data-ccd-context-track="" style={{ flexGrow: segments.free }} />
+        </div>
+        {expanded && breakdown && <>
+          {breakdown.compaction != null && <>
+            <button type="button" className="ccd-context-threshold" data-ccd-context-focus=""
+              aria-expanded={showHint} onClick={() => setShowHint(!showHint)}>
+              <span>{copy.threshold}</span>
+              <span>{tokens(breakdown.compaction)}</span>
+              <Icon name={showHint ? 'CaretDown' : 'CaretRight'} />
+            </button>
+            {showHint && <p className="ccd-context-hint">{copy.hint}</p>}
+          </>}
+          <div className="ccd-context-rows">
+            {rows.map(entry => {
+              const group = GROUP_SOURCES.find(source => source.key === entry.key && state[source.rows].length);
+              const linked = group && (entry.key === 'skills' || entry.key === 'memory');
+              return (
+                <div className="ccd-context-row" data-ccd-context-row={entry.key} key={entry.key}>
+                  <i data-ccd-context-seg={entry.key} aria-hidden="true" />
+                  {linked ? (
+                    <button type="button" className="ccd-context-link" data-ccd-context-focus=""
+                      onClick={() => {
+                        setExpandedGroups(current => new Set(current).add(entry.key));
+                        panel.current?.querySelector<HTMLElement>(`[data-ccd-context-group="${entry.key}"] button`)?.focus();
+                      }}>{copy.rows[entry.key]}</button>
+                  ) : <span className="ccd-context-label">{copy.rows[entry.key]}</span>}
+                  <span className="ccd-context-tokens">{tokens(entry.tokens)}</span>
+                  <span className="ccd-context-percent">{formatPercent(entry.tokens, breakdown.window)}</span>
+                </div>
+              );
+            })}
+          </div>
+          {GROUP_SOURCES.map(({ key, rows: source }) => {
+            const entries = state[source];
+            if (!entries.length) return null;
+            const groupOpen = expandedGroups.has(key);
             return (
-              <section className="ccd-context-group" data-ccd-context-group="" key={group.label}>
-                <button
-                  type="button"
-                  className="ccd-context-group-head"
-                  data-ccd-context-focus=""
-                  aria-expanded={groupOpen}
-                  onClick={() => {
-                    setExpandedGroups(current => {
-                      const next = new Set(current);
-                      if (next.has(group.label)) next.delete(group.label);
-                      else next.add(group.label);
-                      return next;
-                    });
-                  }}
-                >
-                  <span className="ccd-context-label">
-                    <Chevron open={groupOpen} />
-                    {group.label}
-                  </span>
-                  <span className="ccd-context-tokens">{formatTokens(group.tokens)}</span>
-                  <span className="ccd-context-percent" title={`${group.rows.length} ${copy.count}`}>
-                    {group.rows.length}
-                  </span>
+              <section className="ccd-context-group" data-ccd-context-group={key} key={key}>
+                <button type="button" className="ccd-context-group-head" data-ccd-context-focus=""
+                  aria-expanded={groupOpen} onClick={() => setExpandedGroups(current => {
+                    const next = new Set(current);
+                    if (next.has(key)) next.delete(key);
+                    else next.add(key);
+                    return next;
+                  })}>
+                  <Icon name={groupOpen ? 'CaretDown' : 'CaretRight'} />
+                  <span>{copy.rows[key]}</span><span>{entries.length}</span>
                 </button>
-                {groupOpen && (
-                  <div className="ccd-context-detail">
-                    {group.rows.map(([name, tokens]) => (
-                      <div className="ccd-context-row ccd-context-detail-row" key={name}>
-                        <span className="ccd-context-label" title={name}>
-                          {shortenPath(name.startsWith('mcp__') ? toolLabel(name) : name)}
-                        </span>
-                        <span className="ccd-context-tokens">{formatTokens(tokens)}</span>
-                        <span className="ccd-context-percent" />
-                      </div>
-                    ))}
-                  </div>
-                )}
+                {groupOpen && <div className="ccd-context-detail">
+                  {entries.map(([name, amount]) => (
+                    <div className="ccd-context-row ccd-context-detail-row" key={name}>
+                      <span className="ccd-context-label" title={name}>{shortenPath(toolLabel(name))}</span>
+                      <span className="ccd-context-tokens">{tokens(amount)}</span>
+                    </div>
+                  ))}
+                </div>}
               </section>
             );
           })}
-        </div>
-      )}
+        </>}
+      </div>
     </div>
   );
 }
