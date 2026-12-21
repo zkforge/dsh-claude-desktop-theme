@@ -18,6 +18,7 @@ test('sidebar More card opens beside its row with shortened labels and restores 
       window.stopMore=mountSidebarMoreMenu(document,error=>window.moreErrors.push(String(error)));
     ` }, bundle: true, write: false, format: 'iife',
   });
+  const tokens = await readFile('src/client/theme/tokens.css', 'utf8');
   const css = await readFile('src/client/features/sidebar/sidebar.css', 'utf8');
   const menuCss = await readFile('src/client/theme/menus.css', 'utf8');
   const managementCss = await readFile('src/client/theme/management.css', 'utf8');
@@ -30,7 +31,7 @@ test('sidebar More card opens beside its row with shortened labels and restores 
         document.body.innerHTML='<aside class="_3WPZCG_root" style="width:264px;padding:6px 12px"><nav class="_3WPZCG_panelList" style="margin-top:200px">'+
           '<div class="_3WPZCG_moreAnchor"><button id="more" class="_3WPZCG_panelRow" aria-haspopup="menu" aria-expanded="false" style="display:block;width:236px;height:36px">更多</button></div></nav></aside>';
         const style=document.createElement('style');
-        style.textContent=${JSON.stringify(css + menuCss + managementCss)}+'body{margin:0}._3WPZCG_moreMenu{position:fixed;width:288px}'
+        style.textContent=${JSON.stringify(tokens + css + menuCss + managementCss)}+'body{margin:0}._3WPZCG_moreMenu{position:fixed;width:288px}'
           +'.gn9ija_pinButton{width:22px;height:22px;padding:0}._button_1ulci_2{display:inline-flex;align-items:center;justify-content:center;border:0}._sm_1ulci_28{height:28px;padding:0 10px}';document.head.append(style);
       `);
       await page.evaluate(bundle.outputFiles[0].text);
@@ -54,9 +55,11 @@ test('sidebar More card opens beside its row with shortened labels and restores 
       // The host's pin uses a small Button as a second menuitem in the same row.
       await page.evaluate(`
         const row=document.createElement('div');row.className='gn9ija_sidebarEntry';
-        row.innerHTML='<button role="menuitem">自动化任务</button><span class="gn9ija_pinAnchor"><button role="menuitem" class="_button_1ulci_2 _sm_1ulci_28 gn9ija_pinButton"><svg width="14" height="14" viewBox="0 0 14 14"></svg></button></span>';
+        row.innerHTML='<button role="menuitem"><svg width="14" height="14"></svg>自动化任务</button><span class="gn9ija_pinAnchor"><button role="menuitem" class="_button_1ulci_2 _sm_1ulci_28 gn9ija_pinButton"><svg width="14" height="14" viewBox="0 0 14 14"></svg></button></span>';
         document.querySelector('[role=menu]').prepend(row);
       `);
+      assert.equal(await page.evaluate("document.querySelector('.gn9ija_sidebarEntry > button > svg').getBoundingClientRect().width"),
+        16, 'the main action retains its standard menu icon');
       const dimensions = `(() => {
         const pin = document.querySelector('.gn9ija_pinButton');
         const icon = pin.querySelector('svg').getBoundingClientRect();

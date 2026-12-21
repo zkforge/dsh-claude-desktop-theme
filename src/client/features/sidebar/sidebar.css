@@ -1494,6 +1494,7 @@ html[data-dsh-ccd-style="true"] [data-ccd-sidebar-more-menu] {
 /* An icon-only pin shares the host's small Button class with text buttons.
    Keep their inline padding from squeezing its 14px glyph. */
 html[data-dsh-ccd-style="true"] [data-ccd-sidebar-more-menu] button[role="menuitem"]:is([class$="_pinButton"], [class*="_pinButton "]) {
+  --ccd-menu-icon-size: var(--ccd-icon-small);
   height: 22px;
   min-height: 0;
   padding: 0;
